@@ -1,0 +1,6 @@
+node_modules
+dist
+tools/icon-gen/target
+.dev.vars
+.wrangler
+worker-configuration.d.ts
