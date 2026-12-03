@@ -1,0 +1,141 @@
+@import '../stylesheet/fonts.css';
+@import '../stylesheet/base.css';
+@import '../stylesheet/themes.css';
+@import '../stylesheet/controls.css';
+@import '../stylesheet/loading.css';
+@import '../stylesheet/remote.css';
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body.xe_thin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xe_thin__header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 92%, var(--panel) 8%);
+}
+
+.xe_thin__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 650;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.xe_thin__brand img {
+  border-radius: 6px;
+}
+
+.xe_thin__main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 14px max(20px, env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.xe_thin__main > .xe_remote {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.xe_thin__panel {
+  width: 100%;
+}
+
+.xe_thin__pin-entry {
+  width: 100%;
+  align-items: stretch;
+}
+
+.xe_thin__pin-entry .xe_remote__pin-input {
+  font-size: clamp(28px, 9vw, 34px);
+  padding: 16px 12px;
+}
+
+.xe_thin__submit {
+  width: 100%;
+  justify-content: center;
+  padding: 14px 18px;
+  font-size: 16px;
+}
+
+.xe_thin__status {
+  padding-top: 32px;
+}
+
+.xe_remote__status--warn svg {
+  color: var(--danger);
+}
+
+.xe_thin__control {
+  gap: 16px;
+}
+
+.xe_thin__banner {
+  font-size: 14px;
+}
+
+.xe_thin__transport-buttons {
+  gap: 18px;
+}
+
+.xe_thin__transport-buttons .xe_icon-btn {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.xe_thin__transport-buttons .xe_remote__play {
+  width: 64px;
+  height: 64px;
+}
+
+.xe_thin__footer {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 4px;
+  margin-top: 8px;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+
+.xe_thin__footer .xe_btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+}
+
+.xe_thin__waiting {
+  padding: 20px 12px;
+}
+
+.xe_remote__queue-list {
+  max-height: none;
+}
+
+@media (min-width: 520px) {
+  .xe_thin__main {
+    padding-inline: 24px;
+  }
+}
