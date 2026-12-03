@@ -1,0 +1,36 @@
+:where(button, a.xe_btn, .xe_nav a, [role='button']) {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xe_ripple-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.xe_ripple-layer > .xe_ripple-circle {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.24;
+  transform: scale(0.08);
+  pointer-events: none;
+}
+
+.xe_reduced-motion .xe_ripple-layer {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xe_ripple-layer {
+    display: none;
+  }
+}
