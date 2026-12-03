@@ -1,0 +1,83 @@
+.xe_track-table__row {
+  display: grid;
+  grid-template-columns: 36px minmax(140px, 2fr) minmax(100px, 1.4fr) minmax(100px, 1.4fr) 52px 92px;
+  gap: 10px;
+  align-items: center;
+  padding: 0 10px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.xe_track-table__row--head {
+  height: auto;
+  min-height: 0;
+  padding: 2px 10px 4px;
+  color: var(--text-dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 550;
+  line-height: 1.15;
+  border-radius: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 0 2px 0 var(--bg);
+}
+
+.xe_track-table__row:not(.xe_track-table__row--head):hover {
+  background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+}
+
+.xe_track-table__row--active {
+  color: var(--accent-text);
+}
+
+.xe_track-table__cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xe_track-table__cell--link {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.xe_track-table__cell--link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.xe_track-table__cell--num {
+  color: var(--text-dim);
+  text-align: right;
+}
+
+.xe_track-table__cell--num svg {
+  display: block;
+  margin-left: auto;
+}
+
+.xe_track-table__row--active .xe_track-table__cell--num {
+  color: var(--accent-text);
+}
+
+.xe_track-table__cell--dur {
+  color: var(--text-dim);
+  text-align: right;
+  
+}
+
+.xe_track-table__cell--actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  visibility: hidden;
+}
+
+.xe_track-table__row:hover .xe_track-table__cell--actions {
+  visibility: visible;
+}
