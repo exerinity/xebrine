@@ -1,0 +1,18 @@
+.xe_spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  color: var(--accent-text);
+  vertical-align: -0.125em;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.xe_spinner__track {
+  stroke: currentColor;
+  opacity: 0.16;
+}
+
+.xe_spinner__arc {
+  stroke: currentColor;
+  stroke-dasharray: 42 60;
+}
