@@ -1,0 +1,275 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import type { LrclibMode } from '../api/lrclib';
+import { DEFAULT_IGNORE_RULES, normalizeIgnoreRules, type IgnoreRules } from '../utils/ignore_rules';
+import {
+  EQ_FLAT,
+  EQ_INTENSITY_DEFAULT,
+  EQ_PREAMP_DEFAULT,
+  normalize_bands,
+  normalize_intensity,
+  normalize_preamp
+} from '../audio/eq';
+import { KEN_BURNS_DEFAULT_INTENSITY } from '../hooks/ken_burns';
+import type { ArtistPronunciation } from '../utils/pronunciation';
+import { isThemeId, type ThemeId } from '../utils/themes';
+import { isSearchEngineId, type SearchEngineId } from '../utils/search_engine';
+import { isPageKeyMode, type PageKeyMode } from '../utils/page_keys';
+import { isAutoPlayLevel, type AutoPlayLevel } from '../queue/auto_play';
+import { isLastfmCountry } from '../utils/countries';
+import {
+  DEFAULT_SCROBBLE_IGNORE_RULES,
+  normalizeScrobbleIgnoreRules,
+  type ScrobbleIgnoreRules,
+  type ScrobbleMode
+} from '../utils/scrobble_rules';
+import {
+  DEFAULT_HOME_SECTIONS,
+  normalizeHomeSections,
+  type HomeSectionId
+} from '../utils/home_sections';
+
+export type PlayerBarPosition = 'top' | 'bottom';
+export type PlayerBarSidebarPosition = 'below' | 'aside';
+export type PlayerBarSliderPosition = 'above' | 'below';
+export type PlayerBarLayout = 'compact' | 'comfortable';
+export type FullscreenPlayerStyle = 'maximal' | 'minimal';
+export type LyricsColor = 'white' | 'accent';
+export type LyricsSource = 'lrclib' | 'unison';
+export type SidePanelView = 'queue' | 'lyrics';
+
+export interface Settings {
+  lyricsSource: LyricsSource;
+  lyricsMode: LrclibMode;
+  lyricsTryOtherOnNotFound: boolean;
+  lyricsAvoidWbw: boolean;
+  notifications: boolean;
+  preventExit: boolean;
+  ignoreRules: IgnoreRules;
+  autoMixDuration: number;
+  autoPlay: boolean;
+  autoPlayLevel: AutoPlayLevel;
+  eqEnabled: boolean;
+  eqBands: number[];
+  eqPreamp: number;
+  eqIntensity: number;
+  playerBarPosition: PlayerBarPosition;
+  playerBarSidebarPosition: PlayerBarSidebarPosition;
+  playerBarAsideIncludesSidePanel: boolean;
+  playerBarSliderPosition: PlayerBarSliderPosition;
+  playerBarLayout: PlayerBarLayout;
+  showAutoMixPill: boolean;
+  showSleepTimerPill: boolean;
+  fsPlayerStyle: FullscreenPlayerStyle;
+  lyricsColor: LyricsColor;
+  sidePanelOpen: boolean;
+  sidePanelView: SidePanelView;
+  fsBlur: number;
+  fsSaturate: number;
+  fsKenBurns: boolean;
+  fsKenBurnsIntensity: number;
+  fsMinimalBlur: number;
+  fsMinimalRotationSpeed: number;
+  reducedMotion: boolean;
+  announceTrackChanges: boolean;
+  artistPronunciations: ArtistPronunciation[];
+  tagExplicitSongs: boolean;
+  theme: ThemeId;
+  showBackgroundIcon: boolean;
+  searchEngine: SearchEngineId;
+  customSearchUrl: string;
+  pageKeyMode: PageKeyMode;
+  scrobbleEnabled: boolean;
+  scrobbleNowPlaying: boolean;
+  scrobbleMode: ScrobbleMode;
+  scrobbleIgnoreRules: ScrobbleIgnoreRules;
+  lastfmLovedTracks: boolean;
+  lastfmAmenities: boolean;
+  lastfmGeoAmenities: boolean;
+  lastfmGeoCountry: string;
+  lastfmTrendingLimit: number;
+  lastfmGeoHideWorldwideDuplicates: boolean;
+  lastfmAmenitiesDisplayLimit: number;
+  homeSections: HomeSectionId[];
+}
+
+interface SettingsContextValue {
+  settings: Settings;
+  update(patch: Partial<Settings>): void;
+}
+
+const KEY = 'xebrine.settings';
+
+export const DEFAULT_SETTINGS: Settings = {
+  lyricsSource: 'lrclib',
+  lyricsMode: 'strict',
+  lyricsTryOtherOnNotFound: true,
+  lyricsAvoidWbw: false,
+  notifications: false,
+  preventExit: true,
+  ignoreRules: DEFAULT_IGNORE_RULES,
+  autoMixDuration: 67,
+  autoPlay: false,
+  autoPlayLevel: 1,
+  eqEnabled: false,
+  eqBands: [...EQ_FLAT],
+  eqPreamp: EQ_PREAMP_DEFAULT,
+  eqIntensity: EQ_INTENSITY_DEFAULT,
+  playerBarPosition: 'bottom',
+  playerBarSidebarPosition: 'below',
+  playerBarAsideIncludesSidePanel: false,
+  playerBarSliderPosition: 'below',
+  playerBarLayout: 'comfortable',
+  showAutoMixPill: true,
+  showSleepTimerPill: true,
+  fsPlayerStyle: 'maximal',
+  lyricsColor: 'accent',
+  sidePanelOpen: false,
+  sidePanelView: 'queue',
+  fsBlur: 0,
+  fsSaturate: 1,
+  fsKenBurns: true,
+  fsKenBurnsIntensity: KEN_BURNS_DEFAULT_INTENSITY,
+  fsMinimalBlur: 80,
+  fsMinimalRotationSpeed: 1,
+  reducedMotion: false,
+  announceTrackChanges: false,
+  artistPronunciations: [],
+  tagExplicitSongs: true,
+  theme: 'fullylo',
+  showBackgroundIcon: true,
+  searchEngine: 'google',
+  customSearchUrl: '',
+  pageKeyMode: 'off',
+  scrobbleEnabled: true,
+  scrobbleNowPlaying: true,
+  scrobbleMode: 'strict',
+  scrobbleIgnoreRules: DEFAULT_SCROBBLE_IGNORE_RULES,
+  lastfmLovedTracks: false,
+  lastfmAmenities: false,
+  lastfmGeoAmenities: false,
+  lastfmGeoCountry: '',
+  lastfmTrendingLimit: 50,
+  lastfmGeoHideWorldwideDuplicates: true,
+  lastfmAmenitiesDisplayLimit: 9,
+  homeSections: [...DEFAULT_HOME_SECTIONS]
+};
+
+function normalizeLastfmTrendingLimit(value: unknown): number {
+  const limit = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(limit)) return 50;
+  return Math.min(500, Math.max(15, Math.round(limit / 5) * 5));
+}
+
+function normalizeLastfmAmenitiesDisplayLimit(value: unknown): number {
+  const limit = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(limit)) return 9;
+  return Math.min(50, Math.max(1, Math.round(limit)));
+}
+
+function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const stored = raw ? JSON.parse(raw) : {};
+    delete stored.playerBarClickAction;
+    if (stored.lyricsMode !== 'strict' && stored.lyricsMode !== 'lax') stored.lyricsMode = stored.lrclibMode;
+    delete stored.lrclibMode;
+    const merged = { ...DEFAULT_SETTINGS, ...stored };
+    const legacySidePanelOpen = localStorage.getItem('xebrine.sidePanelOpen');
+    const legacySidePanelView = localStorage.getItem('xebrine.sidePanelView');
+    const storedTrendingLimit = stored.lastfmTrendingLimit ?? stored.lastfmGeoTrendingLimit;
+    return {
+      ...merged,
+      eqBands: normalize_bands(merged.eqBands),
+      eqPreamp: normalize_preamp(merged.eqPreamp),
+      eqIntensity: normalize_intensity(merged.eqIntensity),
+      ignoreRules: normalizeIgnoreRules(merged.ignoreRules),
+      theme: isThemeId(merged.theme) ? merged.theme : 'fullylo',
+      searchEngine: isSearchEngineId(merged.searchEngine) ? merged.searchEngine : 'google',
+      customSearchUrl: typeof merged.customSearchUrl === 'string' ? merged.customSearchUrl : '',
+      pageKeyMode: isPageKeyMode(merged.pageKeyMode) ? merged.pageKeyMode : 'off',
+      playerBarPosition: merged.playerBarPosition === 'top' ? 'top' : 'bottom',
+      playerBarSidebarPosition: merged.playerBarSidebarPosition === 'aside' ? 'aside' : 'below',
+      playerBarAsideIncludesSidePanel: merged.playerBarAsideIncludesSidePanel === true,
+      playerBarSliderPosition: merged.playerBarSliderPosition === 'above' ? 'above' : 'below',
+      playerBarLayout: merged.playerBarLayout === 'compact' ? 'compact' : 'comfortable',
+      fsPlayerStyle: merged.fsPlayerStyle === 'minimal' ? 'minimal' : 'maximal',
+      lyricsSource: merged.lyricsSource === 'unison' ? 'unison' : 'lrclib',
+      lyricsMode: merged.lyricsMode === 'lax' ? 'lax' : 'strict',
+      lyricsTryOtherOnNotFound: merged.lyricsTryOtherOnNotFound === true,
+      lyricsAvoidWbw: merged.lyricsAvoidWbw === true,
+      lyricsColor: merged.lyricsColor === 'white' ? 'white' : 'accent',
+      fsMinimalBlur: Number.isFinite(merged.fsMinimalBlur)
+        ? Math.min(120, Math.max(0, Math.round(merged.fsMinimalBlur)))
+        : DEFAULT_SETTINGS.fsMinimalBlur,
+      fsMinimalRotationSpeed: Number.isFinite(merged.fsMinimalRotationSpeed)
+        ? Math.min(4, Math.max(0, Math.round(merged.fsMinimalRotationSpeed * 10) / 10))
+        : DEFAULT_SETTINGS.fsMinimalRotationSpeed,
+      sidePanelOpen:
+        typeof stored.sidePanelOpen === 'boolean'
+          ? stored.sidePanelOpen
+          : legacySidePanelOpen === '1',
+      sidePanelView:
+        stored.sidePanelView === 'lyrics'
+          ? 'lyrics'
+          : stored.sidePanelView === 'queue'
+            ? 'queue'
+            : legacySidePanelView === 'lyrics'
+              ? 'lyrics'
+              : 'queue',
+      autoPlayLevel: isAutoPlayLevel(merged.autoPlayLevel) ? merged.autoPlayLevel : 1,
+      scrobbleMode: merged.scrobbleMode === 'lax' ? 'lax' : 'strict',
+      scrobbleIgnoreRules: normalizeScrobbleIgnoreRules(merged.scrobbleIgnoreRules),
+      lastfmLovedTracks: merged.lastfmLovedTracks === true,
+      lastfmAmenities: merged.lastfmAmenities === true,
+      lastfmGeoAmenities: merged.lastfmGeoAmenities === true,
+      lastfmGeoCountry:
+        typeof merged.lastfmGeoCountry === 'string' && isLastfmCountry(merged.lastfmGeoCountry)
+          ? merged.lastfmGeoCountry
+          : '',
+      lastfmTrendingLimit: normalizeLastfmTrendingLimit(storedTrendingLimit),
+      lastfmGeoHideWorldwideDuplicates: merged.lastfmGeoHideWorldwideDuplicates !== false,
+      lastfmAmenitiesDisplayLimit: normalizeLastfmAmenitiesDisplayLimit(
+        merged.lastfmAmenitiesDisplayLimit
+      ),
+      homeSections: normalizeHomeSections(stored.homeSections)
+    };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+const SettingsContext = createContext<SettingsContextValue | null>(null);
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(settings));
+    } catch {
+      null;
+    }
+  }, [settings]);
+
+  const update = (patch: Partial<Settings>) => {
+    const apply = () => setSettings((s) => ({ ...s, ...patch }));
+    if ('playerBarSidebarPosition' in patch && document.startViewTransition && !settings.reducedMotion) {
+      document.documentElement.classList.add('xe_vt-player-bar');
+      const transition = document.startViewTransition(() => flushSync(apply));
+      void transition.finished.finally(() => {
+        document.documentElement.classList.remove('xe_vt-player-bar');
+      });
+    } else {
+      apply();
+    }
+  };
+
+  return <SettingsContext.Provider value={{ settings, update }}>{children}</SettingsContext.Provider>;
+}
+
+export function useSettings(): SettingsContextValue {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error('useSettings must be used within SettingsProvider');
+  return ctx;
+}
