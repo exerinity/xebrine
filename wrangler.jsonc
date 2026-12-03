@@ -1,0 +1,45 @@
+{
+  "name": "xebrine",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-29",
+  "routes": [
+    { "pattern": "xebrine.com", "custom_domain": true },
+    { "pattern": "xebrine.exerinity.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/i/services", "/i/services/*"]
+  },
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 600, "period": 60 }
+    }
+  ],
+  "secrets": {
+    "required": ["LASTFM_API_KEY", "LASTFM_SHARED_SECRET"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "REMOTE_SESSION", "class_name": "RemoteSession" },
+      { "name": "REMOTE_DIRECTORY", "class_name": "RemoteDirectory" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RemoteSession", "RemoteDirectory"]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
+}
