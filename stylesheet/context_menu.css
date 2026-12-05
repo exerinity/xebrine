@@ -101,6 +101,15 @@
   transition: color 120ms ease;
 }
 
+.xe_context-menu__external-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #8a8a8a;
+  transition: color 120ms ease;
+}
+
 .xe_context-menu__submenu-indicator {
   display: inline-flex;
   align-items: center;
@@ -125,6 +134,8 @@
 
 .xe_context-menu__item:hover .xe_context-menu__icon,
 .xe_context-menu__item:focus-visible .xe_context-menu__icon,
+.xe_context-menu__item:hover .xe_context-menu__external-indicator,
+.xe_context-menu__item:focus-visible .xe_context-menu__external-indicator,
 .xe_context-menu__item:hover .xe_context-menu__submenu-indicator,
 .xe_context-menu__item:focus-visible .xe_context-menu__submenu-indicator {
   color: #fff;

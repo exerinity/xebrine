@@ -27,6 +27,7 @@ export function search_menu_item(
         (engine, engine_index) => ({
           label: engine.label,
           heading: engine_index === 0 ? `${group.label}...` : undefined,
+          external: true,
           onSelect: () => openSearch(query, engine.id, custom_search_url)
         })
       )
