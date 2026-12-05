@@ -8,7 +8,7 @@ import {
   type RefObject
 } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckIcon } from './icons';
+import { CheckIcon, ExternalLinkIcon } from './icons';
 
 export interface ContextMenuItem {
   label: string;
@@ -18,6 +18,7 @@ export interface ContextMenuItem {
   separatorBefore?: boolean;
   heading?: string;
   submenu?: ContextMenuItem[];
+  external?: boolean;
 }
 
 interface ContextMenuProps {
@@ -352,6 +353,11 @@ function MenuPanel({
                   </span>
                 )}
                 <span className="xe_context-menu__item-label">{item.label}</span>
+                {item.external && (
+                  <span className="xe_context-menu__external-indicator" aria-hidden="true">
+                    <ExternalLinkIcon size={14} />
+                  </span>
+                )}
               </span>
               {has_submenu ? (
                 <svg
