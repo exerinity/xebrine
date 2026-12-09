@@ -93,7 +93,7 @@ export function AboutThanks() {
     <>
       <p className="xe_about__text">
         This is a list of what Xebrine was built with and what it uses. You can view the source
-        here: <a href="https://github.com/xebrine/xebrine" target="_blank">github.com/xebrine/xebrine</a>
+        here: <a href="https://github.com/exerinity/xebrine" target="_blank">github.com/xebrine/xebrine</a>
       </p>
       {DEPENDENCY_ACKNOWLEDGEMENTS.map((group) => (
         <section key={group.heading}>
