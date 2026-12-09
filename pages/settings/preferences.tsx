@@ -63,7 +63,7 @@ export function PreferencesSettings({ show_heading }: { show_heading: boolean })
           when selected
         </p>
         <p className="xe_settings__hint">
-          PS: Need the list of engines? Go here: <a href="https://github.com/exerinity/xebrine/blob/main/utils/search_engines.json" target="_blank">github.com/exerinity/xebrine/blob/main/utils/search_engines.json</a>
+          PS: Need the list of engines? Go here: <a href="https://github.com/exerinity/xebrine/blob/trunk/utils/search_engines.json" target="_blank">github.com/exerinity/xebrine/blob/trunk/utils/search_engines.json</a>
         </p>
       </section>
 
