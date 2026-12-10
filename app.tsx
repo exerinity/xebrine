@@ -46,7 +46,7 @@ import { RemotePage } from './pages/remote';
 import { SetupFlowPage } from './pages/setup_flow';
 import { IntentPage } from './intents';
 import type { IconProps } from './components/icons';
-import { NAV_LINKS, Sidebar } from './components/sidebar';
+import { NAV_LINKS, RADIO_NAV_LINKS, Sidebar } from './components/sidebar';
 import { PlayerBar } from './components/player_bar';
 import { FullscreenPlayer } from './components/fs_player';
 import { ToastContainer } from './components/toast_container';
@@ -85,6 +85,9 @@ function pageNavItem(pathname: string): BackdropItem | null {
     return settingsBackdrop;
   }
   if (pathname === '/') return NAV_LINKS[0];
+  const radioBackdrop = RADIO_NAV_LINKS.find(item => pathname === item.path);
+  if (radioBackdrop) return radioBackdrop;
+  if (pathname === '/radio/search') return NAV_LINKS.find(item => item.path === '/search') ?? null;
   return (
     NAV_LINKS.slice(1).find(
       (item) => pathname === item.path || pathname.startsWith(`${item.path}/`)
