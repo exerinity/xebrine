@@ -1,11 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { NAV_LINKS } from '../components/sidebar';
+import { NAV_LINKS, RADIO_NAV_LINKS } from '../components/sidebar';
 import { clamp } from '../utils/format';
 import { isTypingTarget } from '../utils/keyboard';
 import type { PageKeyMode } from '../utils/page_keys';
 
 const NAVIGATION_DELAY_MS = 200;
+
+function navigation_links(pathname: string) {
+  if (pathname !== '/radio' && !pathname.startsWith('/radio/')) return NAV_LINKS;
+  return [
+    NAV_LINKS[0],
+    { ...NAV_LINKS[1], path: '/radio/search' },
+    ...RADIO_NAV_LINKS,
+    ...NAV_LINKS.filter(link => ['/remote', '/radio', '/settings'].includes(link.path))
+  ];
+}
+
+function navigation_index(links: ReturnType<typeof navigation_links>, pathname: string) {
+  const exact_index = links.findIndex(link => pathname === link.path);
+  return exact_index >= 0
+    ? exact_index
+    : links.findIndex(link => pathname.startsWith(`${link.path}/`));
+}
 
 export function usePageKeys(mode: PageKeyMode) {
   const navigate = useNavigate();
@@ -39,10 +56,9 @@ export function usePageKeys(mode: PageKeyMode) {
         clear_pending();
         if (next === null) return;
         const { pathname, navigate } = ref.current;
-        const index = NAV_LINKS.findIndex(
-          (link) => pathname === link.path || pathname.startsWith(`${link.path}/`)
-        );
-        if (index >= 0 && next !== index) navigate(NAV_LINKS[next].path);
+        const links = navigation_links(pathname);
+        const index = navigation_index(links, pathname);
+        if (index >= 0 && next !== index) navigate(links[next].path);
       }, NAVIGATION_DELAY_MS);
     };
 
@@ -55,19 +71,18 @@ export function usePageKeys(mode: PageKeyMode) {
       if (mode === 'shift' && !e.shiftKey) return;
       if ((e.target instanceof Element && isTypingTarget(e.target)) || document.querySelector('[aria-modal="true"]')) return;
 
-      const index = NAV_LINKS.findIndex(
-        (link) => pathname === link.path || pathname.startsWith(`${link.path}/`)
-      );
+      const links = navigation_links(pathname);
+      const index = navigation_index(links, pathname);
       if (index < 0) return;
 
       const previous = cursor_index.current ?? index;
-      const next = clamp(previous + (e.key === 'PageDown' ? 1 : -1), 0, NAV_LINKS.length - 1);
+      const next = clamp(previous + (e.key === 'PageDown' ? 1 : -1), 0, links.length - 1);
       if (next === previous && cursor_index.current === null) return;
 
       e.preventDefault();
       pressed_keys.current.add(e.key);
       cursor_index.current = next;
-      set_cursor_path(NAV_LINKS[next].path);
+      set_cursor_path(links[next].path);
       if (navigation_timer.current !== null) window.clearTimeout(navigation_timer.current);
       navigation_timer.current = null;
     };

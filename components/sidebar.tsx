@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePlayer } from '../src/context/player';
 import { useLibrary } from '../context/library_context';
 import { useRemote } from '../context/remote_context';
@@ -24,6 +24,9 @@ import {
   QueueIcon,
   ExternalLinkIcon,
   RadioIcon,
+  RadioPopularIcon,
+  RadioGenresIcon,
+  RadioCountriesIcon,
   RemoteIcon,
   SearchIcon,
   SettingsIcon
@@ -48,6 +51,12 @@ export const NAV_LINKS = [
   { path: '/settings', label: 'Settings', icon: SettingsIcon }
 ];
 
+export const RADIO_NAV_LINKS = [
+  { path: '/radio/popular', label: 'Popular', icon: RadioPopularIcon },
+  { path: '/radio/genres', label: 'Genres', icon: RadioGenresIcon },
+  { path: '/radio/countries', label: 'Countries', icon: RadioCountriesIcon }
+];
+
 const WIDTH_KEY = 'xebrine.navWidth';
 const MIN_WIDTH = 56;
 const MAX_WIDTH = 420;
@@ -68,6 +77,7 @@ interface SidebarProps {
 
 export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { queue, current, radio_station, autoMixEnabled, toggleAutoMix } = usePlayer();
   const { folders, scanning, rescanFolder, scanNewFiles } = useLibrary();
   const { settings, update } = useSettings();
@@ -84,6 +94,9 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
   const [settingsMenu, setSettingsMenu] = useState<{ x: number; y: number } | null>(null);
   const [remoteMenu, setRemoteMenu] = useState<{ x: number; y: number } | null>(null);
   const [fullscreen_menu, set_fullscreen_menu] = useState<{ x: number; y: number } | null>(null);
+  const has_fullscreen = Boolean(current || radio_station);
+  const [fullscreen_mounted, set_fullscreen_mounted] = useState(has_fullscreen);
+  const [nav_transition, set_nav_transition] = useState<'entering' | 'leaving' | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${SMALL_SCREEN}px)`);
@@ -92,8 +105,34 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  useEffect(() => {
+    if (has_fullscreen) set_fullscreen_mounted(true);
+  }, [has_fullscreen]);
+
   const collapsed = smallScreen || navWidth <= COLLAPSE_AT;
   const width = smallScreen ? RAIL_WIDTH : navWidth;
+  const radio_mode = pathname === '/radio' || pathname.startsWith('/radio/');
+  const previous_radio_mode = useRef(radio_mode);
+  const common_links = NAV_LINKS.filter(link =>
+    ['/', '/search', '/remote', '/radio', '/settings'].includes(link.path)
+  );
+  const regular_radio_replacements = NAV_LINKS.filter(link =>
+    ['/library', '/artists', '/albums', '/playlists', '/queue', '/lyrics', '/lastfm'].includes(link.path)
+  );
+  const nav_links = [
+    ...common_links.slice(0, 2),
+    ...RADIO_NAV_LINKS,
+    ...regular_radio_replacements,
+    ...common_links.slice(2)
+  ];
+
+  useEffect(() => {
+    if (previous_radio_mode.current === radio_mode) return;
+    previous_radio_mode.current = radio_mode;
+    set_nav_transition(radio_mode ? 'entering' : 'leaving');
+    const timeout = window.setTimeout(() => set_nav_transition(null), 260);
+    return () => window.clearTimeout(timeout);
+  }, [radio_mode]);
 
   const startResize = (e: PointerEvent<HTMLDivElement>) => {
     if (smallScreen || e.button !== 0) return;
@@ -393,61 +432,90 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
         </span>
         {!collapsed && <span className="xe_nav__logo-wordmark">Xebrine</span>}
       </NavLink>
-      {NAV_LINKS.map((link) => (
-        <NavLink
-          key={link.path}
-          to={link.path}
-          className={({ isActive }) =>
-            `xe_nav__link${isActive ? ' xe_nav__link--active' : ''}${page_key_cursor_path === link.path ? ' xe_nav__link--cursor' : ''}`
-          }
-          title={
-            link.path === '/remote' && hasRemoteStatus
-              ? remoteWaiting > 0
-                ? `${remoteWaiting} device${remoteWaiting === 1 ? '' : 's'} waiting for approval`
-                : `Remote session running (${remote.controllers.length} connected)`
-              : collapsed
-                ? link.label
-                : undefined
-          }
-          draggable={false}
-          onContextMenu={(event) => {
-            if (link.path === '/remote') {
-              event.preventDefault();
-              setRemoteMenu({ x: event.clientX, y: event.clientY });
-              return;
-            }
-            if (link.path !== '/settings') return;
-            event.preventDefault();
-            setSettingsMenu({ x: event.clientX, y: event.clientY });
-          }}
-        >
-          <span className="xe_nav__link-content">
-            <link.icon size={16} />
-            {!collapsed && link.label}
-          </span>
-          {link.path === '/queue' &&
-            queue.length > 0 &&
-            (collapsed ? (
-              <span className="xe_nav__dot" />
-            ) : (
-              <span className="xe_nav__badge">{queue.length}</span>
-            ))}
-          {link.path === '/remote' &&
-            hasRemoteStatus &&
-            (collapsed ? (
-              <span className="xe_nav__dot" />
-            ) : (
-              <span className="xe_nav__badge">
-                {remoteWaiting > 0 ? remoteWaiting : remote.controllers.length || '!'}
+      {nav_links.map((link) => {
+        const radio_link = RADIO_NAV_LINKS.some(item => item.path === link.path);
+        const visible = radio_link ? radio_mode : !radio_mode || common_links.includes(link);
+        const swapping_link = radio_link || regular_radio_replacements.includes(link);
+        const animate_in =
+          swapping_link &&
+          ((nav_transition === 'entering' && radio_link) ||
+            (nav_transition === 'leaving' && !radio_link));
+        const animate_out =
+          swapping_link &&
+          ((nav_transition === 'leaving' && radio_link) ||
+            (nav_transition === 'entering' && !radio_link));
+        const to = link.path === '/search' && radio_mode ? '/radio/search' : link.path;
+        return (
+          <div
+            key={link.path}
+            className={`xe_nav__item${visible ? ' xe_nav__item--visible' : ''}${animate_in ? ' xe_nav__item--animate-in' : ''}${animate_out ? ' xe_nav__item--animate-out' : ''}`}
+            aria-hidden={!visible}
+          >
+            <NavLink
+              to={to}
+              end={radio_link || link.path === '/radio' || (link.path === '/search' && radio_mode)}
+              className={({ isActive }) =>
+                `xe_nav__link${isActive ? ' xe_nav__link--active' : ''}${page_key_cursor_path === to ? ' xe_nav__link--cursor' : ''}`
+              }
+              tabIndex={visible ? undefined : -1}
+              title={
+                link.path === '/remote' && hasRemoteStatus
+                  ? remoteWaiting > 0
+                    ? `${remoteWaiting} device${remoteWaiting === 1 ? '' : 's'} waiting for approval`
+                    : `Remote session running (${remote.controllers.length} connected)`
+                  : collapsed
+                    ? link.label
+                    : undefined
+              }
+              draggable={false}
+              onContextMenu={(event) => {
+                if (link.path === '/remote') {
+                  event.preventDefault();
+                  setRemoteMenu({ x: event.clientX, y: event.clientY });
+                  return;
+                }
+                if (link.path !== '/settings') return;
+                event.preventDefault();
+                setSettingsMenu({ x: event.clientX, y: event.clientY });
+              }}
+            >
+              <span className="xe_nav__link-content">
+                <link.icon size={16} />
+                {!collapsed && link.label}
               </span>
-            ))}
-        </NavLink>
-      ))}
-      {(current || radio_station) && (
+              {link.path === '/queue' &&
+                queue.length > 0 &&
+                (collapsed ? (
+                  <span className="xe_nav__dot" />
+                ) : (
+                  <span className="xe_nav__badge">{queue.length}</span>
+                ))}
+              {link.path === '/remote' &&
+                hasRemoteStatus &&
+                (collapsed ? (
+                  <span className="xe_nav__dot" />
+                ) : (
+                  <span className="xe_nav__badge">
+                    {remoteWaiting > 0 ? remoteWaiting : remote.controllers.length || '!'}
+                  </span>
+                ))}
+            </NavLink>
+          </div>
+        );
+      })}
+      {fullscreen_mounted && (
         <div className="xe_nav__fullscreen-slot">
           <button
             type="button"
-            className="xe_nav__link xe_nav__fullscreen"
+            className={`xe_nav__link xe_nav__fullscreen${has_fullscreen ? ' xe_nav__fullscreen--visible' : ''}`}
+            disabled={!has_fullscreen}
+            tabIndex={has_fullscreen ? undefined : -1}
+            aria-hidden={!has_fullscreen}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && !has_fullscreen) {
+                set_fullscreen_mounted(false);
+              }
+            }}
             onClick={onOpenFullscreen}
             onContextMenu={(event) => {
               event.preventDefault();

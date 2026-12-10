@@ -263,6 +263,7 @@ export function Radio_page() {
   const [browse_has_more, set_browse_has_more] = useState(false);
   const [chip_filter, set_chip_filter] = useState('');
   const [loading, set_loading] = useState(false);
+  const [popular_loading, set_popular_loading] = useState(false);
   const [loading_more, set_loading_more] = useState(false);
   const [error, set_error] = useState<string | null>(null);
   const [detail, set_detail] = useState<radio_station_record | null>(null);
@@ -278,6 +279,10 @@ export function Radio_page() {
   const search_offset = useRef(0);
   const browse_offset = useRef(0);
   const page_controller = useRef<AbortController | null>(null);
+  const popular_controller = useRef<AbortController | null>(null);
+  const genre_shelves_controller = useRef<AbortController | null>(null);
+  const popular_loaded = useRef(false);
+  const genre_shelves_loaded = useRef(false);
   const fetching_more = useRef(false);
   const page_failed = useRef(false);
   const load_more_ref = useRef<() => void>(() => {});
@@ -323,9 +328,10 @@ export function Radio_page() {
   }, [online]);
 
   useEffect(() => {
-    if (tab !== 'popular' || !online) return;
+    if (tab !== 'popular' || !online || popular_loaded.current || popular_controller.current) return;
     const controller = new AbortController();
-    set_loading(true);
+    popular_controller.current = controller;
+    set_popular_loading(true);
     set_error(null);
     void Promise.all([
       load_stations('popular', { limit: '18' }, controller.signal),
@@ -336,25 +342,42 @@ export function Radio_page() {
       set_popular(next_popular);
       set_top_voted(next_voted);
       set_recent(next_recent);
+      popular_loaded.current = true;
     }).catch(cause => {
-      if (!controller.signal.aborted) set_error(cause instanceof Error ? cause.message : 'Could not load radio stations');
+      if (!controller.signal.aborted) {
+        set_error(cause instanceof Error ? cause.message : 'Could not load radio stations');
+      }
     }).finally(() => {
-      if (!controller.signal.aborted) set_loading(false);
+      if (popular_controller.current === controller) {
+        popular_controller.current = null;
+        set_popular_loading(false);
+      }
     });
-    return () => controller.abort();
   }, [online, tab]);
 
   useEffect(() => {
-    if (tab !== 'popular' || !online || filters.tags.length === 0) return;
+    if (
+      tab !== 'popular' ||
+      !online ||
+      filters.tags.length === 0 ||
+      genre_shelves_loaded.current ||
+      genre_shelves_controller.current
+    ) return;
     const controller = new AbortController();
+    genre_shelves_controller.current = controller;
     const featured = filters.tags.slice().sort((a, b) => b.stationcount - a.stationcount).slice(0, 3);
     void Promise.all(featured.map(async item => ({
       tag: item.name,
       stations: await load_stations('search', { tag: item.name, order: 'clickcount', reverse: 'true', limit: '14' }, controller.signal)
     }))).then(rows => {
-      if (!controller.signal.aborted) set_genre_shelves(rows.filter(row => row.stations.length > 0));
-    }).catch(() => {});
-    return () => controller.abort();
+      if (controller.signal.aborted) return;
+      set_genre_shelves(rows.filter(row => row.stations.length > 0));
+      genre_shelves_loaded.current = true;
+    }).catch(() => {}).finally(() => {
+      if (genre_shelves_controller.current === controller) {
+        genre_shelves_controller.current = null;
+      }
+    });
   }, [filters.tags, online, tab]);
 
   useEffect(() => {
@@ -389,20 +412,6 @@ export function Radio_page() {
     const station = next.station === undefined ? url_params.get('station') : next.station;
     if (station) params.set('station', station);
     navigate({ pathname: `/radio/${next_tab}`, search: params.toString() }, { replace: true });
-  }
-
-  function choose_tab(next: radio_tab) {
-    set_chip_filter('');
-    set_error(null);
-    if (next !== 'search') {
-      set_search_results([]);
-      set_search_has_more(false);
-    }
-    if (next !== 'genres' && next !== 'countries') {
-      set_browse_results([]);
-      set_browse_has_more(false);
-    }
-    write_params({ tab: next });
   }
 
   function search_params(): Record<string, string> {
@@ -536,7 +545,13 @@ export function Radio_page() {
   load_more_ref.current = load_more;
 
   useEffect(() => {
-    return () => page_controller.current?.abort();
+    return () => {
+      page_controller.current?.abort();
+      popular_controller.current?.abort();
+      popular_controller.current = null;
+      genre_shelves_controller.current?.abort();
+      genre_shelves_controller.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -626,19 +641,6 @@ export function Radio_page() {
       <div className="xe_page__toolbar">
         <h1 className="xe_page__title">Radio</h1>
       </div>
-      <nav className="xe_page__toolbar xe_radio-tabs" aria-label="Radio sections">
-        {TABS.map(item => (
-          <button
-            key={item.id}
-            type="button"
-            className={`xe_btn${tab === item.id ? ' xe_btn--accent' : ''}`}
-            aria-pressed={tab === item.id}
-            onClick={() => choose_tab(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
       <div className="xe_page__scroll" ref={scroll_ref}>
         {(tab === 'search' || tab === 'popular') && (
           <form className="xe_radio-hero" onSubmit={event => void run_search(event)}>
@@ -702,7 +704,7 @@ export function Radio_page() {
         {!online && (
           <p className="xe_empty-note" role="status">You are offline. The radio directory will reload when you connect to the internet</p>
         )}
-        {loading && (
+        {(loading || (tab === 'popular' && popular_loading)) && (
           <p className="xe_page__meta" role="status"><Spinner size={14} /> Loading stations...</p>
         )}
         {error && <p className="xe_empty-note" role="status">{error}</p>}
