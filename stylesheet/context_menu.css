@@ -22,10 +22,26 @@
   user-select: none;
 }
 
+.xe_context-menu--closing {
+  pointer-events: none;
+  animation: xe_context-menu-out 120ms ease-in both;
+}
+
 @keyframes xe_context-menu-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+@keyframes xe_context-menu-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
