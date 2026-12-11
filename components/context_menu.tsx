@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -34,6 +35,7 @@ const DRAG_SLOP = 8;
 const SUBMENU_GAP = 4;
 const SUBMENU_HOVER_DELAY = 180;
 const SUBMENU_MOVE_DURATION = 170;
+const MENU_CLOSE_DURATION = 120;
 
 interface MenuPanelProps {
   x: number;
@@ -44,6 +46,7 @@ interface MenuPanelProps {
   path: number[];
   openPath: number[];
   submenuAnchors: Record<string, DOMRect>;
+  closing: boolean;
   onOpenSubmenu: (path: number[], anchor: DOMRect) => void;
   onCloseSubmenus: (path: number[]) => void;
   onSelect: (path: number[]) => void;
@@ -86,6 +89,7 @@ function MenuPanel({
   path,
   openPath,
   submenuAnchors,
+  closing,
   onOpenSubmenu,
   onCloseSubmenus,
   onSelect
@@ -157,7 +161,7 @@ function MenuPanel({
 
   useEffect(() => clearSubmenuTimer(), [path_key]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setHighlight((previous) =>
       previous.visible || previous.ready
         ? { ...previous, visible: false, ready: false }
@@ -234,11 +238,13 @@ function MenuPanel({
   return (
     <div
       ref={ref}
-      className={`xe_context-menu${opensLeft ? ' xe_context-menu--opens-left' : ''}`}
+      className={`xe_context-menu${opensLeft ? ' xe_context-menu--opens-left' : ''}${closing ? ' xe_context-menu--closing' : ''}`}
       data-context-menu-id={menuId}
       style={{ left: pos.x, top: pos.y }}
       role="menu"
-      onMouseLeave={hideHighlight}
+      onMouseLeave={() => {
+        if (open_submenu_index === undefined) hideHighlight();
+      }}
       onContextMenu={(event) => event.preventDefault()}
     >
       <div
@@ -288,7 +294,7 @@ function MenuPanel({
                     ? event.relatedTarget.closest<HTMLElement>('[data-menu-path]')
                     : null;
                 const next_panel = next_item?.closest<HTMLElement>('[data-context-menu-id]');
-                if (next_panel !== ref.current) hideHighlight();
+                if (next_panel !== ref.current && !submenu_is_open) hideHighlight();
               }}
               onFocus={(event) => {
                 clearSubmenuTimer();
@@ -389,6 +395,7 @@ function MenuPanel({
           path={open_submenu_path}
           openPath={openPath}
           submenuAnchors={submenuAnchors}
+          closing={closing}
           onOpenSubmenu={onOpenSubmenu}
           onCloseSubmenus={onCloseSubmenus}
           onSelect={onSelect}
@@ -403,11 +410,29 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
   const menuId = useId();
   const itemsRef = useRef(items);
   const closeRef = useRef(onClose);
+  const closingRef = useRef(false);
+  const closeTimer = useRef<number | null>(null);
   const [openPath, setOpenPath] = useState<number[]>([]);
   const [submenuAnchors, setSubmenuAnchors] = useState<Record<string, DOMRect>>({});
+  const [closing, setClosing] = useState(false);
 
   itemsRef.current = items;
   closeRef.current = onClose;
+
+  const requestClose = useCallback((afterClose?: () => void) => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      closeRef.current();
+      afterClose?.();
+    }, MENU_CLOSE_DURATION);
+  }, []);
+
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+  }, []);
 
   useEffect(() => {
     setOpenPath([]);
@@ -435,11 +460,10 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
       if (item?.dataset.menuPath && menu?.dataset.contextMenuId === menuId) {
         const menu_item = menu_item_at_path(itemsRef.current, item.dataset.menuPath.split('.').map(Number));
         if (menu_item?.onSelect) {
-          menu_item?.onSelect?.();
-          closeRef.current();
+          requestClose(menu_item.onSelect);
         }
       } else if (menu?.dataset.contextMenuId !== menuId) {
-        closeRef.current();
+        requestClose();
       }
     };
 
@@ -451,15 +475,16 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
       document.removeEventListener('mousedown', onDown, true);
       document.removeEventListener('mouseup', onUp, true);
     };
-  }, [x, y]);
+  }, [requestClose, x, y]);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       const menu = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-context-menu-id]') : null;
-      if (menu?.dataset.contextMenuId !== menuId) closeRef.current();
+      if (menu?.dataset.contextMenuId !== menuId) requestClose();
     };
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
+      if (closingRef.current) return;
       const focused_menu =
         document.activeElement instanceof Element
           ? document.activeElement.closest<HTMLElement>('[data-context-menu-id]')
@@ -476,15 +501,15 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
           return;
         }
       }
-      if (e.key === 'Escape') closeRef.current();
+      if (e.key === 'Escape') requestClose();
     };
-    const onResize = () => closeRef.current();
+    const onResize = () => requestClose();
     const onScroll = (e: Event) => {
       const target = e.target;
       const isolatedRoot =
         target instanceof Element ? target.closest<HTMLElement>('[data-context-menu-scroll-root]') : null;
       if (isolatedRoot && isolatedRoot !== scrollRoot?.current) return;
-      closeRef.current();
+      requestClose();
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -496,7 +521,7 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll, true);
     };
-  }, [menuId, scrollRoot]);
+  }, [menuId, requestClose, scrollRoot]);
 
   return createPortal(
     <MenuPanel
@@ -507,14 +532,14 @@ export function ContextMenu({ x, y, items, onClose, scrollRoot }: ContextMenuPro
       path={[]}
       openPath={openPath}
       submenuAnchors={submenuAnchors}
+      closing={closing}
       onOpenSubmenu={(path, anchor) => {
         setOpenPath(path);
         setSubmenuAnchors(previous => ({ ...previous, [path.join('.')]: anchor }));
       }}
       onCloseSubmenus={path => setOpenPath(path)}
       onSelect={(path) => {
-        menu_item_at_path(items, path)?.onSelect?.();
-        onClose();
+        requestClose(menu_item_at_path(items, path)?.onSelect);
       }}
     />,
     document.body
