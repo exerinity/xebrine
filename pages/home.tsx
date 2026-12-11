@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type AnimationEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode
@@ -63,49 +64,64 @@ function pickRandom(tracks: TrackMeta[], excludeId?: string): TrackMeta | null {
   return pick;
 }
 
-function RandomSongCard({ track, onAnother }: { track: TrackMeta; onAnother(): void }) {
+function RandomSongCard({
+  track,
+  onAnother,
+  phase,
+  onAnimationEnd,
+  disabled
+}: {
+  track: TrackMeta;
+  onAnother(): void;
+  phase: 'visible' | 'leaving' | 'entering';
+  onAnimationEnd(event: AnimationEvent<HTMLDivElement>): void;
+  disabled: boolean;
+}) {
   const { playNow, enqueueEnd, remoteLocked } = usePlayer();
   const { buildMenu } = useTrackMenu();
   const art = useAlbumArt(albumKey(track), track);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   return (
-    <div
-      className="xe_home-song-card"
-      onContextMenu={(e) => {
-        e.preventDefault();
-        setMenu({ x: e.clientX, y: e.clientY });
-      }}
-    >
-      <div className="xe_home-song-card__art">
-        {art ? <img src={art} alt="" loading="lazy" /> : <LogoIcon size={30} />}
+    <div className="xe_home-song-card-transition">
+      <div
+        className={`xe_home-song-card${phase === 'leaving' ? ' xe_home-song-card--leaving' : ''}${phase === 'entering' ? ' xe_home-song-card--entering' : ''}`}
+        onAnimationEnd={onAnimationEnd}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setMenu({ x: e.clientX, y: e.clientY });
+        }}
+      >
+        <div className="xe_home-song-card__art">
+          {art ? <img src={art} alt="" loading="lazy" /> : <LogoIcon size={30} />}
+        </div>
+        <div className="xe_home-song-card__info">
+          <span className="xe_home-song-card__title">{track.title}</span>
+          <span className="xe_home-song-card__artist">{track.artist}</span>
+        </div>
+        <div className="xe_home-song-card__actions">
+          <button type="button" className="xe_btn xe_btn--accent" onClick={() => playNow([track], 0)} disabled={remoteLocked}>
+            <PlayIcon size={14} />
+            Play
+          </button>
+          <button type="button" className="xe_btn" onClick={() => enqueueEnd([track])} disabled={remoteLocked}>
+            <PlusIcon size={14} />
+            Enqueue
+          </button>
+          <button type="button" className="xe_btn xe_btn--quiet" onClick={onAnother} disabled={disabled}>
+            <RefreshIcon size={14} />
+            Pick another
+          </button>
+        </div>
+        {menu && (
+          <ContextMenu
+            x={menu.x}
+            y={menu.y}
+            items={buildMenu(track)}
+            onClose={() => setMenu(null)}
+          />
+        )}
       </div>
-      <div className="xe_home-song-card__info">
-        <span className="xe_home-song-card__title">{track.title}</span>
-        <span className="xe_home-song-card__artist">{track.artist}</span>
-      </div>
-      <div className="xe_home-song-card__actions">
-        <button type="button" className="xe_btn xe_btn--accent" onClick={() => playNow([track], 0)} disabled={remoteLocked}>
-          <PlayIcon size={14} />
-          Play
-        </button>
-        <button type="button" className="xe_btn" onClick={() => enqueueEnd([track])} disabled={remoteLocked}>
-          <PlusIcon size={14} />
-          Enqueue
-        </button>
-        <button type="button" className="xe_btn xe_btn--quiet" onClick={onAnother}>
-          <RefreshIcon size={14} />
-          Pick another
-        </button>
-      </div>
-      {menu && (
-        <ContextMenu
-          x={menu.x}
-          y={menu.y}
-          items={buildMenu(track)}
-          onClose={() => setMenu(null)}
-        />
-      )}
     </div>
   );
 }
@@ -214,6 +230,8 @@ export function HomePage() {
   }, []);
 
   const [randomTrack, setRandomTrack] = useState<TrackMeta | null>(null);
+  const [pendingRandomTrack, setPendingRandomTrack] = useState<TrackMeta | null>(null);
+  const [randomTrackPhase, setRandomTrackPhase] = useState<'visible' | 'leaving' | 'entering'>('visible');
   const [worldwideTrackIds, setWorldwideTrackIds] = useState<string[] | null>(null);
   const [editingSection, setEditingSection] = useState<HomeSectionId | null>(null);
   const [sectionMenu, setSectionMenu] = useState<{
@@ -234,7 +252,28 @@ export function HomePage() {
   }, []);
   const stopEditing = useCallback(() => setEditingSection(null), []);
 
+  const chooseAnotherRandomTrack = () => {
+    if (randomTrackPhase !== 'visible' || !randomTrack) return;
+    const nextTrack = pickRandom(tracks, randomTrack.id);
+    if (!nextTrack || nextTrack.id === randomTrack.id) return;
+    setPendingRandomTrack(nextTrack);
+    setRandomTrackPhase('leaving');
+  };
+
+  const finishRandomTrackAnimation = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (randomTrackPhase === 'leaving' && pendingRandomTrack) {
+      setRandomTrack(pendingRandomTrack);
+      setPendingRandomTrack(null);
+      setRandomTrackPhase('entering');
+    } else if (randomTrackPhase === 'entering') {
+      setRandomTrackPhase('visible');
+    }
+  };
+
   const [albumSeed, setAlbumSeed] = useState(0);
+  const [albumPhase, setAlbumPhase] = useState<'visible' | 'leaving' | 'entering'>('visible');
+  const albumTransitionHandled = useRef(false);
   const albums = useMemo(() => groupAlbums(tracks), [tracks]);
   const randomAlbums = useMemo(
     () => intelligentShuffle(albums, (a) => ({ id: a.key, artist: a.artist })).slice(0, 9),
@@ -284,6 +323,24 @@ export function HomePage() {
     playNow(order, 0);
   };
 
+  const reshuffleAlbums = () => {
+    if (albumPhase !== 'visible' || albums.length <= 1) return;
+    albumTransitionHandled.current = false;
+    setAlbumPhase('leaving');
+  };
+
+  const finishAlbumAnimation = (event: AnimationEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof HTMLDivElement) || !event.target.classList.contains('xe_home-carousel__item')) return;
+    if (albumPhase === 'leaving') {
+      if (albumTransitionHandled.current) return;
+      albumTransitionHandled.current = true;
+      setAlbumSeed(seed => seed + 1);
+      setAlbumPhase('entering');
+    } else if (albumPhase === 'entering') {
+      setAlbumPhase('visible');
+    }
+  };
+
   const removeSection = (sectionId: HomeSectionId) => {
     update({ homeSections: settings.homeSections.filter((id) => id !== sectionId) });
     if (editingSection === sectionId) setEditingSection(null);
@@ -301,14 +358,17 @@ export function HomePage() {
               <button
                 type="button"
                 className="xe_btn xe_btn--quiet"
-                onClick={() => setAlbumSeed((seed) => seed + 1)}
-                disabled={albums.length <= 1}
+                onClick={reshuffleAlbums}
+                disabled={albums.length <= 1 || albumPhase !== 'visible'}
               >
                 <RefreshIcon size={14} />
                 Reshuffle
               </button>
             </div>
-            <div className="xe_home-carousel">
+            <div
+              className={`xe_home-carousel${albumPhase === 'leaving' ? ' xe_home-carousel--leaving' : ''}${albumPhase === 'entering' ? ' xe_home-carousel--entering' : ''}`}
+              onAnimationEnd={finishAlbumAnimation}
+            >
               {randomAlbums.map((album) => (
                 <div className="xe_home-carousel__item" key={album.key}>
                   <AlbumCard
@@ -332,7 +392,10 @@ export function HomePage() {
               <h2 className="xe_home-section__title">Choose a random song</h2>
               <RandomSongCard
                 track={randomTrack}
-                onAnother={() => setRandomTrack((prev) => pickRandom(tracks, prev?.id))}
+                onAnother={chooseAnotherRandomTrack}
+                phase={randomTrackPhase}
+                onAnimationEnd={finishRandomTrackAnimation}
+                disabled={randomTrackPhase !== 'visible'}
               />
             </section>
           );

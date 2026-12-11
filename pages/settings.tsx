@@ -15,7 +15,7 @@ import { PlaybackSettings } from './settings/playback';
 import { AccessibilitySettings } from './settings/accessibility';
 import { ToysSettings } from './settings/toys';
 import { KillSwitchesSettings } from './settings/kill_switches';
-import { ShareSettings } from './settings/share';
+import { ManageSettings } from './settings/manage_manager';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -68,7 +68,7 @@ export function SettingsPage() {
           {(active === 'all' || active === 'a11y') && <AccessibilitySettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'toys') && <ToysSettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'kill') && <KillSwitchesSettings show_heading={active === 'all'} />}
-          {(active === 'all' || active === 'share') && <ShareSettings show_heading={active === 'all'} />}
+          {(active === 'all' || active === 'man') && <ManageSettings />}
         </div>
       </div>
     </div>

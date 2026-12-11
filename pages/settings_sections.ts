@@ -24,7 +24,7 @@ export type SettingsSectionId =
   | 'a11y'
   | 'toys'
   | 'kill'
-  | 'share';
+  | 'man';
 
 type SectionIcon = ComponentType<{ size?: number }>;
 
@@ -38,7 +38,7 @@ export const SETTINGS_SECTIONS: { id: SettingsSectionId; label: string; icon: Se
   { id: 'a11y', label: 'Accessibility', icon: SettingsAccessibilityIcon },
   { id: 'toys', label: 'Toys', icon: SettingsToysIcon },
   { id: 'kill', label: 'Kill switches', icon: SettingsKillSwitchesIcon },
-  { id: 'share', label: 'Share settings', icon: SettingsShareSettingsIcon },
+  { id: 'man', label: 'Manage settings', icon: SettingsShareSettingsIcon },
   { id: 'all', label: 'All settings', icon: SettingsAllIcon }
 ];
 
