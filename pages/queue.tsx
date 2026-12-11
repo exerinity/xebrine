@@ -5,36 +5,39 @@ import { formatTime } from '../utils/format';
 import { usePageTitle } from '../hooks/page_title';
 import { RefreshIcon, SearchIcon, ShuffleIcon, TrashIcon } from '../components/icons';
 
-const JUMBLE_CONFIRM_MS = 2000;
+const ACTION_CONFIRM_MS = 2000;
+type ConfirmAction = 'jumble' | 'clear-others' | 'clear-queue';
 
 export function QueuePage() {
   const { queue, current, shuffled, toggleShuffle, jumbleQueue, clearQueue, clearOthers } =
     usePlayer();
   const totalSeconds = queue.reduce((sum, item) => sum + item.track.duration, 0);
   const [query, setQuery] = useState('');
-  const [confirmJumble, setConfirmJumble] = useState(false);
-  const jumbleTimer = useRef<number | null>(null);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
+  const confirmTimer = useRef<number | null>(null);
   usePageTitle('Queue');
 
   useEffect(() => {
     return () => {
-      if (jumbleTimer.current !== null) window.clearTimeout(jumbleTimer.current);
+      if (confirmTimer.current !== null) window.clearTimeout(confirmTimer.current);
     };
   }, []);
 
-  const requestJumble = () => {
-    if (jumbleTimer.current !== null) window.clearTimeout(jumbleTimer.current);
-    if (confirmJumble) {
-      jumbleTimer.current = null;
-      setConfirmJumble(false);
-      jumbleQueue();
+  const requestConfirmation = (action: ConfirmAction) => {
+    if (confirmTimer.current !== null) window.clearTimeout(confirmTimer.current);
+    if (confirmAction === action) {
+      confirmTimer.current = null;
+      setConfirmAction(null);
+      if (action === 'jumble') jumbleQueue();
+      if (action === 'clear-others') clearOthers();
+      if (action === 'clear-queue') clearQueue();
       return;
     }
-    setConfirmJumble(true);
-    jumbleTimer.current = window.setTimeout(() => {
-      jumbleTimer.current = null;
-      setConfirmJumble(false);
-    }, JUMBLE_CONFIRM_MS);
+    setConfirmAction(action);
+    confirmTimer.current = window.setTimeout(() => {
+      confirmTimer.current = null;
+      setConfirmAction(null);
+    }, ACTION_CONFIRM_MS);
   };
 
   return (
@@ -65,26 +68,31 @@ export function QueuePage() {
         </button>
         <button
           type="button"
-          className={`xe_btn xe_btn--quiet${confirmJumble ? ' xe_btn--armed' : ''}`}
-          onClick={requestJumble}
+          className={`xe_btn xe_btn--quiet${confirmAction === 'jumble' ? ' xe_btn--armed' : ''}`}
+          onClick={() => requestConfirmation('jumble')}
           disabled={queue.length < 2}
           title="Randomise the entire queue order"
         >
           <RefreshIcon size={14} />
-          {confirmJumble ? 'Really jumble?' : 'Jumble queue'}
+          {confirmAction === 'jumble' ? 'Really?' : 'Jumble queue'}
         </button>
         <button
           type="button"
-          className="xe_btn xe_btn--quiet"
-          onClick={clearOthers}
+          className={`xe_btn xe_btn--quiet${confirmAction === 'clear-others' ? ' xe_btn--armed' : ''}`}
+          onClick={() => requestConfirmation('clear-others')}
           disabled={!current || queue.length <= 1}
         >
           <TrashIcon size={14} />
-          Clear others
+          {confirmAction === 'clear-others' ? 'Really?' : 'Clear others'}
         </button>
-        <button type="button" className="xe_btn xe_btn--quiet" onClick={clearQueue} disabled={queue.length === 0}>
+        <button
+          type="button"
+          className={`xe_btn xe_btn--quiet${confirmAction === 'clear-queue' ? ' xe_btn--armed' : ''}`}
+          onClick={() => requestConfirmation('clear-queue')}
+          disabled={queue.length === 0}
+        >
           <TrashIcon size={14} />
-          Clear queue
+          {confirmAction === 'clear-queue' ? 'Really?' : 'Clear queue'}
         </button>
       </div>
       <div className="xe_page__scroll">

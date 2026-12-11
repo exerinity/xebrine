@@ -65,7 +65,32 @@ export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SideP
   const track = current?.track ?? null;
   const nextPosition = position + 1;
   const nextItem = queue[nextPosition] ?? null;
+  const [displayedNextItem, setDisplayedNextItem] = useState<NonNullable<typeof nextItem> | null>(nextItem);
+  const [pendingNextItem, setPendingNextItem] = useState<NonNullable<typeof nextItem> | null>(null);
+  const [upNextOpen, setUpNextOpen] = useState(Boolean(nextItem));
+  const [upNextPhase, setUpNextPhase] = useState<'visible' | 'leaving' | 'entering'>('visible');
   const totalSeconds = queue.reduce((sum, item) => sum + item.track.duration, 0);
+
+  useEffect(() => {
+    if (!nextItem) {
+      setPendingNextItem(null);
+      setUpNextPhase('visible');
+      setUpNextOpen(false);
+      return;
+    }
+
+    setUpNextOpen(true);
+    if (!displayedNextItem) {
+      setDisplayedNextItem(nextItem);
+      setUpNextPhase('visible');
+    } else if (displayedNextItem.key !== nextItem.key) {
+      setPendingNextItem(nextItem);
+      setUpNextPhase('leaving');
+    } else if (displayedNextItem !== nextItem) {
+      setUpNextOpen(true);
+      setDisplayedNextItem(nextItem);
+    }
+  }, [displayedNextItem, nextItem]);
 
   useEffect(() => {
     if (!open) return;
@@ -252,12 +277,41 @@ export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SideP
               )}
               <LyricsPanel showToolbar={false} variant="sidebar" />
               <div className="xe_side-panel__footer">
-                {nextItem && (
-                  <section className="xe_side-panel__up-next" aria-label="Up next">
-                    <h3>Up next</h3>
-                    <TrackPreviewCard item={nextItem} onPlay={() => jumpTo(nextPosition)} />
-                  </section>
-                )}
+                <section
+                  className={`xe_side-panel__up-next${upNextOpen ? ' xe_side-panel__up-next--open' : ''}`}
+                  aria-label="Up next"
+                  aria-hidden={!upNextOpen}
+                  inert={!upNextOpen}
+                  onTransitionEnd={(event) => {
+                    if (
+                      !upNextOpen &&
+                      event.target === event.currentTarget &&
+                      event.propertyName === 'max-height'
+                    ) {
+                      setDisplayedNextItem(null);
+                    }
+                  }}
+                >
+                  <h3>Up next</h3>
+                  {displayedNextItem && (
+                    <div
+                      key={displayedNextItem.key}
+                      className={`xe_side-panel__up-next-card${upNextPhase === 'leaving' ? ' xe_side-panel__up-next-card--leaving' : ''}${upNextPhase === 'entering' ? ' xe_side-panel__up-next-card--entering' : ''}`}
+                      onAnimationEnd={(event) => {
+                        if (event.target !== event.currentTarget) return;
+                        if (upNextPhase === 'leaving' && pendingNextItem) {
+                          setDisplayedNextItem(pendingNextItem);
+                          setPendingNextItem(null);
+                          setUpNextPhase('entering');
+                        } else if (upNextPhase === 'entering') {
+                          setUpNextPhase('visible');
+                        }
+                      }}
+                    >
+                      <TrackPreviewCard item={displayedNextItem} onPlay={() => jumpTo(nextPosition)} />
+                    </div>
+                  )}
+                </section>
                 <section
                   className={`xe_side-panel__auto-mix${autoMixEnabled ? ' xe_side-panel__auto-mix--open' : ''}`}
                   aria-label="Auto mix"

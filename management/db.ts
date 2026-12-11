@@ -4,8 +4,10 @@ const DB_VERSION = 4;
 export type StoreName = 'folders' | 'tracks' | 'playlists' | 'lyrics' | 'covers' | 'scrobbles';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
+let dbDeleteInProgress = false;
 
 function openDb(): Promise<IDBDatabase> {
+  if (dbDeleteInProgress) return Promise.reject(new Error('The library database is being cleared'));
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -18,10 +20,42 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('covers')) db.createObjectStore('covers', { keyPath: 'key' });
       if (!db.objectStoreNames.contains('scrobbles')) db.createObjectStore('scrobbles', { keyPath: 'id' });
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;
+}
+
+export async function dbDeleteDatabase(onblocked?: () => void): Promise<void> {
+  if (dbDeleteInProgress) throw new Error('The library database is already being cleared');
+  dbDeleteInProgress = true;
+  const current = dbPromise;
+  try {
+    if (current) {
+      try {
+        (await current).close();
+      } catch {
+        null;
+      }
+      dbPromise = null;
+    }
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase(DB_NAME);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error ?? new Error('Could not delete the library database'));
+      request.onblocked = () => onblocked?.();
+    });
+  } catch (cause) {
+    dbDeleteInProgress = false;
+    throw cause;
+  }
 }
 
 function request<T>(req: IDBRequest<T>): Promise<T> {

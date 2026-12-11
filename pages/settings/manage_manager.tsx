@@ -1,11 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useSettings, type Settings } from '../../context/settings_context';
+import { DEFAULT_SETTINGS, useSettings, type Settings } from '../../context/settings_context';
 import { toast } from '../../utils/toast';
 import { parseSettingsJson, paramsToSettings, settingsToParams } from '../../utils/settings_transfer';
 import { Modal } from '../../components/modal';
+import { dbDeleteDatabase } from '../../management/db';
 
-export function ShareSettings({ show_heading }: { show_heading: boolean }) {
+const DANGER_CONFIRM_MS = 2000;
+
+export function ManageSettings() {
   const { settings, update } = useSettings();
   const [pendingImport, setPendingImport] = useState<{
     settings: Partial<Settings>;
@@ -14,6 +17,15 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const [confirmDangerAction, setConfirmDangerAction] = useState<'reset' | 'wipe' | null>(null);
+  const confirmDangerTimer = useRef<number | null>(null);
+  const [wipingData, setWipingData] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (confirmDangerTimer.current !== null) window.clearTimeout(confirmDangerTimer.current);
+    };
+  }, []);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
@@ -38,7 +50,7 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
     }
   };
 
-  const shareUrl = `${window.location.origin}/settings/share?${settingsToParams(settings)}`;
+  const shareUrl = `${window.location.origin}/settings/man?${settingsToParams(settings)}`;
 
   const copyShareUrl = async () => {
     try {
@@ -59,15 +71,54 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
     toast.success(`Applied ${count} setting${count === 1 ? '' : 's'}`);
     const fromUrl = pendingImport.fromUrl;
     setPendingImport(null);
-    if (fromUrl) navigate('/settings/share');
+    if (fromUrl) navigate('/settings/man');
   };
 
   const formatValue = (value: unknown) =>
     typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
 
+  const resetSettings = () => {
+    update(structuredClone(DEFAULT_SETTINGS));
+    setConfirmDangerAction(null);
+    toast.success('Settings reset to defaults');
+  };
+
+  const wipeData = async () => {
+    setWipingData(true);
+    try {
+      await dbDeleteDatabase(() => toast.info('Close other Xebrine tabs to finish clearing the database'));
+      localStorage.clear();
+      sessionStorage.clear();
+      if ('caches' in window) {
+        await Promise.all((await caches.keys()).map(name => caches.delete(name)));
+      }
+      const registrations = await navigator.serviceWorker?.getRegistrations() ?? [];
+      await Promise.all(registrations.map(registration => registration.unregister()));
+      window.location.reload();
+    } catch (cause) {
+      setWipingData(false);
+      toast.error(cause instanceof Error ? cause.message : 'Could not wipe data');
+    }
+  };
+
+  const requestDangerConfirmation = (action: 'reset' | 'wipe') => {
+    if (confirmDangerTimer.current !== null) window.clearTimeout(confirmDangerTimer.current);
+    if (confirmDangerAction === action) {
+      confirmDangerTimer.current = null;
+      setConfirmDangerAction(null);
+      if (action === 'reset') resetSettings();
+      else void wipeData();
+      return;
+    }
+    setConfirmDangerAction(action);
+    confirmDangerTimer.current = window.setTimeout(() => {
+      confirmDangerTimer.current = null;
+      setConfirmDangerAction(null);
+    }, DANGER_CONFIRM_MS);
+  };
+
   return (
     <>
-      {show_heading && <h2 className="xe_settings__category-heading">Share settings</h2>}
       {incomingCount > 0 && (
         <div className="xe_banner xe_banner--info">
           <span>
@@ -106,7 +157,7 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
       )}
 
       <section className="xe_settings__section">
-        <h2>As a file</h2>
+        <h2>Export as a file</h2>
         <p className="xe_settings__hint">
           Export every setting to a JSON file, or load one back in
         </p>
@@ -132,7 +183,7 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
       </section>
 
       <section className="xe_settings__section">
-        <h2>As a link (recommended)</h2>
+        <h2>Or as a link (recommended)</h2>
         <p className="xe_settings__hint">
           Packs all settings into parameters in a URL
         </p>
@@ -140,6 +191,27 @@ export function ShareSettings({ show_heading }: { show_heading: boolean }) {
         <div className="xe_settings__actions">
           <button type="button" className="xe_btn xe_btn--accent" onClick={copyShareUrl}>
             Copy link
+          </button>
+        </div>
+      </section>
+
+      <section className="xe_settings__section">
+        <h2>Clear</h2>
+        <div className="xe_settings__actions">
+          <button
+            type="button"
+            className={`xe_btn${confirmDangerAction === 'reset' ? ' xe_btn--armed' : ''}`}
+            onClick={() => requestDangerConfirmation('reset')}
+          >
+            {confirmDangerAction === 'reset' ? 'Really reset settings?' : 'Reset all settings'}
+          </button>
+          <button
+            type="button"
+            className={`xe_btn xe_btn--quiet${confirmDangerAction === 'wipe' ? ' xe_btn--armed' : ''}`}
+            onClick={() => requestDangerConfirmation('wipe')}
+            disabled={wipingData}
+          >
+            {wipingData ? 'Wiping...' : confirmDangerAction === 'wipe' ? 'Really wipe all data?' : 'Wipe all data'}
           </button>
         </div>
       </section>
