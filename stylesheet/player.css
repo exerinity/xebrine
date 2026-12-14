@@ -2335,3 +2335,35 @@ button.xe_scrubber__time:not(:disabled):hover {
 .xe_reduced-motion .xe_fullscreen-player__minimal-lyrics {
   transition: none;
 }
+
+.xe_disable-transparency .xe_player-bar::after {
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+.xe_disable-transparency .xe_player-handle__tab,
+.xe_disable-transparency .xe_scan-drawer,
+.xe_disable-transparency .xe_update-drawer,
+.xe_disable-transparency .xe_automix-drawer:not(.xe_automix-drawer--inline),
+.xe_disable-transparency .xe_player-bar__secondary-menu {
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.xe_disable-transparency .xe_player-handle--fullscreen .xe_player-handle__tab,
+.xe_disable-transparency .xe_player-bar--fullscreen .xe_scan-drawer,
+.xe_disable-transparency .xe_player-bar--fullscreen .xe_update-drawer,
+.xe_disable-transparency .xe_player-bar--fullscreen .xe_automix-drawer,
+.xe_disable-transparency .xe_player-bar--fullscreen .xe_player-bar__secondary-menu,
+.xe_disable-transparency .xe_fullscreen-player__top .xe_icon-btn {
+  background: #202020;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.xe_disable-transparency .xe_fullscreen-player .xe_lyrics-panel--fullscreen .xe_lyrics-line {
+  opacity: 1;
+}

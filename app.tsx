@@ -182,6 +182,10 @@ function Shell() {
   }, [settings.reducedMotion]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('xe_disable-transparency', settings.disableTransparencyEffects);
+  }, [settings.disableTransparencyEffects]);
+
+  useEffect(() => {
     if (settings.theme === 'default') {
       delete document.documentElement.dataset.theme;
     } else {

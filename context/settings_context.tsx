@@ -71,6 +71,7 @@ export interface Settings {
   fsMinimalBlur: number;
   fsMinimalRotationSpeed: number;
   reducedMotion: boolean;
+  disableTransparencyEffects: boolean;
   announceTrackChanges: boolean;
   artistPronunciations: ArtistPronunciation[];
   tagExplicitSongs: boolean;
@@ -133,6 +134,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fsMinimalBlur: 80,
   fsMinimalRotationSpeed: 1,
   reducedMotion: false,
+  disableTransparencyEffects: false,
   announceTrackChanges: false,
   artistPronunciations: [],
   tagExplicitSongs: true,
@@ -205,6 +207,7 @@ function loadSettings(): Settings {
       fsMinimalRotationSpeed: Number.isFinite(merged.fsMinimalRotationSpeed)
         ? Math.min(4, Math.max(0, Math.round(merged.fsMinimalRotationSpeed * 10) / 10))
         : DEFAULT_SETTINGS.fsMinimalRotationSpeed,
+      disableTransparencyEffects: merged.disableTransparencyEffects === true,
       sidePanelOpen:
         typeof stored.sidePanelOpen === 'boolean'
           ? stored.sidePanelOpen

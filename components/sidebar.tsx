@@ -392,6 +392,11 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
       onSelect: () => update({ reducedMotion: !settings.reducedMotion })
     },
     {
+      label: 'Disable transparency effects',
+      checked: settings.disableTransparencyEffects,
+      onSelect: () => update({ disableTransparencyEffects: !settings.disableTransparencyEffects })
+    },
+    {
       label: 'Announce song changes',
       checked: settings.announceTrackChanges,
       onSelect: () => update({ announceTrackChanges: !settings.announceTrackChanges })

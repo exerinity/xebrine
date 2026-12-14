@@ -42,6 +42,18 @@ export function AccessibilitySettings({ show_heading }: { show_heading: boolean 
       </section>
 
       <section className="xe_settings__section">
+        <h2>Appearance</h2>
+        <label className="xe_settings__radio">
+          <input
+            type="checkbox"
+            checked={settings.disableTransparencyEffects}
+            onChange={(e) => update({ disableTransparencyEffects: e.target.checked })}
+          />
+          <span>Disable transparency effects</span>
+        </label>
+      </section>
+
+      <section className="xe_settings__section">
         <h2>Speech</h2>
         <label className="xe_settings__radio">
           <input

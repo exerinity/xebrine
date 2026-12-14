@@ -476,6 +476,12 @@
   animation: xe_sleep-panel-in 130ms ease;
 }
 
+.xe_disable-transparency .xe_sleep-panel {
+  background: color-mix(in srgb, #151515 82%, var(--xe-active-accent, var(--accent)) 18%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .xe_sleep-panel--closing {
   animation: xe_sleep-panel-out 120ms ease forwards;
   pointer-events: none;
