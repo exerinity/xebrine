@@ -64,6 +64,7 @@ import { AutoMixDrawer } from './auto_mix_drawer';
 import { SleepTimerControl } from './sleep_timer';
 import { UpdateDrawer } from './update_drawer';
 import { is_online, use_online } from '../hooks/online_status';
+import { CoverModal } from './cover_modal';
 
 const CONTEXT_MENU_ICON = 16;
 
@@ -167,7 +168,7 @@ export function PlayerBar({
   } = usePlayer();
   const { settings, update } = useSettings();
   const { tracks } = useLibrary();
-  const { buildMenu } = useTrackMenu();
+  const { buildMenu, cover_modal: track_cover_modal } = useTrackMenu();
   const lastfm = useLastfmSession();
   const online = use_online();
   const scrobbleStatus = useScrobbleStatus();
@@ -199,6 +200,7 @@ export function PlayerBar({
   const [playlist_detail_is_album, set_playlist_detail_is_album] = useState(false);
   const [playlist_detail_fading, set_playlist_detail_fading] = useState(false);
   const [playlist_detail_hovered, set_playlist_detail_hovered] = useState(false);
+  const [cover_open, set_cover_open] = useState(false);
   const playlist_detail_timeout_ref = useRef<number | null>(null);
   const playlist_detail_key_ref = useRef<string | null>(null);
 
@@ -896,8 +898,13 @@ export function PlayerBar({
                 fullscreenOpen ? ' xe_player-bar__art--hidden' : ''
               }`}
               onClick={onToggleFullscreen}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                set_cover_open(true);
+              }}
               disabled={!track && !radio_station}
-              title="Open fullscreen player"
+              title="Open fullscreen player (right-click to enlarge cover)"
               aria-label="Open fullscreen player"
             >
               <img src={artworkUrl} alt="" />
@@ -1226,6 +1233,14 @@ export function PlayerBar({
           onClose={() => set_field_context_menu(null)}
         />
       )}
+      {cover_open && artworkUrl && (
+        <CoverModal
+          src={artworkUrl}
+          alt={track ? `${track.title} cover` : `${radio_station?.name ?? 'Station'} cover`}
+          onClose={() => set_cover_open(false)}
+        />
+      )}
+      {track_cover_modal}
     </>
   );
 }

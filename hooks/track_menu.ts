@@ -1,7 +1,10 @@
-import { createElement } from 'react';
+import { createElement, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../src/context/player';
 import { useSettings } from '../context/settings_context';
+import { useLibrary } from '../context/library_context';
+import { getAlbumArt } from '../management/covers';
+import { CoverModal } from '../components/cover_modal';
 import {
   CopyIcon,
   DiscIcon,
@@ -31,7 +34,31 @@ function copy(text: string, label: string) {
 export function useTrackMenu() {
   const { playNow, enqueueNext, enqueueEnd } = usePlayer();
   const { settings } = useSettings();
+  const { getFile } = useLibrary();
   const navigate = useNavigate();
+  const [cover_track, set_cover_track] = useState<TrackMeta | null>(null);
+  const [cover_url, set_cover_url] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    set_cover_url(null);
+    if (cover_track) {
+      getAlbumArt(`track:${cover_track.id}`, cover_track, getFile).then((url) => {
+        if (active) set_cover_url(url);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [cover_track, getFile]);
+
+  const cover_modal = cover_track && cover_url
+    ? createElement(CoverModal, {
+        src: cover_url,
+        alt: `${cover_track.title} cover`,
+        onClose: () => set_cover_track(null)
+      })
+    : null;
 
   const goToArtist = (track: TrackMeta) => navigate(`/artists/${toSlugParam(displayArtist(track))}`);
 
@@ -76,8 +103,11 @@ export function useTrackMenu() {
         settings.customSearchUrl
       ),
       separatorBefore: true
-    }
+    },
+    ...(track.hasCoverArt
+      ? [{ label: 'Open cover art', icon: menu_icon(DiscIcon), onSelect: () => set_cover_track(track) }]
+      : [])
   ];
 
-  return { buildMenu, goToArtist, goToAlbum };
+  return { buildMenu, goToArtist, goToAlbum, cover_modal };
 }

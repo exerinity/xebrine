@@ -23,7 +23,7 @@ export function LastfmTrackCard({
   showRank?: boolean;
 }) {
   const { playNow, enqueueEnd, remoteLocked } = usePlayer();
-  const { buildMenu } = useTrackMenu();
+  const { buildMenu, cover_modal } = useTrackMenu();
   const art = useAlbumArt(`track:${track.id}`, track);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
@@ -81,6 +81,7 @@ export function LastfmTrackCard({
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} items={buildMenu(track)} onClose={() => setMenu(null)} />
       )}
+      {cover_modal}
     </div>
   );
 }

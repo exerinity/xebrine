@@ -78,7 +78,7 @@ function RandomSongCard({
   disabled: boolean;
 }) {
   const { playNow, enqueueEnd, remoteLocked } = usePlayer();
-  const { buildMenu } = useTrackMenu();
+  const { buildMenu, cover_modal } = useTrackMenu();
   const art = useAlbumArt(albumKey(track), track);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
@@ -121,6 +121,7 @@ function RandomSongCard({
             onClose={() => setMenu(null)}
           />
         )}
+        {cover_modal}
       </div>
     </div>
   );

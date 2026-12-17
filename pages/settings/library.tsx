@@ -5,6 +5,8 @@ import { DEFAULT_SIZE_LIMIT_BYTES, IGNORABLE_FORMATS, MAX_SIZE_LIMIT_BYTES, MIN_
 import { Slider } from '../../components/slider';
 import { FolderIcon, KeyIcon, RefreshIcon, SearchIcon, TrashIcon } from '../../components/icons';
 import { clamp, formatBytes } from '../../utils/format';
+import { clearCoverCache } from '../../management/covers';
+import { toast } from '../../utils/toast';
 
 const REMOVE_CONFIRM_MS = 2000;
 
@@ -35,6 +37,7 @@ export function LibrarySettings({ show_heading }: { show_heading: boolean }) {
     restoreAccess
   } = useLibrary();
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [clearingCoverCache, setClearingCoverCache] = useState(false);
   const confirmRemoveTimer = useRef<number | null>(null);
 
   const folderSongCounts = useMemo(() => {
@@ -73,6 +76,18 @@ export function LibrarySettings({ show_heading }: { show_heading: boolean }) {
   const scan_all_new_files = async () => {
     for (const folder of folders) {
       await scanNewFiles(folder.id);
+    }
+  };
+
+  const purge_cover_cache = async () => {
+    setClearingCoverCache(true);
+    try {
+      await clearCoverCache();
+      toast.success('Cleared');
+    } catch {
+      toast.error('Could not clear the cover art cache');
+    } finally {
+      setClearingCoverCache(false);
     }
   };
 
@@ -287,6 +302,15 @@ export function LibrarySettings({ show_heading }: { show_heading: boolean }) {
           >
             <RefreshIcon size={14} />
             Rescan all
+          </button>
+                    <button
+            type="button"
+            className="xe_btn"
+            onClick={() => void purge_cover_cache()}
+            disabled={clearingCoverCache}
+          >
+            <TrashIcon size={14} />
+            {clearingCoverCache ? 'Clearing...' : 'Purge cover cache'}
           </button>
         </div>
       </section>

@@ -25,7 +25,7 @@ type MenuState =
 export function TrackList({ tracks, playOnlySelected = false, source }: TrackListProps) {
   const { tracks: library_tracks } = useLibrary();
   const { current, isPlaying, playNow, enqueueNext, enqueueEnd, remoteLocked } = usePlayer();
-  const { buildMenu: buildTrackMenu, goToArtist, goToAlbum } = useTrackMenu();
+  const { buildMenu: buildTrackMenu, goToArtist, goToAlbum, cover_modal } = useTrackMenu();
   const { buildMenu: buildArtistMenu } = useArtistMenu();
   const { buildMenu: buildAlbumMenu } = useAlbumMenu();
   const currentTrackId = current?.track.id;
@@ -171,6 +171,7 @@ export function TrackList({ tracks, playOnlySelected = false, source }: TrackLis
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} items={menu_items()} onClose={() => setMenu(null)} />
       )}
+      {cover_modal}
     </div>
   );
 }
