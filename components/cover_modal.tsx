@@ -70,7 +70,7 @@ export function CoverModal({ src, alt = '', onClose }: CoverModalProps) {
   const copyCover = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': coverAsPng() })]);
-      toast.success('The cover image has been copied to your clipboard');
+      toast.success('The cover image has been copied to your clipboard', 800);
     } catch {
       toast.error("Couldn't copy the cover");
     }

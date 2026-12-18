@@ -67,7 +67,7 @@ export function useAlbumMenu() {
         onSelect: () => {
           navigator.clipboard
             .writeText(`${album.album} by ${album.artist}`)
-            .then(() => toast.success('Copied the album name'))
+            .then(() => toast.success('Copied the album name', 800))
             .catch(() => toast.error("Couldn't copy the album name"));
         }
       },

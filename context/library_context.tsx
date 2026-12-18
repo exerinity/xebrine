@@ -241,7 +241,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           if (scannedPlaylists.length > 0) {
             message += ` Imported ${scannedPlaylists.length} playlist${scannedPlaylists.length === 1 ? '' : 's'}.`;
           }
-          toast.success(message, 20000);
+          toast.success(message);
         }
         if (skipped.length > 0) setScanReport({ folderName: folder.name, skipped });
       } catch (err) {

@@ -60,7 +60,7 @@ export function AlbumDetailPage() {
   const copyTitle = () => {
     navigator.clipboard
       .writeText(album.album)
-      .then(() => toast.success('Copied the album title'))
+      .then(() => toast.success('Copied the album title', 800))
       .catch(() => toast.error("Couldn't copy the album title"));
   };
 

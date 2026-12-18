@@ -83,7 +83,7 @@ export function useArtistMenu() {
         onSelect: () => {
           navigator.clipboard
             .writeText(artist.name)
-            .then(() => toast.success('Copied the artist name'))
+            .then(() => toast.success('Copied the artist name', 800))
             .catch(() => toast.error("Couldn't copy the artist name"));
         }
       }

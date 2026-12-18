@@ -726,7 +726,7 @@ export function LyricsPanel({
           onSelect: () =>
             navigator.clipboard
               .writeText(line.text)
-              .then(() => toast.success('Copied the line'))
+              .then(() => toast.success('Copied the line', 800))
               .catch(() => toast.error("Couldn't copy the line"))
         },
         search_menu_item(line.text, settings.searchEngine, settings.customSearchUrl)

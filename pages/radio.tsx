@@ -609,7 +609,7 @@ export function Radio_page() {
       { label: radio_station?.stationuuid === station.stationuuid && (is_playing || radio_connecting) ? 'Stop radio' : 'Play station', onSelect: () => play_station(station) },
       { label: 'Copy station name', heading: 'Copy', onSelect: () => {
         navigator.clipboard.writeText(station.name)
-          .then(() => toast.success('Copied the station name'))
+          .then(() => toast.success('Copied the station name', 800))
           .catch(() => toast.error("Couldn't copy the station name"));
       } },
       {

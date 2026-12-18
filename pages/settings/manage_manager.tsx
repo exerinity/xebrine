@@ -55,7 +55,7 @@ export function ManageSettings() {
   const copyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success('Share URL copied to clipboard');
+      toast.success('Share URL copied to clipboard', 800);
     } catch {
       toast.error('Could not copy to clipboard');
     }

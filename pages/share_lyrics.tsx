@@ -180,7 +180,7 @@ export function ShareLyricsPage() {
   const copyLine = (text: string) => {
     navigator.clipboard
       .writeText(text)
-      .then(() => toast.success('Copied the line'))
+      .then(() => toast.success('Copied the line', 800))
       .catch(() => toast.error("Couldn't copy the line"));
   };
 

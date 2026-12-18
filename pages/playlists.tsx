@@ -48,7 +48,7 @@ function PlaylistCard({ playlist, on_open }: { playlist: ResolvedPlaylist; on_op
       onSelect: () => {
         navigator.clipboard
           .writeText(playlist.name)
-          .then(() => toast.success('Copied the playlist name'))
+          .then(() => toast.success('Copied the playlist name', 800))
           .catch(() => toast.error("Couldn't copy the playlist name"));
       }
     },

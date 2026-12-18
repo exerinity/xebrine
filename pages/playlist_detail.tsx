@@ -49,7 +49,7 @@ export function PlaylistDetailPage() {
   const copy_title = () => {
     navigator.clipboard
       .writeText(playlist.name)
-      .then(() => toast.success('Copied the playlist title'))
+      .then(() => toast.success('Copied the playlist title', 800))
       .catch(() => toast.error("Couldn't copy the playlist title"));
   };
 

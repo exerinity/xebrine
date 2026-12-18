@@ -10,7 +10,7 @@ import { connectUrl } from '../utils/remote_thin';
 function copy(text: string, label: string): void {
   navigator.clipboard
     .writeText(text)
-    .then(() => toast.success(`Copied the ${label}`))
+    .then(() => toast.success(`Copied the ${label}`, 800))
     .catch(() => toast.error(`Couldn't copy the ${label}`));
 }
 

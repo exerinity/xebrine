@@ -399,7 +399,7 @@ export function PlayerBar({
   const copyField = (field: 'title' | 'artist' | 'album', value: string) => {
     navigator.clipboard
       .writeText(value)
-      .then(() => toast.success(`Copied the ${field}`))
+      .then(() => toast.success(`Copied the ${field}`, 800))
       .catch(() => toast.error(`Couldn't copy the ${field}`));
     setCopiedField(field);
     if (copiedTimeoutRef.current) window.clearTimeout(copiedTimeoutRef.current);
