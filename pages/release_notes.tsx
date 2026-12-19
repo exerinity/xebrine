@@ -9,6 +9,25 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: '21',
+    date: '2026-12-19',
+    notes: [
+      <>Redesigned <Link to="/settings/appearance">appearance settings</Link>: the player bar controls now come with a live preview of the actual player bar and the toggles/radio buttons were replaced with better, segmented controls</>,
+      'The fullscreen player background is now one shared setting for both the maximal and minimal player (and added rotate with duration)',
+      <>Added <Link to="/settings">sound effects</Link> for startup, toasts and when the queue finishes, which can be turned off (individual toggle maybe later)</>,
+      'The radio portal now swaps the sidebar for radio pages',
+      'Context menus now animate closing',
+      'Right-click the cover in the player bar to enlarge it',
+      'Added "Open cover art" to context menus for tracks',
+      <>Added a way to purge the cover art cache in <Link to="/settings/library">library settings</Link></>,
+      <>Added a way to reset settings and wipe data in <Link to="/settings/man">settings management</Link></>,
+      <>Added "disable transparency effects" to <Link to="/settings/a11y">accessibility</Link></>,
+      'The random things on the home page and up next in the side panel now animate when changing',
+      'Fully lights out theme reworked',
+      'Most toasts now dismiss faster'
+    ]
+  },
+  {
     version: '20',
     date: '2026-11-06',
     notes: [
