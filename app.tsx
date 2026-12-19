@@ -10,7 +10,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SettingsProvider } from './context/settings_context';
 import { SetupFlowProvider } from './context/setup_flow_context';
 import { LibraryProvider } from './context/library_context';
-import { PlayerProvider, usePlayer } from './src/context/player';
+import { PlayerProvider, usePlayer } from './context/player';
 import { RemoteProvider } from './context/remote_context';
 import { useSettings } from './context/settings_context';
 import { useMediaSession } from './hooks/media_session';
@@ -19,6 +19,7 @@ import { isElectron } from './utils/electron';
 import { useTrackNotifications } from './hooks/track_notifications';
 import { useSpeechAnnouncements } from './hooks/speech_announcements';
 import { useQueueFinishedSound } from './hooks/queue_finished_sound';
+import { useSoundEffects } from './hooks/sound_effects';
 import { useScrobbler } from './hooks/scrobbler';
 import { useAccentColor } from './hooks/accent_color';
 import { useDynamicFavicon } from './hooks/dynamic_favicon';
@@ -62,6 +63,7 @@ function MediaBridge() {
   useElectronBridge();
   useTrackNotifications();
   useSpeechAnnouncements();
+  useSoundEffects();
   useQueueFinishedSound();
   useScrobbler();
   return null;
@@ -186,11 +188,7 @@ function Shell() {
   }, [settings.disableTransparencyEffects]);
 
   useEffect(() => {
-    if (settings.theme === 'default') {
-      delete document.documentElement.dataset.theme;
-    } else {
-      document.documentElement.dataset.theme = settings.theme;
-    }
+    document.documentElement.dataset.theme = settings.theme;
   }, [settings.theme]);
 
   useEffect(() => {

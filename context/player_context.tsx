@@ -1,1 +1,1 @@
-export * from '../src/context/player';
+export * from './player';

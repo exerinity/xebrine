@@ -50,12 +50,22 @@
 
 :root[data-theme='fullylo'] {
   --bg: #000000;
-  --panel: #000000;
-  --panel-2: #030202;
-  --border: #222222;
+  --panel: #090909;
+  --panel-2: #171717;
+  --border: #262626;
   --text: #f1f1f1;
-  --text-dim: #cfcfcf;
+  --text-dim: #bcbcbc;
   --danger: #ff5c5c;
+}
+
+:root[data-theme='fullylo'] .xe_nav {
+  background: var(--bg);
+}
+
+:root[data-theme='fullylo'] .xe_artist-row:hover,
+:root[data-theme='fullylo'] .xe_album-card:hover,
+:root[data-theme='fullylo'] .xe_lyrics-line:hover:not(.xe_lyrics-line--static) {
+  background: var(--panel-2);
 }
 
 :root[data-theme='high-contrast'] {
@@ -68,16 +78,6 @@
   --danger: #ff0000;
 }
 
-:root[data-theme='light'] {
-  --bg: #f7f7f7;
-  --panel: #ffffff;
-  --panel-2: #f0f0f0;
-  --border: #dddddd;
-  --text: #111111;
-  --text-dim: #4a4a4a;
-  --danger: #d9534f;
-}
-
 :root[data-theme='red'] {
   --bg: #150000;
   --panel: #200000;
@@ -86,26 +86,6 @@
   --text: #ffffff;
   --text-dim: #d9a9a9;
   --danger: #ff5c5c;
-}
-
-:root[data-theme='neon-purple'] {
-  --bg: #0a0011;
-  --panel: #1b0033;
-  --panel-2: #2d0055;
-  --border: #4c0080;
-  --text: #ffffff;
-  --text-dim: #d6a0ff;
-  --danger: #ff5fbd;
-}
-
-:root[data-theme='neon-blue'] {
-  --bg: #000511;
-  --panel: #00152b;
-  --panel-2: #001f3d;
-  --border: #003366;
-  --text: #ffffff;
-  --text-dim: #a0c8ff;
-  --danger: #ff5577;
 }
 
 :root[data-theme='green'] {

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { formatTime } from '../utils/format';
-import type { SleepTimerMode } from '../src/context/player/sleep_timer';
+import type { SleepTimerMode } from '../context/player/sleep_timer';
 import { MoonIcon } from './icons';
 
 const MARGIN = 8;

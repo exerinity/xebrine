@@ -9,16 +9,16 @@ import {
   useState,
   type ReactNode
 } from 'react';
-import type { PlaybackSource, QueueItem, TrackMeta } from '../../../types';
-import { initialQueue, makeItems, queueReducer } from '../../../queue/reducer';
-import { intelligentShuffle, jumble } from '../../../queue/shuffle';
-import { getRecentIds, pushRecent } from '../../../queue/history';
-import { pickAutoPlayTrack } from '../../../queue/auto_play';
-import { readCoverArt } from '../../../management/metadata';
-import { useLibrary } from '../../../context/library_context';
-import { useSettings } from '../../../context/settings_context';
-import { clamp, playback_duration } from '../../../utils/format';
-import { toast } from '../../../utils/toast';
+import type { PlaybackSource, QueueItem, TrackMeta } from '../../types';
+import { initialQueue, makeItems, queueReducer } from '../../queue/reducer';
+import { intelligentShuffle, jumble } from '../../queue/shuffle';
+import { getRecentIds, pushRecent } from '../../queue/history';
+import { pickAutoPlayTrack } from '../../queue/auto_play';
+import { readCoverArt } from '../../management/metadata';
+import { useLibrary } from '../../context/library_context';
+import { useSettings } from '../../context/settings_context';
+import { clamp, playback_duration } from '../../utils/format';
+import { toast } from '../../utils/toast';
 import { usePlayerAudioGraph } from './audio_graph';
 import { useAutoMix } from './auto_mix';
 import {
@@ -34,7 +34,7 @@ import {
   saveRepeat,
   saveVolume
 } from './storage';
-import { stream_issue, type radio_station_record } from '../../../api/radio_browser';
+import { stream_issue, type radio_station_record } from '../../api/radio_browser';
 import { use_radio_artwork } from './radio_artwork';
 import { use_radio_playback } from './radio_playback';
 import { useSleepTimer } from './sleep_timer';

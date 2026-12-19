@@ -7,7 +7,7 @@ import {
   type PointerEvent
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import type { SidePanelView } from '../context/settings_context';
 import { formatTime } from '../utils/format';
 import { AutoMixDrawer } from './auto_mix_drawer';

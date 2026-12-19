@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MAX_VOLUME, usePlayer } from '../src/context/player';
+import { MAX_VOLUME, usePlayer } from '../context/player';
 import { dismissToast, toast } from '../utils/toast';
 import {
   is_browser_history_arrow,

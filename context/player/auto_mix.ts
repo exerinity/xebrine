@@ -13,12 +13,12 @@ import {
   equal_power_fade_curves,
   plan_crossfade,
   type TrackAnalysis
-} from '../../../audio/bpm';
-import { readCoverArt } from '../../../management/metadata';
-import type { QueueItem, TrackMeta } from '../../../types';
-import { toast } from '../../../utils/toast';
+} from '../../audio/bpm';
+import { readCoverArt } from '../../management/metadata';
+import type { QueueItem, TrackMeta } from '../../types';
+import { toast } from '../../utils/toast';
 import type { PlayerAudioGraph } from './audio_graph';
-import { playback_duration } from '../../../utils/format';
+import { playback_duration } from '../../utils/format';
 import { loadAutoMix, saveAutoMix } from './storage';
 import type { AutoMixBpm, AutoMixColor, AutoMixPhase, RepeatMode } from './types';
 

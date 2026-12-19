@@ -6,8 +6,8 @@ import {
   normalize_bands,
   normalize_intensity,
   normalize_preamp
-} from '../../../audio/eq';
-import { clamp } from '../../../utils/format';
+} from '../../audio/eq';
+import { clamp } from '../../utils/format';
 
 interface EqualizerSettings {
   enabled: boolean;

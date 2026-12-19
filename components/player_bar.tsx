@@ -8,7 +8,7 @@ import {
   type ReactNode
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MAX_VOLUME, REMOTE_LOCK_MESSAGE, usePlayer } from '../src/context/player';
+import { MAX_VOLUME, REMOTE_LOCK_MESSAGE, usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useLibrary } from '../context/library_context';
 import { Spinner } from './spinner';
@@ -79,7 +79,7 @@ interface PlayerBarProps {
   onToggleSidePanel?: () => void;
 }
 
-type SecondaryToolId = 'automix' | 'sleep' | 'lastfm' | 'autoplay' | 'side-panel';
+export type SecondaryToolId = 'automix' | 'sleep' | 'lastfm' | 'autoplay' | 'side-panel';
 type PlayerFieldMenu = 'track' | 'artist' | 'album';
 
 const SECONDARY_TOOL_WIDTH: Record<SecondaryToolId, number> = {
@@ -99,7 +99,7 @@ const SECONDARY_COLLAPSE_ORDER: SecondaryToolId[] = [
 const PRIMARY_VOLUME_CONTROLS_WIDTH = 150;
 const FLYOUT_TRIGGER_WIDTH = 42;
 
-function collapsedSecondaryTools(
+export function collapsedSecondaryTools(
   width: number,
   hasLastfm: boolean,
   hasSidePanel: boolean,

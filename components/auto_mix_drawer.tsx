@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { use_drawer_presence } from '../hooks/drawer_presence';
 import { formatTime, playback_duration } from '../utils/format';

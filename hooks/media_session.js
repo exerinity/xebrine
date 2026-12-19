@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 
 export function useMediaSession() {
   const player = usePlayer();

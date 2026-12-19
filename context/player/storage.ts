@@ -1,4 +1,4 @@
-import { clamp } from '../../../utils/format';
+import { clamp } from '../../utils/format';
 import { MAX_VOLUME, type RepeatMode } from './types';
 
 const VOLUME_KEY = 'xebrine.volume';

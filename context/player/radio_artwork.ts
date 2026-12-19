@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { station_artwork_url, type radio_station_record } from '../../../api/radio_browser';
-import { optimizeCoverImage } from '../../../utils/cover_image';
-import { use_online } from '../../../hooks/online_status';
+import { station_artwork_url, type radio_station_record } from '../../api/radio_browser';
+import { optimizeCoverImage } from '../../utils/cover_image';
+import { use_online } from '../../hooks/online_status';
 
 export function use_radio_artwork(station: radio_station_record | null): string | null {
   const online = use_online();

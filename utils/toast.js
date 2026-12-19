@@ -8,6 +8,8 @@
  * @property {number} duration
  */
 
+import { play_sound } from './sound_effects';
+
 const DEFAULT_DURATION = 7000;
 
 let toasts = [];
@@ -21,6 +23,7 @@ function emit() {
 function push(variant, message, duration = DEFAULT_DURATION) {
   const id = nextId++;
   toasts = [...toasts, { id, variant, message, duration }];
+  play_sound(variant === 'error' ? 'error' : 'info');
   emit();
   return id;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLibrary } from './context/library_context';
-import { usePlayer } from './src/context/player';
+import { usePlayer } from './context/player';
 import { intelligentShuffle } from './queue/shuffle';
 import { getRecentIds } from './queue/history';
 import { usePageTitle } from './hooks/page_title';

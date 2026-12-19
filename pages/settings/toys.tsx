@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSettings } from '../../context/settings_context';
-import { usePlayer } from '../../src/context/player';
+import { usePlayer } from '../../context/player';
 import { toast, type ToastVariant } from '../../utils/toast';
 import { speakText } from '../../utils/speech';
 import { applyPronunciations } from '../../utils/pronunciation';

@@ -1,6 +1,6 @@
-import type { radio_station_record } from '../../../api/radio_browser';
+import type { radio_station_record } from '../../api/radio_browser';
 import type { RefObject } from 'react';
-import type { PlaybackSource, QueueItem, TrackMeta } from '../../../types';
+import type { PlaybackSource, QueueItem, TrackMeta } from '../../types';
 import type { SleepTimerMode, SleepTimerSelection } from './sleep_timer';
 
 export type RepeatMode = 'off' | 'all' | 'one';

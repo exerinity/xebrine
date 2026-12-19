@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { MAX_VOLUME, usePlayer, type RepeatMode } from '../src/context/player';
+import { MAX_VOLUME, usePlayer, type RepeatMode } from '../context/player';
 import { clamp } from '../utils/format';
 import {
   ELECTRON_TRAY_ICON_COLOR,

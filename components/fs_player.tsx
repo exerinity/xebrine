@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useKenBurns } from '../hooks/ken_burns';
 import { formatTime } from '../utils/format';
@@ -18,7 +18,7 @@ interface FullscreenPlayerProps {
 }
 
 const EXIT_DURATION_MS = 200;
-const MINIMAL_ROTATION_BASE_SECONDS = 220;
+const ROTATION_BASE_SECONDS = 220;
 
 export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: FullscreenPlayerProps) {
   const {
@@ -42,6 +42,8 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
   const [rendered, setRendered] = useState(visible);
   const [leaving, setLeaving] = useState(false);
   const washRef = useRef<HTMLDivElement | null>(null);
+  const wash_inner_ref = useRef<HTMLDivElement | null>(null);
+  const time_ref = useRef({ time: 0, duration: 0, stamp: 0, playing: false });
   const coverRef = useRef<HTMLButtonElement | null>(null);
   const coverHandlers = useCoverDeformation(
     coverRef,
@@ -60,6 +62,10 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     duration: number;
     justPlayed: typeof justPlayed;
   } | null>(null);
+  const last_time = time_ref.current;
+  if (last_time.time !== currentTime || last_time.duration !== duration || last_time.playing !== isPlaying) {
+    time_ref.current = { time: currentTime, duration, stamp: performance.now(), playing: isPlaying };
+  }
   if (track) {
     snapshotRef.current = {
       radio: !!radio_station,
@@ -99,12 +105,31 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, open]);
 
+  useEffect(() => {
+    if (!rendered || settings.fsMovement !== 'duration' || settings.reducedMotion) return;
+    let raf = 0;
+    const frame = () => {
+      const el = wash_inner_ref.current;
+      const state = time_ref.current;
+      if (el && state.duration > 0) {
+        const elapsed = state.time + (state.playing ? (performance.now() - state.stamp) / 1000 : 0);
+        const fraction = Math.min(1, Math.max(0, elapsed / state.duration));
+        el.style.rotate = `${fraction * 360}deg`;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    frame();
+    return () => {
+      cancelAnimationFrame(raf);
+      if (wash_inner_ref.current) wash_inner_ref.current.style.rotate = '';
+    };
+  }, [rendered, settings.fsMovement, settings.reducedMotion]);
+
   useKenBurns(
     washRef,
     rendered &&
       Boolean(snapshotRef.current?.artworkUrl) &&
-      !minimal &&
-      settings.fsKenBurns &&
+      settings.fsMovement === 'ken_burns' &&
       !settings.reducedMotion,
     settings.fsKenBurnsIntensity
   );
@@ -125,11 +150,10 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
   } = snapshotRef.current;
   const nextItem = displayQueue[displayPosition + 1] ?? null;
   const progress = displayDuration > 0 ? Math.min(100, (displayCurrentTime / displayDuration) * 100) : 0;
-  const backgroundBlur = minimal ? settings.fsMinimalBlur : settings.fsBlur;
-  const backgroundSaturate = minimal ? 1 : settings.fsSaturate;
-  const minimal_rotation_speed = minimal && Number.isFinite(settings.fsMinimalRotationSpeed)
-    ? Math.min(4, Math.max(0, settings.fsMinimalRotationSpeed))
-    : 0;
+  const rotate_with_duration = settings.fsMovement === 'duration' && displayDuration > 0;
+  const rotation_speed = Math.min(4, Math.max(0, settings.fsRotationSpeed));
+  const rotating_by_speed = settings.fsMovement === 'rotation' && rotation_speed > 0;
+  const rotating = rotate_with_duration || rotating_by_speed;
 
   const backToJustPlayed = () => {
     if (!displayJustPlayed) return;
@@ -145,16 +169,17 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
       aria-label="Now playing"
     >
       {displayArtworkUrl && (
-        <div
-          ref={washRef}
-          className={`xe_fullscreen-player__wash${minimal ? ' xe_fullscreen-player__wash--minimal' : ''}${minimal_rotation_speed > 0 ? ' xe_fullscreen-player__wash--rotating' : ''}`}
-          style={{
-            backgroundImage: `url(${displayArtworkUrl})`,
-            filter: `blur(${backgroundBlur}px) saturate(${backgroundSaturate})`,
-            animationDuration: minimal_rotation_speed > 0 ? `${MINIMAL_ROTATION_BASE_SECONDS / minimal_rotation_speed}s` : undefined
-          }}
-          aria-hidden="true"
-        />
+        <div ref={washRef} className="xe_fullscreen-player__wash-motion" aria-hidden="true">
+          <div
+            ref={wash_inner_ref}
+            className={`xe_fullscreen-player__wash${rotating ? ' xe_fullscreen-player__wash--rotating' : ''}${rotating_by_speed ? ' xe_fullscreen-player__wash--spinning' : ''}`}
+            style={{
+              backgroundImage: `url(${displayArtworkUrl})`,
+              filter: `blur(${settings.fsBlur}px) saturate(${settings.fsSaturate})`,
+              animationDuration: rotating_by_speed ? `${ROTATION_BASE_SECONDS / rotation_speed}s` : undefined
+            }}
+          />
+        </div>
       )}
       {minimal ? (
         <FullscreenMinimalPlayer

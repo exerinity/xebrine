@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLibrary } from '../context/library_context';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { resolve_playlists } from '../utils/playlists';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';

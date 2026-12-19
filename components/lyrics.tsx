@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings, type LyricsSource } from '../context/settings_context';
 import {
   fetchLyrics,

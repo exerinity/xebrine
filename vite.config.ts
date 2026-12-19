@@ -65,6 +65,7 @@ const chunk_rules: [RegExp, string][] = [
 
   [/hooks\/media_session\.[^/?]+(?:\?|$)/, 'hook_media_session'],
   [/hooks\/keyboard_shortcuts\.[^/?]+(?:\?|$)/, 'hook_keyboard_shortcuts'],
+  [/hooks\/sound_effects\.[^/?]+(?:\?|$)/, 'hook_sound_effects'],
   [/hooks\/queue_finished_sound\.[^/?]+(?:\?|$)/, 'hook_queue_finished_sound'],
   [/hooks\/track_notifications\.[^/?]+(?:\?|$)/, 'hook_track_notifications'],
   [/hooks\/wheel\.[^/?]+(?:\?|$)/, 'hook_wheel'],
@@ -117,6 +118,7 @@ const chunk_rules: [RegExp, string][] = [
   [/utils\/explicit_tracks\.[^/?]+(?:\?|$)/, 'utils_explicit_tracks'],
   [/utils\/accent_color\.[^/?]+(?:\?|$)/, 'utils_accent_color'],
   [/utils\/themes\.[^/?]+(?:\?|$)/, 'utils_themes'],
+  [/utils\/sound_effects\.[^/?]+(?:\?|$)/, 'utils_sound_effects'],
   [/utils\/toast\.[^/?]+(?:\?|$)/, 'utils_toast'],
   [/utils\/share_card\.[^/?]+(?:\?|$)/, 'utils_share_card'],
   [/utils\/lyrics\.[^/?]+(?:\?|$)/, 'utils_lyrics'],

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './app';
 import { installButtonRipples } from './utils/button_ripple';
 import './utils/pwa_install';
+import { play_sound } from './utils/sound_effects';
 import './stylesheet/index.css';
 
 document.addEventListener('dragstart', (event) => {
@@ -25,7 +26,13 @@ function revealApp() {
   document.documentElement.classList.add('xebrine_initialized');
   const splash = document.getElementById('xebrine_splash');
   if (splash) {
-    const remove = () => splash.remove();
+    let cleared = false;
+    const remove = () => {
+      if (cleared) return;
+      cleared = true;
+      splash.remove();
+      play_sound('hello');
+    };
     splash.addEventListener('transitionend', remove, { once: true });
     window.setTimeout(remove, 900);
   }

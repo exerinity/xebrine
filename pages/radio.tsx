@@ -11,7 +11,7 @@ import {
   type radio_list_item,
   type radio_station_record
 } from '../api/radio_browser';
-import { usePlayer as use_player } from '../src/context/player';
+import { usePlayer as use_player } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { usePageTitle as use_page_title } from '../hooks/page_title';
 import { PauseIcon, PlayIcon, RadioIcon, SearchIcon } from '../components/icons';

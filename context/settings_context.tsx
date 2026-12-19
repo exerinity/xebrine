@@ -34,6 +34,7 @@ export type PlayerBarSidebarPosition = 'below' | 'aside';
 export type PlayerBarSliderPosition = 'above' | 'below';
 export type PlayerBarLayout = 'compact' | 'comfortable';
 export type FullscreenPlayerStyle = 'maximal' | 'minimal';
+export type FullscreenMovement = 'none' | 'ken_burns' | 'rotation' | 'duration';
 export type LyricsColor = 'white' | 'accent';
 export type LyricsSource = 'lrclib' | 'unison';
 export type SidePanelView = 'queue' | 'lyrics';
@@ -45,6 +46,7 @@ export interface Settings {
   lyricsAvoidWbw: boolean;
   notifications: boolean;
   preventExit: boolean;
+  soundEffects: boolean;
   ignoreRules: IgnoreRules;
   autoMixDuration: number;
   autoPlay: boolean;
@@ -66,10 +68,9 @@ export interface Settings {
   sidePanelView: SidePanelView;
   fsBlur: number;
   fsSaturate: number;
-  fsKenBurns: boolean;
+  fsMovement: FullscreenMovement;
   fsKenBurnsIntensity: number;
-  fsMinimalBlur: number;
-  fsMinimalRotationSpeed: number;
+  fsRotationSpeed: number;
   reducedMotion: boolean;
   disableTransparencyEffects: boolean;
   announceTrackChanges: boolean;
@@ -108,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lyricsAvoidWbw: false,
   notifications: false,
   preventExit: true,
+  soundEffects: true,
   ignoreRules: DEFAULT_IGNORE_RULES,
   autoMixDuration: 67,
   autoPlay: false,
@@ -129,10 +131,9 @@ export const DEFAULT_SETTINGS: Settings = {
   sidePanelView: 'queue',
   fsBlur: 0,
   fsSaturate: 1,
-  fsKenBurns: true,
+  fsMovement: 'ken_burns',
   fsKenBurnsIntensity: KEN_BURNS_DEFAULT_INTENSITY,
-  fsMinimalBlur: 80,
-  fsMinimalRotationSpeed: 1,
+  fsRotationSpeed: 0,
   reducedMotion: false,
   disableTransparencyEffects: false,
   announceTrackChanges: false,
@@ -176,6 +177,19 @@ function loadSettings(): Settings {
     delete stored.playerBarClickAction;
     if (stored.lyricsMode !== 'strict' && stored.lyricsMode !== 'lax') stored.lyricsMode = stored.lrclibMode;
     delete stored.lrclibMode;
+    if (!['none', 'ken_burns', 'rotation', 'duration'].includes(stored.fsMovement)) {
+      if (stored.fsRotateWithDuration === true) stored.fsMovement = 'duration';
+      else if (stored.fsPlayerStyle === 'minimal' && stored.fsMinimalRotationSpeed > 0) stored.fsMovement = 'rotation';
+      else if (stored.fsKenBurns === false) stored.fsMovement = 'none';
+      else stored.fsMovement = 'ken_burns';
+    }
+    delete stored.fsKenBurns;
+    delete stored.fsRotateWithDuration;
+    if (stored.fsRotationSpeed === undefined && stored.fsMinimalRotationSpeed !== undefined) {
+      stored.fsRotationSpeed = stored.fsMinimalRotationSpeed;
+    }
+    delete stored.fsMinimalRotationSpeed;
+    delete stored.fsMinimalBlur;
     const merged = { ...DEFAULT_SETTINGS, ...stored };
     const legacySidePanelOpen = localStorage.getItem('xebrine.sidePanelOpen');
     const legacySidePanelView = localStorage.getItem('xebrine.sidePanelView');
@@ -185,6 +199,7 @@ function loadSettings(): Settings {
       eqBands: normalize_bands(merged.eqBands),
       eqPreamp: normalize_preamp(merged.eqPreamp),
       eqIntensity: normalize_intensity(merged.eqIntensity),
+      soundEffects: merged.soundEffects !== false,
       ignoreRules: normalizeIgnoreRules(merged.ignoreRules),
       theme: isThemeId(merged.theme) ? merged.theme : DEFAULT_SETTINGS.theme,
       searchEngine: isSearchEngineId(merged.searchEngine) ? merged.searchEngine : 'google',
@@ -201,12 +216,10 @@ function loadSettings(): Settings {
       lyricsTryOtherOnNotFound: merged.lyricsTryOtherOnNotFound === true,
       lyricsAvoidWbw: merged.lyricsAvoidWbw === true,
       lyricsColor: merged.lyricsColor === 'white' ? 'white' : 'accent',
-      fsMinimalBlur: Number.isFinite(merged.fsMinimalBlur)
-        ? Math.min(120, Math.max(0, Math.round(merged.fsMinimalBlur)))
-        : DEFAULT_SETTINGS.fsMinimalBlur,
-      fsMinimalRotationSpeed: Number.isFinite(merged.fsMinimalRotationSpeed)
-        ? Math.min(4, Math.max(0, Math.round(merged.fsMinimalRotationSpeed * 10) / 10))
-        : DEFAULT_SETTINGS.fsMinimalRotationSpeed,
+      fsMovement: merged.fsMovement as FullscreenMovement,
+      fsRotationSpeed: Number.isFinite(merged.fsRotationSpeed)
+        ? Math.min(4, Math.max(0, Math.round(merged.fsRotationSpeed * 10) / 10))
+        : DEFAULT_SETTINGS.fsRotationSpeed,
       disableTransparencyEffects: merged.disableTransparencyEffects === true,
       sidePanelOpen:
         typeof stored.sidePanelOpen === 'boolean'

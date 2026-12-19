@@ -1,5 +1,5 @@
 import { useMemo, useState, type MouseEvent } from 'react';
-import { REMOTE_LOCK_MESSAGE, usePlayer } from '../src/context/player';
+import { REMOTE_LOCK_MESSAGE, usePlayer } from '../context/player';
 import { useLibrary } from '../context/library_context';
 import { useTrackMenu } from '../hooks/track_menu';
 import { useArtistMenu } from '../hooks/artist_menu';

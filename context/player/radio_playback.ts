@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { report_station_play, station_stream_url, type radio_station_record } from '../../../api/radio_browser';
-import { use_online } from '../../../hooks/online_status';
+import { report_station_play, station_stream_url, type radio_station_record } from '../../api/radio_browser';
+import { use_online } from '../../hooks/online_status';
 
 export function use_radio_playback(
   audio: HTMLAudioElement,

@@ -116,6 +116,18 @@ export function PreferencesSettings({ show_heading }: { show_heading: boolean })
       </section>
 
       <section className="xe_settings__section">
+        <h2>Sound effects</h2>
+        <label className="xe_settings__radio">
+          <input
+            type="checkbox"
+            checked={settings.soundEffects}
+            onChange={(e) => update({ soundEffects: e.target.checked })}
+          />
+          <span>Enable sound effects</span>
+        </label>
+      </section>
+
+      <section className="xe_settings__section">
         <h2>Prevent exit</h2>
         <label className="xe_settings__radio">
           <input

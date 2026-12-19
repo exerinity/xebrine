@@ -726,3 +726,116 @@
 .xe_btn--toast-info:hover:not(:disabled) {
   filter: brightness(1.1);
 }
+
+.xe_settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 650px;
+  min-height: 42px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.xe_settings__row:first-of-type,
+.xe_pb-preview-frame + .xe_settings__row {
+  border-top: 0;
+}
+
+.xe_settings__row-label {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.xe_settings__chip-row--inline {
+  margin: 0;
+}
+
+.xe_segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--panel-2);
+}
+
+.xe_segmented__item {
+  padding: 4px 14px;
+  border-radius: 99px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.xe_segmented__item:hover {
+  color: var(--text);
+}
+
+.xe_segmented__item--active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
+
+.xe_pb-preview-frame {
+  max-width: 650px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.xe_pb-preview {
+  --player-height: 92px;
+  zoom: 0.5;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  width: 1300px;
+  height: 220px;
+  overflow: hidden;
+}
+
+.xe_pb-preview--compact {
+  --player-height: 64px;
+}
+
+.xe_pb-preview__side,
+.xe_pb-preview__main,
+.xe_pb-preview__panel {
+  background: var(--panel);
+}
+
+.xe_pb-preview__side {
+  grid-area: side;
+  border-right: 1px solid var(--border);
+}
+
+.xe_pb-preview__main {
+  grid-area: main;
+  background: var(--bg);
+}
+
+.xe_pb-preview__panel {
+  grid-area: panel;
+  border-left: 1px solid var(--border);
+}
+
+.xe_pb-preview .xe_player-bar {
+  grid-column: auto;
+  grid-row: auto;
+  align-self: stretch;
+}
+
+.xe_pb-preview .xe_player-bar__titles > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

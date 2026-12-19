@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useLastfmSession } from './lastfm_session';
 import { sendNowPlaying, type ScrobbleEntry } from '../api/lastfm';

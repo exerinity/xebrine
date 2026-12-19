@@ -13,7 +13,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../context/library_context';
 import { useSettings } from '../context/settings_context';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
 import { groupAlbums, albumKey } from '../utils/groups';

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLibrary } from '../context/library_context';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
 import { TrackList } from '../components/track_list';

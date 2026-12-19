@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
+import { play_sound } from '../utils/sound_effects';
 
-const SOUND_URL = '/app/sfx/finished.ogg';
 
 export function useQueueFinishedSound() {
   const { audioRef, queue, position, repeatMode, radio_station } = usePlayer();
@@ -27,7 +27,7 @@ export function useQueueFinishedSound() {
       const hasNext = positionRef.current + 1 < queueRef.current.length;
       const willRepeat = repeatModeRef.current !== 'off';
       if (!hasNext && !willRepeat && !autoPlayRef.current) {
-        new Audio(SOUND_URL).play().catch(() => {});
+        play_sound('finished');
       }
     };
     audio.addEventListener('ended', onEnded);

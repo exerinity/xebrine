@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchTrendingTracks } from '../api/lastfm';
 import { useLibrary } from '../context/library_context';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useAlbumArt } from '../hooks/album_art';
 import { useTrackMenu } from '../hooks/track_menu';
 import { use_online } from '../hooks/online_status';

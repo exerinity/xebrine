@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useLibrary } from '../context/library_context';
 import { useRemote } from '../context/remote_context';
 import { useSettings } from '../context/settings_context';
@@ -8,6 +8,9 @@ import { use_force_offline } from '../hooks/online_status';
 import { AUTO_PLAY_LABELS, AUTO_PLAY_LEVELS } from '../queue/auto_play';
 import { clamp } from '../utils/format';
 import { THEMES } from '../utils/themes';
+import { clearCoverCache } from '../management/covers';
+import { toast } from '../utils/toast';
+import { FS_BG_PRESETS } from '../pages/settings/appearance';
 import { ENGINE_GROUPS, engineKind, SEARCH_ENGINES } from '../utils/search_engine';
 import { set_force_offline } from '../utils/online_status';
 import { remoteThinBase } from '../utils/remote_thin';
@@ -27,9 +30,12 @@ import {
   RadioPopularIcon,
   RadioGenresIcon,
   RadioCountriesIcon,
+  RefreshIcon,
   RemoteIcon,
   SearchIcon,
-  SettingsIcon
+  SettingsIcon,
+  ShuffleIcon,
+  TrashIcon
 } from './icons';
 
 const CONTEXT_MENU_ICON = 16;
@@ -78,7 +84,7 @@ interface SidebarProps {
 export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { queue, current, radio_station, autoMixEnabled, toggleAutoMix } = usePlayer();
+  const { queue, current, radio_station, autoMixEnabled, toggleAutoMix, shuffled, toggleShuffle, jumbleQueue, clearQueue, clearOthers } = usePlayer();
   const { folders, scanning, rescanFolder, scanNewFiles } = useLibrary();
   const { settings, update } = useSettings();
   const forceOffline = use_force_offline();
@@ -92,6 +98,7 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     () => window.matchMedia(`(max-width: ${SMALL_SCREEN}px)`).matches
   );
   const [settingsMenu, setSettingsMenu] = useState<{ x: number; y: number } | null>(null);
+  const [queueMenu, setQueueMenu] = useState<{ x: number; y: number } | null>(null);
   const [remoteMenu, setRemoteMenu] = useState<{ x: number; y: number } | null>(null);
   const [fullscreen_menu, set_fullscreen_menu] = useState<{ x: number; y: number } | null>(null);
   const has_fullscreen = Boolean(current || radio_station);
@@ -223,6 +230,11 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
       onSelect: () => void set_notifications(!settings.notifications)
     },
     {
+      label: 'Sound effects',
+      checked: settings.soundEffects,
+      onSelect: () => update({ soundEffects: !settings.soundEffects })
+    },
+    {
       label: 'Prevent exit',
       checked: settings.preventExit,
       onSelect: () => update({ preventExit: !settings.preventExit })
@@ -261,6 +273,11 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
       ]
     },
     {
+      label: 'Avoid word-by-word',
+      checked: settings.lyricsAvoidWbw,
+      onSelect: () => update({ lyricsAvoidWbw: !settings.lyricsAvoidWbw })
+    },
+    {
       label: 'Try other on 404',
       checked: settings.lyricsTryOtherOnNotFound,
       onSelect: () => update({ lyricsTryOtherOnNotFound: !settings.lyricsTryOtherOnNotFound })
@@ -282,83 +299,156 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
       onSelect: () => update({ showBackgroundIcon: !settings.showBackgroundIcon })
     },
     {
-      label: 'Player bar position',
+      label: 'Player bar',
       submenu: [
         {
-          label: 'Top',
-          checked: settings.playerBarPosition === 'top',
-          onSelect: () => update({ playerBarPosition: 'top' })
+          label: 'Position',
+          submenu: [
+            {
+              label: 'Top',
+              checked: settings.playerBarPosition === 'top',
+              onSelect: () => update({ playerBarPosition: 'top' })
+            },
+            {
+              label: 'Bottom',
+              checked: settings.playerBarPosition === 'bottom',
+              onSelect: () => update({ playerBarPosition: 'bottom' })
+            }
+          ]
         },
         {
-          label: 'Bottom',
-          checked: settings.playerBarPosition === 'bottom',
-          onSelect: () => update({ playerBarPosition: 'bottom' })
+          label: 'Width',
+          submenu: [
+            {
+              label: 'Full-width',
+              checked: settings.playerBarSidebarPosition === 'below',
+              onSelect: () => update({ playerBarSidebarPosition: 'below' })
+            },
+            {
+              label: 'Beside sidebar',
+              checked: settings.playerBarSidebarPosition === 'aside',
+              onSelect: () => update({ playerBarSidebarPosition: 'aside' })
+            }
+          ]
+        },
+        {
+          label: 'Slider',
+          submenu: [
+            {
+              label: 'Above',
+              checked: settings.playerBarSliderPosition === 'above',
+              onSelect: () => update({ playerBarSliderPosition: 'above' })
+            },
+            {
+              label: 'Below',
+              checked: settings.playerBarSliderPosition === 'below',
+              onSelect: () => update({ playerBarSliderPosition: 'below' })
+            }
+          ]
+        },
+        {
+          label: 'Layout',
+          submenu: [
+            {
+              label: 'Comfortable',
+              checked: settings.playerBarLayout === 'comfortable',
+              onSelect: () => update({ playerBarLayout: 'comfortable' })
+            },
+            {
+              label: 'Compact',
+              checked: settings.playerBarLayout === 'compact',
+              onSelect: () => update({ playerBarLayout: 'compact' })
+            },
+            {
+              label: 'Beside side panel',
+              checked: settings.playerBarAsideIncludesSidePanel,
+              onSelect: () =>
+                update({ playerBarAsideIncludesSidePanel: !settings.playerBarAsideIncludesSidePanel })
+            }
+          ]
+        },
+        {
+          label: 'Pills',
+          submenu: [
+            {
+              label: 'Auto mix',
+              checked: settings.showAutoMixPill,
+              onSelect: () => update({ showAutoMixPill: !settings.showAutoMixPill })
+            },
+            {
+              label: 'Sleep timer',
+              checked: settings.showSleepTimerPill,
+              onSelect: () => update({ showSleepTimerPill: !settings.showSleepTimerPill })
+            }
+          ]
         }
       ]
     },
     {
-      label: 'Slider position',
+      label: 'Fullscreen player',
       submenu: [
         {
-          label: 'Above',
-          checked: settings.playerBarSliderPosition === 'above',
-          onSelect: () => update({ playerBarSliderPosition: 'above' })
+          label: 'Style',
+          submenu: [
+            {
+              label: 'Maximal',
+              checked: settings.fsPlayerStyle === 'maximal',
+              onSelect: () => update({ fsPlayerStyle: 'maximal' })
+            },
+            {
+              label: 'Minimal',
+              checked: settings.fsPlayerStyle === 'minimal',
+              onSelect: () => update({ fsPlayerStyle: 'minimal' })
+            }
+          ]
         },
         {
-          label: 'Below',
-          checked: settings.playerBarSliderPosition === 'below',
-          onSelect: () => update({ playerBarSliderPosition: 'below' })
+          label: 'Background',
+          submenu: FS_BG_PRESETS.map((preset) => ({
+            label: preset.label,
+            checked: settings.fsBlur === preset.blur && settings.fsSaturate === preset.saturate,
+            onSelect: () => update({ fsBlur: preset.blur, fsSaturate: preset.saturate })
+          }))
+        },
+        {
+          label: 'Movement',
+          submenu: [
+            {
+              label: 'None',
+              checked: settings.fsMovement === 'none',
+              onSelect: () => update({ fsMovement: 'none' })
+            },
+            {
+              label: 'Ken Burns',
+              checked: settings.fsMovement === 'ken_burns',
+              onSelect: () => update({ fsMovement: 'ken_burns' })
+            },
+            {
+              label: 'Rotation',
+              checked: settings.fsMovement === 'rotation',
+              onSelect: () => update({ fsMovement: 'rotation', fsRotationSpeed: settings.fsRotationSpeed || 1 })
+            },
+            {
+              label: 'Rotate with duration',
+              checked: settings.fsMovement === 'duration',
+              onSelect: () => update({ fsMovement: 'duration' })
+            }
+          ]
         }
       ]
     },
     {
-      label: 'Player layout',
+      label: 'Active lyrics',
       submenu: [
         {
-          label: 'Comfortable',
-          checked: settings.playerBarLayout === 'comfortable',
-          onSelect: () => update({ playerBarLayout: 'comfortable' })
+          label: 'White',
+          checked: settings.lyricsColor === 'white',
+          onSelect: () => update({ lyricsColor: 'white' })
         },
         {
-          label: 'Compact',
-          checked: settings.playerBarLayout === 'compact',
-          onSelect: () => update({ playerBarLayout: 'compact' })
-        },
-        {
-          label: 'Beside side panel',
-          checked: settings.playerBarAsideIncludesSidePanel,
-          onSelect: () =>
-            update({ playerBarAsideIncludesSidePanel: !settings.playerBarAsideIncludesSidePanel })
-        }
-      ]
-    },
-    {
-      label: 'Player bar pills',
-      submenu: [
-        {
-          label: 'Auto mix',
-          checked: settings.showAutoMixPill,
-          onSelect: () => update({ showAutoMixPill: !settings.showAutoMixPill })
-        },
-        {
-          label: 'Sleep timer',
-          checked: settings.showSleepTimerPill,
-          onSelect: () => update({ showSleepTimerPill: !settings.showSleepTimerPill })
-        }
-      ]
-    },
-    {
-      label: 'Fullscreen style',
-      submenu: [
-        {
-          label: 'Maximal',
-          checked: settings.fsPlayerStyle === 'maximal',
-          onSelect: () => update({ fsPlayerStyle: 'maximal' })
-        },
-        {
-          label: 'Minimal',
-          checked: settings.fsPlayerStyle === 'minimal',
-          onSelect: () => update({ fsPlayerStyle: 'minimal' })
+          label: 'Accent',
+          checked: settings.lyricsColor === 'accent',
+          onSelect: () => update({ lyricsColor: 'accent' })
         }
       ]
     }
@@ -367,11 +457,18 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
   const playback_menu: ContextMenuItem[] = [
     {
       label: 'Auto play',
-      submenu: AUTO_PLAY_LEVELS.map((level) => ({
-        label: AUTO_PLAY_LABELS[level],
-        checked: settings.autoPlayLevel === level,
-        onSelect: () => update({ autoPlayLevel: level })
-      }))
+      submenu: [
+        {
+          label: 'Enabled',
+          checked: settings.autoPlay,
+          onSelect: () => update({ autoPlay: !settings.autoPlay })
+        },
+        ...AUTO_PLAY_LEVELS.map((level) => ({
+          label: AUTO_PLAY_LABELS[level],
+          checked: settings.autoPlayLevel === level,
+          onSelect: () => update({ autoPlayLevel: level })
+        }))
+      ]
     },
     {
       label: 'Auto mix',
@@ -413,6 +510,23 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     for (const folder of folders) await rescanFolder(folder.id);
   };
 
+  const toys_menu: ContextMenuItem[] = [
+    {
+      label: 'Tag explicit songs',
+      checked: settings.tagExplicitSongs,
+      onSelect: () => update({ tagExplicitSongs: !settings.tagExplicitSongs })
+    }
+  ];
+
+  const purge_covers = async () => {
+    try {
+      await clearCoverCache();
+      toast.success('Cleared');
+    } catch {
+      toast.error('Could not clear the cover art cache');
+    }
+  };
+
   const library_menu: ContextMenuItem[] = [
     {
       label: 'Scan for new files',
@@ -421,6 +535,10 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     {
       label: 'Rescan',
       onSelect: () => void rescan_library()
+    },
+    {
+      label: 'Purge cover cache',
+      onSelect: () => void purge_covers()
     }
   ];
 
@@ -477,6 +595,11 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
                 if (link.path === '/remote') {
                   event.preventDefault();
                   setRemoteMenu({ x: event.clientX, y: event.clientY });
+                  return;
+                }
+                if (link.path === '/queue') {
+                  event.preventDefault();
+                  setQueueMenu({ x: event.clientX, y: event.clientY });
                   return;
                 }
                 if (link.path !== '/settings') return;
@@ -562,6 +685,8 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
                   ? lyrics_menu
                 : section.id === 'appearance'
                   ? appearance_menu
+                  : section.id === 'toys'
+                    ? toys_menu
                   : section.id === 'kill'
                     ? [
                         {
@@ -579,6 +704,19 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
                       : undefined
           }))}
           onClose={() => setSettingsMenu(null)}
+        />
+      )}
+      {queueMenu && (
+        <ContextMenu
+          x={queueMenu.x}
+          y={queueMenu.y}
+          items={[
+            { label: 'Shuffle', icon: <ShuffleIcon size={CONTEXT_MENU_ICON} />, checked: shuffled, onSelect: toggleShuffle },
+            { label: 'Jumble queue', icon: <RefreshIcon size={CONTEXT_MENU_ICON} />, onSelect: jumbleQueue },
+            { label: 'Clear others', icon: <TrashIcon size={CONTEXT_MENU_ICON} />, onSelect: clearOthers },
+            { label: 'Clear queue', icon: <TrashIcon size={CONTEXT_MENU_ICON} />, onSelect: clearQueue }
+          ]}
+          onClose={() => setQueueMenu(null)}
         />
       )}
       {remoteMenu && (

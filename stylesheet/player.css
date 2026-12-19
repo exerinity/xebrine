@@ -1394,10 +1394,15 @@ button.xe_scrubber__time:not(:disabled):hover {
   }
 }
 
+.xe_fullscreen-player__wash-motion {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
 .xe_fullscreen-player__wash {
   position: absolute;
   inset: -12%;
-  z-index: -1;
   background-position: center;
   background-size: cover;
   filter: blur(56px) saturate(1.35);
@@ -1410,19 +1415,17 @@ button.xe_scrubber__time:not(:disabled):hover {
   background: var(--bg);
 }
 
-.xe_fullscreen-player__wash--minimal {
-  inset: -12%;
-  opacity: 0.58;
-  background-size: cover;
-}
-
-.xe_fullscreen-player__wash--minimal.xe_fullscreen-player__wash--rotating {
+.xe_fullscreen-player__wash--rotating {
   inset: -32%;
-  animation: xe_fullscreen-player_minimal-wash-rotate 220s linear infinite;
+  transform: scale(1.36);
   will-change: transform;
 }
 
-@keyframes xe_fullscreen-player_minimal-wash-rotate {
+.xe_fullscreen-player__wash--spinning {
+  animation: xe_fullscreen-player_wash-rotate 220s linear infinite;
+}
+
+@keyframes xe_fullscreen-player_wash-rotate {
   from {
     transform: scale(1.36) rotate(0deg);
   }
@@ -2295,7 +2298,7 @@ button.xe_scrubber__time:not(:disabled):hover {
     transition: none;
   }
 
-  .xe_fullscreen-player__wash--minimal.xe_fullscreen-player__wash--rotating {
+  .xe_fullscreen-player__wash--spinning {
     animation: none;
     transform: scale(1.36);
   }
@@ -2325,7 +2328,7 @@ button.xe_scrubber__time:not(:disabled):hover {
   transition: none;
 }
 
-.xe_reduced-motion .xe_fullscreen-player__wash--minimal.xe_fullscreen-player__wash--rotating {
+.xe_reduced-motion .xe_fullscreen-player__wash--spinning {
   animation: none;
   transform: scale(1.36);
 }

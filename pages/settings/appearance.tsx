@@ -1,9 +1,19 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { collapsedSecondaryTools, type SecondaryToolId } from '../../components/player_bar';
+import { useLibrary } from '../../context/library_context';
+import { getAlbumArt } from '../../management/covers';
+import { displayArtist } from '../../utils/groups';
+import type { TrackMeta } from '../../types';
+import { useLastfmSession } from '../../hooks/lastfm_session';
+import { useScrobbleStatus } from '../../hooks/scrobble_status';
+import { SCROBBLE_STATUS_LABEL } from '../../utils/scrobble_status';
 import { useSettings } from '../../context/settings_context';
 import { Slider } from '../../components/slider';
+import { AutoMixIcon, AutoPlayIcon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, ShuffleIcon, VolumeIcon } from '../../components/icons';
 import { THEMES } from '../../utils/themes';
 import { KEN_BURNS_DEFAULT_INTENSITY, KEN_BURNS_MAX_INTENSITY, KEN_BURNS_MIN_INTENSITY } from '../../hooks/ken_burns';
 
-const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] = [
+export const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] = [
   { label: 'None', blur: 0, saturate: 1 },
   { label: 'Cinematic', blur: 56, saturate: 1.35 },
   { label: 'Vague', blur: 32, saturate: 1.1 },
@@ -11,8 +21,116 @@ const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] = [
   { label: 'Maximum', blur: 120, saturate: 3 }
 ];
 
+function Segmented<T extends string>({ label, value, options, onChange }: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="xe_segmented" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={value === option.value}
+          className={`xe_segmented__item${value === option.value ? ' xe_segmented__item--active' : ''}`}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function AppearanceSettings({ show_heading }: { show_heading: boolean }) {
   const { settings, update } = useSettings();
+  const volume_ref = useRef<HTMLDivElement | null>(null);
+  const [volume_width, set_volume_width] = useState(0);
+  const lastfm = useLastfmSession();
+  const scrobble_status = useScrobbleStatus();
+  const { tracks, getFile } = useLibrary();
+  const [sample, set_sample] = useState<TrackMeta | null>(null);
+  const [sample_art, set_sample_art] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const el = volume_ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => set_volume_width(Math.round(entries[0].contentRect.width)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (sample || tracks.length === 0) return;
+    set_sample(tracks[Math.floor(Math.random() * tracks.length)]);
+  }, [tracks, sample]);
+
+  useEffect(() => {
+    let active = true;
+    set_sample_art(null);
+    if (sample) {
+      getAlbumArt(`track:${sample.id}`, sample, getFile).then((url) => {
+        if (active) set_sample_art(url);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [sample, getFile]);
+
+  const sample_artist = sample ? displayArtist(sample) : 'Artist';
+  const sample_album = sample ? sample.album : 'Album';
+  const compact = settings.playerBarLayout === 'compact';
+  const preview_scrubber = (
+    <div className="xe_player-bar__scrubber-slot">
+      <div className="xe_scrubber">
+        <span className="xe_scrubber__time">1:24</span>
+        <Slider value={0.38} max={1} onChange={() => {}} className="xe_scrubber__slider" />
+        <span className="xe_scrubber__time xe_scrubber__time--total">3:42</span>
+      </div>
+    </div>
+  );
+  const preview_tools: { id: SecondaryToolId; node: ReactNode }[] = [
+    ...(lastfm ? [{
+      id: 'lastfm' as const,
+      node: (
+        <span className={`xe_scrobble-pill xe_scrobble-pill--${scrobble_status}`}>
+          <LastfmIcon size={14} />
+          <span className="xe_scrobble-pill__label">{SCROBBLE_STATUS_LABEL[scrobble_status]}</span>
+        </span>
+      )
+    }] : []),
+    ...(settings.showAutoMixPill ? [{
+      id: 'automix' as const,
+      node: (
+        <span className="xe_automix-pill">
+          <AutoMixIcon size={14} />
+          <span className="xe_automix-pill__label">Off</span>
+        </span>
+      )
+    }] : []),
+    ...(settings.showSleepTimerPill ? [{
+      id: 'sleep' as const,
+      node: (
+        <span className="xe_sleep-pill">
+          <MoonIcon size={14} />
+          <span className="xe_sleep-pill__label">Off</span>
+        </span>
+      )
+    }] : []),
+    { id: 'autoplay' as const, node: <span className="xe_icon-btn"><AutoPlayIcon size={16} /></span> },
+    { id: 'side-panel' as const, node: <span className="xe_icon-btn"><SidePanelIcon size={18} /></span> }
+  ];
+  const preview_collapsed = collapsedSecondaryTools(volume_width, Boolean(lastfm), true, settings.showAutoMixPill, settings.showSleepTimerPill);
+  const top = settings.playerBarPosition === 'top';
+  const aside = settings.playerBarSidebarPosition === 'aside';
+  const bar_right = settings.playerBarAsideIncludesSidePanel ? 'panel' : 'bar';
+  const bar_row = aside ? `"side bar ${bar_right}"` : '"bar bar bar"';
+  const main_row = '"side main panel"';
+  const preview_areas = top ? `${bar_row} ${main_row}` : `${main_row} ${bar_row}`;
 
   return (
     <>
@@ -58,167 +176,163 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
       </section>
 
       <section className="xe_settings__section">
-        <h2>Player bar position</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-position"
-            checked={settings.playerBarPosition === 'bottom'}
-            onChange={() => update({ playerBarPosition: 'bottom' })}
+        <h2>Player bar</h2>
+        <div className="xe_pb-preview-frame" aria-hidden="true">
+          <div
+            className={`xe_pb-preview${compact ? ' xe_pb-preview--compact' : ''}`}
+            style={{ gridTemplateAreas: preview_areas, gridTemplateRows: top ? 'auto 1fr' : '1fr auto' }}
+          >
+            <div className="xe_pb-preview__side" />
+            <div className="xe_pb-preview__main" />
+            <div className="xe_pb-preview__panel" />
+            <footer
+              className={`xe_player-bar${top ? ' xe_player-bar--top' : ''}${compact ? ' xe_player-bar--compact' : ''}`}
+              style={{ gridArea: 'bar' }}
+            >
+              <div className="xe_player-bar__now">
+                <div className="xe_player-bar__art">{sample_art && <img src={sample_art} alt="" />}</div>
+                <div className="xe_player-bar__titles">
+                  <span className="xe_player-bar__title">{sample ? sample.title : 'Song title'}</span>
+                  {compact ? (
+                    <span className="xe_player-bar__subtitle">by {sample_artist} on {sample_album}</span>
+                  ) : (
+                    <>
+                      <span className="xe_player-bar__subtitle">{sample_artist}</span>
+                      <span className="xe_player-bar__subtitle">{sample_album}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="xe_player-bar__center">
+                {settings.playerBarSliderPosition === 'above' && preview_scrubber}
+                <div className="xe_player-bar__controls">
+                  <span className="xe_player-bar__percent">38%</span>
+                  <span className="xe_icon-btn"><ShuffleIcon size={18} /></span>
+                  <span className="xe_icon-btn"><PrevIcon size={20} /></span>
+                  <span className="xe_icon-btn xe_icon-btn--primary"><PauseIcon size={22} /></span>
+                  <span className="xe_icon-btn"><NextIcon size={20} /></span>
+                  <span className="xe_icon-btn"><RepeatIcon size={18} /></span>
+                  <span className="xe_player-bar__percent">62%</span>
+                </div>
+                {settings.playerBarSliderPosition === 'below' && preview_scrubber}
+              </div>
+              <div className="xe_player-bar__volume" ref={volume_ref}>
+                <div className="xe_player-bar__secondary-tools">
+                  <div className="xe_player-bar__secondary-inline">
+                    {preview_tools.filter(({ id }) => !preview_collapsed.has(id)).map(({ id, node }) => <span key={id} className="xe_player-bar__secondary-item">{node}</span>)}
+                  </div>
+                  {preview_collapsed.size > 0 && (
+                    <span className="xe_icon-btn xe_player-bar__secondary-tools-toggle"><MoreIcon size={18} /></span>
+                  )}
+                </div>
+                <span className="xe_player-bar__volume-label"><VolumeIcon size={18} level={2} /></span>
+                <div className="xe_player-bar__volume-slider-wrap">
+                  <Slider value={0.6} max={1.5} onChange={() => {}} className="xe_player-bar__volume-slider" />
+                </div>
+              </div>
+            </footer>
+          </div>
+        </div>
+
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Position</span>
+          <Segmented
+            label="Player bar position"
+            value={settings.playerBarPosition}
+            options={[{ value: 'bottom', label: 'Bottom' }, { value: 'top', label: 'Top' }]}
+            onChange={(v) => update({ playerBarPosition: v })}
           />
-          <span>Bottom</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-position"
-            checked={settings.playerBarPosition === 'top'}
-            onChange={() => update({ playerBarPosition: 'top' })}
+        </div>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Width</span>
+          <Segmented
+            label="Player bar and sidebar"
+            value={settings.playerBarSidebarPosition}
+            options={[{ value: 'below', label: 'Full-width' }, { value: 'aside', label: 'Beside sidebar' }]}
+            onChange={(v) => update({ playerBarSidebarPosition: v })}
           />
-          <span>Top</span>
-        </label>
+        </div>
+        {aside && (
+          <div className="xe_settings__row">
+            <span className="xe_settings__row-label">Side panel</span>
+            <Segmented
+              label="Player bar and side panel"
+              value={settings.playerBarAsideIncludesSidePanel ? 'beside' : 'under'}
+              options={[{ value: 'under', label: 'Under it' }, { value: 'beside', label: 'Beside it' }]}
+              onChange={(v) => update({ playerBarAsideIncludesSidePanel: v === 'beside' })}
+            />
+          </div>
+        )}
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Slider</span>
+          <Segmented
+            label="Player bar slider position"
+            value={settings.playerBarSliderPosition}
+            options={[{ value: 'above', label: 'Above controls' }, { value: 'below', label: 'Below controls' }]}
+            onChange={(v) => update({ playerBarSliderPosition: v })}
+          />
+        </div>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Layout</span>
+          <Segmented
+            label="Player bar layout"
+            value={settings.playerBarLayout}
+            options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]}
+            onChange={(v) => update({ playerBarLayout: v })}
+          />
+        </div>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Visible pills</span>
+          <div className="xe_settings__chip-row xe_settings__chip-row--inline">
+            <button
+              type="button"
+              className={`xe_settings__chip${settings.showAutoMixPill ? ' xe_settings__chip--active' : ''}`}
+              aria-pressed={settings.showAutoMixPill}
+              onClick={() => update({ showAutoMixPill: !settings.showAutoMixPill })}
+            >
+              Auto mix
+            </button>
+            <button
+              type="button"
+              className={`xe_settings__chip${settings.showSleepTimerPill ? ' xe_settings__chip--active' : ''}`}
+              aria-pressed={settings.showSleepTimerPill}
+              onClick={() => update({ showSleepTimerPill: !settings.showSleepTimerPill })}
+            >
+              Sleep timer
+            </button>
+          </div>
+        </div>
       </section>
 
       <section className="xe_settings__section">
-        <h2>Player bar and sidebar</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-sidebar-position"
-            checked={settings.playerBarSidebarPosition === 'below'}
-            onChange={() => update({ playerBarSidebarPosition: 'below' })}
+        <h2>Lyrics and fullscreen player</h2>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Active lyrics</span>
+          <Segmented
+            label="Active lyrics colour"
+            value={settings.lyricsColor}
+            options={[{ value: 'white', label: 'White' }, { value: 'accent', label: 'Accent' }]}
+            onChange={(v) => update({ lyricsColor: v })}
           />
-          <span>Player bar full-width</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-sidebar-position"
-            checked={settings.playerBarSidebarPosition === 'aside'}
-            onChange={() => update({ playerBarSidebarPosition: 'aside' })}
+        </div>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Style</span>
+          <Segmented
+            label="Fullscreen player style"
+            value={settings.fsPlayerStyle}
+            options={[{ value: 'maximal', label: 'Maximal' }, { value: 'minimal', label: 'Minimal' }]}
+            onChange={(v) => update({ fsPlayerStyle: v })}
           />
-          <span>Player bar beside the sidebar</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="checkbox"
-            checked={settings.playerBarAsideIncludesSidePanel}
-            onChange={(e) => update({ playerBarAsideIncludesSidePanel: e.target.checked })}
-          />
-          <span>Also beside the side panel</span>
-        </label>
+        </div>
+        <p className="xe_settings__hint">
+          {settings.fsPlayerStyle === 'maximal'
+            ? 'Maximal shows artwork, lyrics, queue, just played, and auto mix'
+            : 'Minimal is just the artwork and lyrics'}
+        </p>
       </section>
 
       <section className="xe_settings__section">
-        <h2>The slider should go...</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-slider-position"
-            checked={settings.playerBarSliderPosition === 'above'}
-            onChange={() => update({ playerBarSliderPosition: 'above' })}
-          />
-          <span>Above the controls</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-slider-position"
-            checked={settings.playerBarSliderPosition === 'below'}
-            onChange={() => update({ playerBarSliderPosition: 'below' })}
-          />
-          <span>Below the controls</span>
-        </label>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Player bar layout</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-layout"
-            checked={settings.playerBarLayout === 'comfortable'}
-            onChange={() => update({ playerBarLayout: 'comfortable' })}
-          />
-          <span>Comfortable</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="player-bar-layout"
-            checked={settings.playerBarLayout === 'compact'}
-            onChange={() => update({ playerBarLayout: 'compact' })}
-          />
-          <span>Compact</span>
-        </label>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Player bar pills</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="checkbox"
-            checked={settings.showAutoMixPill}
-            onChange={(e) => update({ showAutoMixPill: e.target.checked })}
-          />
-          <span>Show auto mix</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="checkbox"
-            checked={settings.showSleepTimerPill}
-            onChange={(e) => update({ showSleepTimerPill: e.target.checked })}
-          />
-          <span>Show sleep timer</span>
-        </label>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Active lyrics</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="lyrics-color"
-            checked={settings.lyricsColor === 'white'}
-            onChange={() => update({ lyricsColor: 'white' })}
-          />
-          <span>White lyrics</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="lyrics-color"
-            checked={settings.lyricsColor === 'accent'}
-            onChange={() => update({ lyricsColor: 'accent' })}
-          />
-          <span>Accent lyrics</span>
-        </label>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Fullscreen player style</h2>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="fullscreen-player-style"
-            checked={settings.fsPlayerStyle === 'maximal'}
-            onChange={() => update({ fsPlayerStyle: 'maximal' })}
-          />
-          <span><strong>Maximal</strong> shows artwork, lyrics, queue, just played, and auto mix</span>
-        </label>
-        <label className="xe_settings__radio">
-          <input
-            type="radio"
-            name="fullscreen-player-style"
-            checked={settings.fsPlayerStyle === 'minimal'}
-            onChange={() => update({ fsPlayerStyle: 'minimal' })}
-          />
-          <span><strong>Minimal</strong> just the artwork and lyrics</span>
-        </label>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Maximal fullscreen player background</h2>
+        <h2>Fullscreen player background</h2>
         <p className="xe_settings__hint">Right-click a slider to reset it to default</p>
         <div className="xe_settings__chip-row">
           {FS_BG_PRESETS.map((preset) => {
@@ -238,42 +352,39 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
         </div>
         <h2>Blur</h2>
         <div className="xe_settings__slider-row">
-          <Slider value={settings.fsBlur} min={0} max={120} wheelStep={1} resetTo={56} onChange={(v) => update({ fsBlur: Math.round(v) })} ariaLabel="Maximal fullscreen player background blur" />
+          <Slider value={settings.fsBlur} min={0} max={120} wheelStep={1} resetTo={56} onChange={(v) => update({ fsBlur: Math.round(v) })} ariaLabel="Fullscreen player background blur" />
           <span className="xe_settings__slider-value">{settings.fsBlur}px</span>
         </div>
         <h2>Saturation</h2>
         <div className="xe_settings__slider-row">
-          <Slider value={settings.fsSaturate} min={0} max={3} wheelStep={0.05} resetTo={1.35} onChange={(v) => update({ fsSaturate: Math.round(v * 100) / 100 })} ariaLabel="Maximal fullscreen player background saturation" />
+          <Slider value={settings.fsSaturate} min={0} max={3} wheelStep={0.05} resetTo={1.35} onChange={(v) => update({ fsSaturate: Math.round(v * 100) / 100 })} ariaLabel="Fullscreen player background saturation" />
           <span className="xe_settings__slider-value">{settings.fsSaturate.toFixed(2)}x</span>
         </div>
-        <h2>Ken Burns</h2>
-        <label className="xe_settings__radio">
-          <input type="checkbox" checked={settings.fsKenBurns} onChange={(e) => update({ fsKenBurns: e.target.checked })} />
-          <span>Slowly zoom and pan the background</span>
-        </label>
-        {settings.fsKenBurns && (
+        <h2>Movement</h2>
+        <Segmented
+          label="Fullscreen player background movement"
+          value={settings.fsMovement}
+          options={[
+            { value: 'none', label: 'None' },
+            { value: 'ken_burns', label: 'Ken burns' },
+            { value: 'rotation', label: 'Rotation' },
+            { value: 'duration', label: 'Rotate (duration)' }
+          ]}
+          onChange={(v) => update({ fsMovement: v })}
+        />
+        {settings.fsMovement === 'ken_burns' && (
           <div className="xe_settings__slider-row">
             <Slider value={settings.fsKenBurnsIntensity} min={KEN_BURNS_MIN_INTENSITY} max={KEN_BURNS_MAX_INTENSITY} wheelStep={0.1} resetTo={KEN_BURNS_DEFAULT_INTENSITY} onChange={(v) => update({ fsKenBurnsIntensity: Math.round(v * 10) / 10 })} ariaLabel="Ken Burns speed" />
             <span className="xe_settings__slider-value">{settings.fsKenBurnsIntensity.toFixed(1)}x</span>
           </div>
         )}
-        <p className="xe_settings__hint">{settings.reducedMotion ? 'Reduced motion is on...' : 'Higher is faster'}</p>
-      </section>
-
-      <section className="xe_settings__section">
-        <h2>Minimal fullscreen player background</h2>
-        <p className="xe_settings__hint">Right-click a slider to reset it to default</p>
-        <h2>Blur</h2>
-        <div className="xe_settings__slider-row">
-          <Slider value={settings.fsMinimalBlur} min={0} max={120} wheelStep={1} resetTo={80} onChange={(v) => update({ fsMinimalBlur: Math.round(v) })} ariaLabel="Minimal fullscreen player background blur" />
-          <span className="xe_settings__slider-value">{settings.fsMinimalBlur}px</span>
-        </div>
-        <h2>Rotation speed</h2>
-        <div className="xe_settings__slider-row">
-          <Slider value={settings.fsMinimalRotationSpeed} min={0} max={4} wheelStep={0.1} resetTo={1} onChange={(v) => update({ fsMinimalRotationSpeed: Math.round(v * 10) / 10 })} ariaLabel="Minimal fullscreen player background rotation speed" />
-          <span className="xe_settings__slider-value">{settings.fsMinimalRotationSpeed === 0 ? 'Off' : `${settings.fsMinimalRotationSpeed.toFixed(1)}x`}</span>
-        </div>
-        <p className="xe_settings__hint">{settings.reducedMotion ? 'Reduced motion is on...' : '1x is one rotation every 220 seconds'}</p>
+        {settings.fsMovement === 'rotation' && (
+          <div className="xe_settings__slider-row">
+            <Slider value={settings.fsRotationSpeed} min={0} max={4} wheelStep={0.1} resetTo={1} onChange={(v) => update({ fsRotationSpeed: Math.round(v * 10) / 10 })} ariaLabel="Fullscreen player background rotation speed" />
+            <span className="xe_settings__slider-value">{settings.fsRotationSpeed === 0 ? 'Off' : `${settings.fsRotationSpeed.toFixed(1)}x`}</span>
+          </div>
+        )}
+        <p className="xe_settings__hint">{settings.reducedMotion ? 'Reduced motion is on...' : settings.fsMovement === 'duration' ? 'One revolution over the duration of the song - note: it will stay still on radio as there is no duration to count off' : settings.fsMovement === 'rotation' ? '1x is one revolution every 220 seconds' : settings.fsMovement === 'ken_burns' ? 'Higher is faster' : 'The background stays still'}</p>
       </section>
     </>
   );

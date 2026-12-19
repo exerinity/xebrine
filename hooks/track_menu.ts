@@ -1,6 +1,6 @@
 import { createElement, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { usePlayer } from '../src/context/player';
+import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useLibrary } from '../context/library_context';
 import { getAlbumArt } from '../management/covers';
