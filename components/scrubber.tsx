@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePlayer } from '../context/player';
 import { formatTime, parseSeekInput } from '../utils/format';
 import { Slider } from './slider';
@@ -22,6 +22,8 @@ export function Scrubber() {
   const [timeMode, setTimeMode] = useState<TimeMode>(loadTimeMode);
   const [seekModalOpen, setSeekModalOpen] = useState(false);
   const [seekInput, setSeekInput] = useState('');
+  const [hover, set_hover] = useState<{ x: number; time: number } | null>(null);
+  const slider_wrap_ref = useRef<HTMLDivElement | null>(null);
   const [context_menu, set_context_menu] = useState<{ x: number; y: number } | null>(null);
 
   const shown = dragValue ?? currentTime;
@@ -49,6 +51,12 @@ export function Scrubber() {
     : timeMode === 'elapsed'
       ? formatTime(duration)
       : `-${formatTime(Math.max(0, duration - shown))}`;
+  const track_hover = (clientX: number) => {
+    const rect = slider_wrap_ref.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || !current || radio_station || duration <= 0) return;
+    const x = Math.min(rect.width, Math.max(0, clientX - rect.left));
+    set_hover({ x, time: (x / rect.width) * duration });
+  };
   const context_menu_items: ContextMenuItem[] = [
     {
       heading: 'Scrubber...',
@@ -71,27 +79,39 @@ export function Scrubber() {
   return (
     <div className="xe_scrubber">
       <span className="xe_scrubber__time">{current ? formatTime(shown) : '-:--'}</span>
-      <Slider
-        value={shown}
-        max={duration || 1}
-        onChange={setDragValue}
-        onCommit={(v) => {
-          seek(v);
-          setDragValue(null);
-        }}
-        wheelStep={5}
-        disabled={!current}
-        ariaLabel="Seek"
-        className="xe_scrubber__slider"
-        onContextMenu={
-          current && !radio_station
-            ? (e) => {
-                e.preventDefault();
-                set_context_menu({ x: e.clientX, y: e.clientY });
-              }
-            : undefined
-        }
-      />
+      <div
+        ref={slider_wrap_ref}
+        className="xe_scrubber__slider-wrap"
+        onPointerMove={(e) => track_hover(e.clientX)}
+        onPointerLeave={() => set_hover(null)}
+      >
+        <Slider
+          value={shown}
+          max={duration || 1}
+          onChange={setDragValue}
+          onCommit={(v) => {
+            seek(v);
+            setDragValue(null);
+          }}
+          wheelStep={5}
+          disabled={!current}
+          ariaLabel="Seek"
+          className="xe_scrubber__slider"
+          onContextMenu={
+            current && !radio_station
+              ? (e) => {
+                  e.preventDefault();
+                  set_context_menu({ x: e.clientX, y: e.clientY });
+                }
+              : undefined
+          }
+        />
+        {hover && (
+          <span className="xe_scrubber__tooltip" style={{ left: hover.x }}>
+            {formatTime(hover.time)}
+          </span>
+        )}
+      </div>
       <button
         type="button"
         className="xe_scrubber__time xe_scrubber__time--total"

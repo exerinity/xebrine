@@ -944,6 +944,43 @@ button.xe_scrubber__time:not(:disabled):hover {
   color: var(--text);
 }
 
+.xe_scrubber__slider-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.xe_scrubber__tooltip {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: 600 11px/1 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.xe_scrubber__tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+  transform: translateX(-50%) rotate(45deg);
+}
+
 .xe_slider.xe_scrubber__slider {
   flex: 1;
   min-width: 0;
