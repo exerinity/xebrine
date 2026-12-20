@@ -11,6 +11,7 @@
 import { play_sound } from './sound_effects';
 
 const DEFAULT_DURATION = 7000;
+const MIN_SOUND_DURATION = 1000;
 
 let toasts = [];
 let nextId = 1;
@@ -20,10 +21,11 @@ function emit() {
   for (const listener of listeners) listener(toasts);
 }
 
-function push(variant, message, duration = DEFAULT_DURATION) {
+function push(variant, message, duration = DEFAULT_DURATION, sound = true) {
   const id = nextId++;
   toasts = [...toasts, { id, variant, message, duration }];
-  play_sound(variant === 'error' ? 'error' : 'info');
+  const brief = duration > 0 && duration < MIN_SOUND_DURATION;
+  if (sound && !brief) play_sound(variant === 'error' ? 'error' : 'info');
   emit();
   return id;
 }
@@ -44,8 +46,8 @@ export function dismissToast(id) {
 }
 
 export const toast = {
-  success: (message, duration) => push('success', message, duration),
-  error: (message, duration) => push('error', message, duration),
-  info: (message, duration) => push('info', message, duration),
-  warning: (message, duration) => push('warning', message, duration)
+  success: (message, duration, sound) => push('success', message, duration, sound),
+  error: (message, duration, sound) => push('error', message, duration, sound),
+  info: (message, duration, sound) => push('info', message, duration, sound),
+  warning: (message, duration, sound) => push('warning', message, duration, sound)
 };
