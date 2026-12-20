@@ -91,6 +91,9 @@ export function AboutInstall() {
       </div>
 
       <h3 className="xe_about__heading">PWA</h3>
+      <p className="xe_about__text">
+        Don't want Electron? Install as a PWA instead!
+      </p>
       <div className="xe_about__downloads">
         <div className="xe_about__download-item">
           <span className="xe_about__download-icon">
