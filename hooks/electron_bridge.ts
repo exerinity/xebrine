@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MAX_VOLUME, usePlayer, type RepeatMode } from '../context/player';
 import { clamp } from '../utils/format';
+import { radio_details } from '../utils/radio_station';
 import {
   ELECTRON_TRAY_ICON_COLOR,
   playbackBrandIconDataUrl
@@ -31,17 +32,18 @@ function modeFromLoop(loop: string): RepeatMode {
 
 function snapshot(player: Player): ElectronPlaybackState {
   const track = player.current?.track ?? null;
-  const duration = Number.isFinite(player.duration) ? player.duration : 0;
+  const radio = player.radio_station;
+  const duration = !radio && Number.isFinite(player.duration) ? player.duration : 0;
   return {
     trackId: player.radio_station?.stationuuid ?? player.current?.key ?? null,
     title: player.radio_station?.name ?? track?.title ?? '',
     artist: player.radio_station ? 'Live radio' : track?.artist ?? '',
-    album: track?.album ?? '',
-    status: (track || player.radio_station) ? (player.isPlaying ? 'playing' : 'paused') : 'stopped',
+    album: radio ? radio_details(radio) : track ? track.album || 'Unknown album' : '',
+    status: (track || radio) ? (player.isPlaying || player.radio_connecting ? 'playing' : 'paused') : 'stopped',
     durationSeconds: duration,
-    currentSeconds: clamp(player.currentTime, 0, duration || player.currentTime),
+    currentSeconds: radio ? 0 : clamp(player.currentTime, 0, duration || player.currentTime),
     volume: player.volume,
-    shuffle: player.shuffled,
+    shuffle: !radio && player.shuffled,
     loop: player.radio_station ? 'None' : LOOP_BY_MODE[player.repeatMode],
     canGoNext: !player.radio_station && (player.position < player.queue.length - 1 || player.repeatMode === 'all'),
     canGoPrevious: !player.radio_station && player.queue.length > 0

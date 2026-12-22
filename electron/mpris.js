@@ -134,6 +134,7 @@ class xebrine_mpris {
   }
 
   seek_to(seconds) {
+    if (!this.player?.canSeek) return;
     const duration = this.state?.durationSeconds || 0;
     const target = Math.min(Math.max(seconds, 0), duration || seconds);
     this.send("seek", target);
@@ -185,7 +186,7 @@ class xebrine_mpris {
       metadata["mpris:length"] = Math.round(Math.max(0, state.durationSeconds || 0) * micros);
       metadata["xesam:title"] = state.title || "Unknown track";
       metadata["xesam:artist"] = [state.artist || "Unknown artist"];
-      metadata["xesam:album"] = state.album || "Unknown album";
+      if (state.album) metadata["xesam:album"] = state.album;
       if (this.art_url) metadata["mpris:artUrl"] = this.art_url;
     }
 

@@ -12,7 +12,8 @@ import { MAX_VOLUME, REMOTE_LOCK_MESSAGE, usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useLibrary } from '../context/library_context';
 import { Spinner } from './spinner';
-import { radio_homepage } from '../utils/radio_station';
+import { radio_station_menu_items } from '../utils/radio_menu';
+import { radio_details } from '../utils/radio_station';
 import { ScrollingText } from './scrolling_text';
 import { Scrubber } from './scrubber';
 import { Slider } from './slider';
@@ -151,6 +152,7 @@ export function PlayerBar({
     currentTime,
     duration,
     togglePlay,
+    play_radio,
     playNow,
     next,
     prev,
@@ -173,13 +175,12 @@ export function PlayerBar({
   const online = use_online();
   const scrobbleStatus = useScrobbleStatus();
   const lastAudibleVolumeRef = useRef(volume > 0 ? volume : 0.8);
-  const [copiedField, setCopiedField] = useState<'title' | 'artist' | 'album' | null>(null);
-  const copiedTimeoutRef = useRef<number | null>(null);
   const [visualizerOn, setVisualizerOn] = useState(false);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [nowEntering, setNowEntering] = useState(false);
   const [scrobbleMenu, setScrobbleMenu] = useState<{ x: number; y: number } | null>(null);
   const [auto_play_menu, set_auto_play_menu] = useState<{ x: number; y: number } | null>(null);
+  const [radio_menu, set_radio_menu] = useState<{ x: number; y: number } | null>(null);
   const [player_bar_menu, set_player_bar_menu] = useState<{ x: number; y: number } | null>(null);
   const [field_context_menu, set_field_context_menu] = useState<{
     x: number;
@@ -228,7 +229,6 @@ export function PlayerBar({
     if (playlist_source) return `from ${playlist_source.name} by ${artist} on ${track.album}`;
     return `by ${artist} on ${track.album}`;
   }, [track, playlist_source]);
-  const radio_homepage_url = radio_homepage(radio_station?.homepage);
   const playerAtTop = settings.playerBarPosition === 'top';
   const compact = settings.playerBarLayout === 'compact';
   const hadTrackRef = useRef(Boolean(track));
@@ -257,7 +257,6 @@ export function PlayerBar({
 
   useEffect(() => {
     return () => {
-      if (copiedTimeoutRef.current) window.clearTimeout(copiedTimeoutRef.current);
       if (playlist_detail_timeout_ref.current) window.clearTimeout(playlist_detail_timeout_ref.current);
     };
   }, []);
@@ -401,9 +400,6 @@ export function PlayerBar({
       .writeText(value)
       .then(() => toast.success(`Copied the ${field}`, 800))
       .catch(() => toast.error(`Couldn't copy the ${field}`));
-    setCopiedField(field);
-    if (copiedTimeoutRef.current) window.clearTimeout(copiedTimeoutRef.current);
-    copiedTimeoutRef.current = window.setTimeout(() => setCopiedField(null), 1000);
   };
 
   const openField = (field: 'title' | 'artist' | 'album') => {
@@ -425,6 +421,12 @@ export function PlayerBar({
     if (!playlist_source) return;
     if (fullscreenOpen) onToggleFullscreen?.();
     navigate(`/playlists/${toSlugParam(playlist_source.name)}`);
+  };
+
+  const open_radio_station = () => {
+    if (!radio_station) return;
+    if (fullscreenOpen) onToggleFullscreen?.();
+    navigate(`/radio?station=${encodeURIComponent(radio_station.stationuuid)}`);
   };
 
   const handleFieldContextMenu = (e: MouseEvent, field: 'title' | 'artist' | 'album') => {
@@ -913,27 +915,30 @@ export function PlayerBar({
           <div className="xe_player-bar__titles">
             {radio_station && (
               <>
-                {radio_homepage_url ? (
-                  <a className="xe_player-bar__title" href={radio_homepage_url} target="_blank" rel="noreferrer"
-                    title="Open station website (right-click to copy)"
-                    onContextMenu={event => { event.preventDefault(); copyField('title', radio_station.name); }}>
-                    <ScrollingText text={radio_station.name} title="Open station website (right-click to copy)" />
-                  </a>
-                ) : (
-                  <ScrollingText text={radio_station.name} className="xe_player-bar__title"
-                    title={copiedField === 'title' ? 'Copied' : 'Copy station name'}
-                    onClick={() => copyField('title', radio_station.name)}
-                  />
+                <ScrollingText
+                  text={radio_station.name}
+                  className="xe_player-bar__title"
+                  title="Open station (right-click for options)"
+                  onClick={open_radio_station}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    set_radio_menu({ x: event.clientX, y: event.clientY });
+                  }}
+                />
+                {!compact && (
+                  <ScrollingText text={radio_details(radio_station)} className="xe_player-bar__subtitle" />
                 )}
-                <ScrollingText text={[radio_station.countrycode, radio_station.language, radio_station.bitrate > 0 ? `${radio_station.bitrate} kbps` : ''].filter(Boolean).join(', ')} className="xe_player-bar__subtitle" />
-                {radio_connecting ? (
+                {radio_connecting && !compact ? (
                   <span className="xe_player-bar__subtitle" role="status"><Spinner size={12} /> Connecting, one moment...</span>
-                ) : isPlaying ? (
+                ) : isPlaying || compact ? (
                   <ScrollingText
                     text="Live radio"
                     className="xe_player-bar__subtitle"
                     title="Go to radio"
-                    onClick={() => navigate('/radio')}
+                    onClick={() => {
+                      if (fullscreenOpen) onToggleFullscreen?.();
+                      navigate('/radio');
+                    }}
                   />
                 ) : (
                   <span className="xe_player-bar__subtitle" role="status">Radio stopped</span>
@@ -1207,6 +1212,20 @@ export function PlayerBar({
           y={player_bar_menu.y}
           items={player_bar_menu_items}
           onClose={() => set_player_bar_menu(null)}
+        />
+      )}
+      {radio_menu && radio_station && (
+        <ContextMenu
+          x={radio_menu.x}
+          y={radio_menu.y}
+          items={radio_station_menu_items(radio_station, {
+            playing: isPlaying || radio_connecting,
+            search_engine: settings.searchEngine,
+            custom_search_url: settings.customSearchUrl,
+            on_open: open_radio_station,
+            on_play: () => (isPlaying || radio_connecting ? togglePlay() : play_radio(radio_station))
+          })}
+          onClose={() => set_radio_menu(null)}
         />
       )}
       {scrobbleMenu && lastfm && (

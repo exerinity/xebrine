@@ -18,8 +18,7 @@ import { PauseIcon, PlayIcon, RadioIcon, SearchIcon } from '../components/icons'
 import { ContextMenu, type ContextMenuItem } from '../components/context_menu';
 import { Modal } from '../components/modal';
 import { Spinner } from '../components/spinner';
-import { searchLabel } from '../utils/search_engine';
-import { search_menu_item } from '../utils/search_menu';
+import { radio_station_menu_items } from '../utils/radio_menu';
 import { radio_homepage, radio_location } from '../utils/radio_station';
 import { toast } from '../utils/toast';
 import { is_online, use_online } from '../hooks/online_status';
@@ -603,26 +602,13 @@ export function Radio_page() {
   }
 
   function station_menu_items(station: radio_station_record): ContextMenuItem[] {
-    const location = radio_location(station);
-    return [
-      { label: 'Open station', heading: 'Station', onSelect: () => open_station(station) },
-      { label: radio_station?.stationuuid === station.stationuuid && (is_playing || radio_connecting) ? 'Stop radio' : 'Play station', onSelect: () => play_station(station) },
-      { label: 'Copy station name', heading: 'Copy', onSelect: () => {
-        navigator.clipboard.writeText(station.name)
-          .then(() => toast.success('Copied the station name', 800))
-          .catch(() => toast.error("Couldn't copy the station name"));
-      } },
-      {
-        ...search_menu_item(station.name, settings.searchEngine, settings.customSearchUrl),
-        heading: 'Search'
-      },
-      search_menu_item(
-        location,
-        settings.searchEngine,
-        settings.customSearchUrl,
-        `Search location with ${searchLabel(settings.searchEngine, settings.customSearchUrl).replace(/^Search /, '')}`
-      )
-    ];
+    return radio_station_menu_items(station, {
+      playing: radio_station?.stationuuid === station.stationuuid && (is_playing || radio_connecting),
+      search_engine: settings.searchEngine,
+      custom_search_url: settings.customSearchUrl,
+      on_open: () => open_station(station),
+      on_play: () => play_station(station)
+    });
   }
 
   const homepage = detail ? radio_homepage(detail.homepage) : null;

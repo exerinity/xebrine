@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePlayer } from '../context/player';
+import { radio_details } from '../utils/radio_station';
 
 export function useMediaSession() {
   const player = usePlayer();
@@ -7,11 +8,19 @@ export function useMediaSession() {
   playerRef.current = player;
 
   const track = player.current?.track ?? null;
+  const live = Boolean(player.radio_station);
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = player.radio_station
-      ? new MediaMetadata({ title: player.radio_station.name, artist: 'Live radio' })
+      ? new MediaMetadata({
+          title: player.radio_station.name,
+          artist: 'Live radio',
+          album: radio_details(player.radio_station),
+          artwork: player.artworkUrl
+            ? [{ src: player.artworkUrl, sizes: '512x512' }]
+            : []
+        })
       : track
       ? new MediaMetadata({
           title: track.title,
@@ -26,8 +35,8 @@ export function useMediaSession() {
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.playbackState = player.isPlaying ? 'playing' : 'paused';
-  }, [player.isPlaying, player.radio_station]);
+    navigator.mediaSession.playbackState = player.isPlaying || player.radio_connecting ? 'playing' : 'paused';
+  }, [player.isPlaying, player.radio_connecting, player.radio_station]);
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
@@ -46,24 +55,26 @@ export function useMediaSession() {
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
-    const live = () => Boolean(playerRef.current.radio_station);
     ms.setActionHandler('play', () => { if (!playerRef.current.isPlaying) playerRef.current.togglePlay(); });
     ms.setActionHandler('pause', () => { if (playerRef.current.isPlaying) playerRef.current.togglePlay(); });
-    ms.setActionHandler('previoustrack', () => { if (!live()) playerRef.current.prev(); });
-    ms.setActionHandler('nexttrack', () => { if (!live()) playerRef.current.next(); });
+    if (live) {
+      return () => {
+        ms.setActionHandler('play', null);
+        ms.setActionHandler('pause', null);
+      };
+    }
+    ms.setActionHandler('previoustrack', () => playerRef.current.prev());
+    ms.setActionHandler('nexttrack', () => playerRef.current.next());
     ms.setActionHandler('seekto', (details) => {
-      if (live()) return;
       if (details.seekTime !== undefined && details.seekTime !== null) {
         playerRef.current.seek(details.seekTime);
       }
     });
     ms.setActionHandler('seekbackward', (details) => {
-      if (live()) return;
       const p = playerRef.current;
       p.seek(p.currentTime - (details.seekOffset ?? 10));
     });
     ms.setActionHandler('seekforward', (details) => {
-      if (live()) return;
       const p = playerRef.current;
       p.seek(p.currentTime + (details.seekOffset ?? 10));
     });
@@ -76,5 +87,5 @@ export function useMediaSession() {
       ms.setActionHandler('seekbackward', null);
       ms.setActionHandler('seekforward', null);
     };
-  }, []);
+  }, [live]);
 }

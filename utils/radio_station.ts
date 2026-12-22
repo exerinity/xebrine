@@ -19,3 +19,7 @@ export function radio_location(station: Pick<radio_station_record, 'state' | 'co
   }
   return [station.state, country].filter(Boolean).join(', ');
 }
+
+export function radio_details(station: Pick<radio_station_record, 'countrycode' | 'language' | 'bitrate'>): string {
+  return [station.countrycode, station.language, station.bitrate > 0 ? `${station.bitrate} kbps` : ''].filter(Boolean).join(', ');
+}
