@@ -2,12 +2,12 @@ import { DownloadIcon } from '../../components/icons';
 import { isElectron } from '../../utils/electron';
 import { use_pwa_install } from '../../utils/pwa_install';
 
-const APPIMAGE = 'https://espresso.exerinity.com/xebr/Xebrine-3.0.0.AppImage';
-const RPM64 = 'https://espresso.exerinity.com/xebr/xebrine-desktop-3.0.0.x86_64.rpm';
-const DEB64 = 'https://espresso.exerinity.com/xebr/xebrine-desktop_3.0.0_amd64.deb';
+const APPIMAGE = 'https://espresso.exerinity.com/xebr/Xebrine-3.0.1.AppImage';
+const RPM64 = 'https://espresso.exerinity.com/xebr/xebrine-desktop-3.0.1.x86_64.rpm';
+const DEB64 = 'https://espresso.exerinity.com/xebr/xebrine-desktop_3.0.1_amd64.deb';
 const WINDOWS_SHIT = {
-  setup: 'https://espresso.exerinity.com/xebr/Xebrine%20Setup%203.0.0.exe',
-  port: 'https://espresso.exerinity.com/xebr/Xebrine%203.0.0.exe'
+  setup: 'https://espresso.exerinity.com/xebr/Xebrine%20Setup%203.0.1.exe',
+  port: 'https://espresso.exerinity.com/xebr/Xebrine%203.0.1.exe'
 };
 
 export function AboutInstall() {
@@ -18,9 +18,9 @@ export function AboutInstall() {
       <p className="xe_about__text">
         The Electron wrapper exists to make Xebrine feel and act even more like a desktop player by offering additional amenities that otherwise wouldn't be available from the browser. The wrapper gives Xebrine a lower-level multithreaded filesystem scanner, MPRIS support on Linux (volume control, shuffle & repeat, etc.), and a system tray icon which can be used to control playback. However, it of course comes with the standard Electron tax and will use more RAM. Ultimately, it is not required and up to you on whether you should download it, and if that's a no, you can also install Xebrine as an ordinary PWA at the bottom of this page.
       </p>
-      <h3 className="xe_about__heading">Current version: 3.0.0:</h3>
+      <h3 className="xe_about__heading">Current version: 3.0.1:</h3>
       <p className="xe_about__text">
-        Added a system tray control
+        Small adjustments to MPRIS
       </p>
       <h4 className="xe_about__subheading">Linux</h4>
       <div className="xe_about__downloads">
