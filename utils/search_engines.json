@@ -28,5 +28,10 @@
   { "id": "tumblr", "label": "Tumblr", "kind": "social", "template": "https://www.tumblr.com/search/%s", "noBy": true },
   { "id": "tiktok", "label": "TikTok", "kind": "social", "template": "https://www.tiktok.com/search?q=%s" },
   { "id": "reddit", "label": "Reddit", "kind": "social", "template": "https://www.reddit.com/search/?q=%s" },
+  { "id": "musixmatch", "label": "Musixmatch", "kind": "lyrics", "template": "https://www.musixmatch.com/search?query=%s", "noBy": true },
+  { "id": "lrclib", "label": "LRCLIB", "kind": "lyrics", "template": "https://lrclib.net/search/%s", "noBy": true },
+  { "id": "unison", "label": "Unison", "kind": "lyrics", "template": "https://unison.betterlyrics.org/search?q=%s", "noBy": true },
+  { "id": "genius", "label": "Genius", "kind": "lyrics", "template": "https://genius.com/search?q=%s", "noBy": true },
+  { "id": "azlyrics", "label": "AZLyrics", "kind": "lyrics", "template": "https://www.azlyrics.com/search/?q=%s", "noBy": true },
   { "id": "custom", "label": "Custom", "kind": "custom", "template": "" }
 ]

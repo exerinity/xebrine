@@ -343,13 +343,14 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top:not(.xe_xebrine--player-asid
 }
 
 .xe_page-backdrop {
+  --backdrop-opacity: 0.03;
   position: absolute;
   right: -96px;
   bottom: -118px;
   width: 666px;
   height: 666px;
   color: var(--text);
-  opacity: 0.03;
+  opacity: var(--backdrop-opacity);
   transform: translateX(0) rotate(-8deg);
   transform-origin: center;
 }
@@ -358,6 +359,19 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top:not(.xe_xebrine--player-asid
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.xe_page-backdrop--cover {
+  --backdrop-opacity: 0.16;
+  -webkit-mask-image: linear-gradient(to top left, #000 30%, transparent 90%);
+  mask-image: linear-gradient(to top left, #000 30%, transparent 90%);
+}
+
+.xe_page-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .xe_page-backdrop--entering {
@@ -374,14 +388,14 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top:not(.xe_xebrine--player-asid
     transform: translateX(760px) rotate(-3deg);
   }
   to {
-    opacity: 0.03;
+    opacity: var(--backdrop-opacity);
     transform: translateX(0) rotate(-8deg);
   }
 }
 
 @keyframes xe_page-backdrop-out {
   from {
-    opacity: 0.03;
+    opacity: var(--backdrop-opacity);
     transform: translateX(0) rotate(-8deg);
   }
   to {

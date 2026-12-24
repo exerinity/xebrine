@@ -4,22 +4,15 @@
   gap: 8px;
 }
 
-.xe_radio-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 8px;
-}
-
-.xe_radio-hero .xe_search-field--big {
-  max-width: 560px;
-}
-
 .xe_radio-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.xe_page__scroll > .xe_radio-filters {
+  padding-bottom: 8px;
 }
 
 .xe_radio-filters .xe_sort-select {

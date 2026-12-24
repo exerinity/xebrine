@@ -9,6 +9,20 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: '22',
+    date: '2026-12-25',
+    notes: [
+      <>The page background can now be the page icon, the current cover art, the Xebrine icon, or off in <Link to="/settings/appearance">appearance settings</Link></>,
+      'The minimal fullscreen player now has lyrics and queue buttons next to the close button; turn both off to just have the cover art',
+      'The top of pages now blurs what scrolls beneath it',
+      'Up next and just played in the fullscreen players now animate when changing',
+      <>Added lyrics sites to the <Link to="/settings">search engines</Link>: Musixmatch, LRCLIB, Unison, Genius and AZLyrics</>,
+      'Hovering over the scrubber now shows the time you would seek to',
+      'Covers in grids and lists are now downsampled, which should make scrolling smoother',
+      'Redone the header of track lists to look more like the rest of the app'
+    ]
+  },
+  {
     version: '21',
     date: '2026-12-19',
     notes: [

@@ -20,6 +20,7 @@ import { groupAlbums, albumKey } from '../utils/groups';
 import { useAlbumArt } from '../hooks/album_art';
 import { useTrackMenu } from '../hooks/track_menu';
 import { useDragReorder } from '../hooks/drag_reorder';
+import { page_header_ref } from '../hooks/page_header';
 import { toSlugParam } from '../utils/slug';
 import { AlbumCard } from './albums';
 import { ContextMenu } from '../components/context_menu';
@@ -493,7 +494,7 @@ export function HomePage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_home-greeting">
+      <div className="xe_home-greeting" ref={page_header_ref}>
         <h1 className="xe_page__title">{getGreeting()}</h1>
       </div>
 

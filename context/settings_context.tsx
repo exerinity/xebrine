@@ -34,7 +34,9 @@ export type PlayerBarSidebarPosition = 'below' | 'aside';
 export type PlayerBarSliderPosition = 'above' | 'below';
 export type PlayerBarLayout = 'compact' | 'comfortable';
 export type FullscreenPlayerStyle = 'maximal' | 'minimal';
-export type FullscreenMovement = 'none' | 'ken_burns' | 'rotation' | 'duration';
+export type FullscreenMinimalPanel = 'lyrics' | 'queue' | 'off';
+export type FullscreenMovement ='none' | 'ken_burns' | 'rotation' | 'duration';
+export type BackgroundIcon = 'page' | 'cover' | 'xebrine' | 'off';
 export type LyricsColor = 'white' | 'accent';
 export type LyricsSource = 'lrclib' | 'unison';
 export type SidePanelView = 'queue' | 'lyrics';
@@ -63,6 +65,7 @@ export interface Settings {
   showAutoMixPill: boolean;
   showSleepTimerPill: boolean;
   fsPlayerStyle: FullscreenPlayerStyle;
+  fsMinimalPanel: FullscreenMinimalPanel;
   lyricsColor: LyricsColor;
   sidePanelOpen: boolean;
   sidePanelView: SidePanelView;
@@ -77,7 +80,7 @@ export interface Settings {
   artistPronunciations: ArtistPronunciation[];
   tagExplicitSongs: boolean;
   theme: ThemeId;
-  showBackgroundIcon: boolean;
+  backgroundIcon: BackgroundIcon;
   searchEngine: SearchEngineId;
   customSearchUrl: string;
   pageKeyMode: PageKeyMode;
@@ -126,6 +129,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showAutoMixPill: true,
   showSleepTimerPill: true,
   fsPlayerStyle: 'maximal',
+  fsMinimalPanel: 'lyrics',
   lyricsColor: 'accent',
   sidePanelOpen: false,
   sidePanelView: 'queue',
@@ -140,7 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
   artistPronunciations: [],
   tagExplicitSongs: true,
   theme: 'adaptive',
-  showBackgroundIcon: true,
+  backgroundIcon: 'page',
   searchEngine: 'google',
   customSearchUrl: '',
   pageKeyMode: 'off',
@@ -190,6 +194,8 @@ function loadSettings(): Settings {
     }
     delete stored.fsMinimalRotationSpeed;
     delete stored.fsMinimalBlur;
+    if (stored.showBackgroundIcon === false) stored.backgroundIcon = 'off';
+    delete stored.showBackgroundIcon;
     const merged = { ...DEFAULT_SETTINGS, ...stored };
     const legacySidePanelOpen = localStorage.getItem('xebrine.sidePanelOpen');
     const legacySidePanelView = localStorage.getItem('xebrine.sidePanelView');
@@ -202,6 +208,10 @@ function loadSettings(): Settings {
       soundEffects: merged.soundEffects !== false,
       ignoreRules: normalizeIgnoreRules(merged.ignoreRules),
       theme: isThemeId(merged.theme) ? merged.theme : DEFAULT_SETTINGS.theme,
+      backgroundIcon:
+        merged.backgroundIcon === 'cover' || merged.backgroundIcon === 'xebrine' || merged.backgroundIcon === 'off'
+          ? merged.backgroundIcon
+          : 'page',
       searchEngine: isSearchEngineId(merged.searchEngine) ? merged.searchEngine : 'google',
       customSearchUrl: typeof merged.customSearchUrl === 'string' ? merged.customSearchUrl : '',
       pageKeyMode: isPageKeyMode(merged.pageKeyMode) ? merged.pageKeyMode : 'off',
@@ -211,6 +221,8 @@ function loadSettings(): Settings {
       playerBarSliderPosition: merged.playerBarSliderPosition === 'above' ? 'above' : 'below',
       playerBarLayout: merged.playerBarLayout === 'compact' ? 'compact' : 'comfortable',
       fsPlayerStyle: merged.fsPlayerStyle === 'minimal' ? 'minimal' : 'maximal',
+      fsMinimalPanel:
+        merged.fsMinimalPanel === 'queue' || merged.fsMinimalPanel === 'off' ? merged.fsMinimalPanel : 'lyrics',
       lyricsSource: merged.lyricsSource === 'unison' ? 'unison' : 'lrclib',
       lyricsMode: merged.lyricsMode === 'lax' ? 'lax' : 'strict',
       lyricsTryOtherOnNotFound: merged.lyricsTryOtherOnNotFound === true,

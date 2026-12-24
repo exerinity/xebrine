@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronRightIcon } from '../components/icons';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import {
   SETTINGS_SECTIONS,
   settingsSectionPath,
@@ -29,7 +30,7 @@ export function SettingsPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Settings</h1>
       </div>
 

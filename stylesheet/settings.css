@@ -783,6 +783,7 @@
 }
 
 .xe_pb-preview-frame {
+  isolation: isolate;
   max-width: 650px;
   margin-bottom: 14px;
   overflow: hidden;

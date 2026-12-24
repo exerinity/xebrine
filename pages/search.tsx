@@ -7,6 +7,7 @@ import { TrackList } from '../components/track_list';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { PlayIcon, SearchIcon, ShuffleIcon } from '../components/icons';
 import { buildSearchIndex, searchIndex } from '../utils/smart_search';
 
@@ -46,37 +47,39 @@ export function SearchPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar xe_search-toolbar">
-        <h1 className="xe_page__title">Search</h1>
-        {query.trim() !== '' && results.length > 0 && (
-          <>
-            <button type="button" className="xe_btn" onClick={() => playNow(results, 0)} disabled={remoteLocked}>
-              <PlayIcon size={14} />
-              Play all
-            </button>
-            <button type="button" className="xe_btn" onClick={shuffleResults} disabled={remoteLocked}>
-              <ShuffleIcon size={14} />
-              Shuffle
-            </button>
-            <span className="xe_page__meta">
-              {results.length} match{results.length === 1 ? '' : 'es'}
-            </span>
-          </>
-        )}
-      </div>
+      <div className="xe_page__header" ref={page_header_ref}>
+        <div className="xe_page__toolbar xe_search-toolbar">
+          <h1 className="xe_page__title">Search</h1>
+          {query.trim() !== '' && results.length > 0 && (
+            <>
+              <button type="button" className="xe_btn" onClick={() => playNow(results, 0)} disabled={remoteLocked}>
+                <PlayIcon size={14} />
+                Play all
+              </button>
+              <button type="button" className="xe_btn" onClick={shuffleResults} disabled={remoteLocked}>
+                <ShuffleIcon size={14} />
+                Shuffle
+              </button>
+              <span className="xe_page__meta">
+                {results.length} match{results.length === 1 ? '' : 'es'}
+              </span>
+            </>
+          )}
+        </div>
 
-      <ScanStatusBanner />
+        <ScanStatusBanner />
 
-      <div className="xe_search-field xe_search-field--big">
-        <SearchIcon size={16} />
-        <input
-          className="xe_search-input xe_search-input--big"
-          type="search"
-          placeholder='Search...'
-          value={query}
-          onChange={(e) => changeQuery(e.target.value)}
-          autoFocus
-        />
+        <div className="xe_search-field xe_search-field--big">
+          <SearchIcon size={16} />
+          <input
+            className="xe_search-input xe_search-input--big"
+            type="search"
+            placeholder='Search...'
+            value={query}
+            onChange={(e) => changeQuery(e.target.value)}
+            autoFocus
+          />
+        </div>
       </div>
 
       {query.trim() === '' ? null : results.length === 0 ? (

@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { BackIcon, ChevronRightIcon } from '../components/icons';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { ABOUT_SECTIONS, aboutSectionPath, type AboutSectionId } from './about_sections';
 import { AboutInfo } from './about/info';
 import { AboutStats } from './about/stats';
@@ -20,7 +21,7 @@ export function AboutPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate(-1)}>
           <BackIcon size={16} />
           Back

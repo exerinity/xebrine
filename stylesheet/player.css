@@ -1505,6 +1505,15 @@ button.xe_scrubber__time:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.18);
 }
 
+.xe_fullscreen-player__top .xe_icon-btn + .xe_icon-btn {
+  margin-left: 0;
+}
+
+.xe_fullscreen-player__top .xe_icon-btn.xe_icon-btn--active {
+  border-color: currentColor;
+  color: var(--accent-text);
+}
+
 .xe_fullscreen-player__layout {
   position: relative;
   z-index: 1;
@@ -1566,7 +1575,7 @@ button.xe_scrubber__time:not(:disabled):hover {
   object-fit: cover;
 }
 
-.xe_fullscreen-player__minimal-lyrics {
+.xe_fullscreen-player__minimal-panel {
   display: flex;
   align-self: stretch;
   min-width: 0;
@@ -1579,7 +1588,7 @@ button.xe_scrubber__time:not(:disabled):hover {
     visibility 0s;
 }
 
-.xe_fullscreen-player__minimal-layout--centered .xe_fullscreen-player__minimal-lyrics {
+.xe_fullscreen-player__minimal-layout--centered .xe_fullscreen-player__minimal-panel {
   opacity: 0;
   translate: 40px 0;
   visibility: hidden;
@@ -1587,10 +1596,48 @@ button.xe_scrubber__time:not(:disabled):hover {
   transition-delay: 0s, 0s, 500ms;
 }
 
-.xe_fullscreen-player__minimal-lyrics .xe_lyrics-panel {
+.xe_fullscreen-player__minimal-view,
+.xe_fullscreen-player__minimal-panel .xe_lyrics-panel {
   flex: 1;
   min-width: 0;
   min-height: 0;
+}
+
+.xe_fullscreen-player__minimal-view {
+  display: flex;
+  flex-direction: column;
+  animation: xe_fullscreen-player_minimal-view-in 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.xe_fullscreen-player__minimal-queue {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.xe_fullscreen-player__minimal-view .xe_fullscreen-player__queue {
+  border-top: 0;
+}
+
+.xe_fullscreen-player__minimal-queue::-webkit-scrollbar {
+  display: none;
+}
+
+.xe_fullscreen-player__minimal-queue .xe_queue-row:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.xe_fullscreen-player__minimal-queue .xe_queue-row--current,
+.xe_fullscreen-player__minimal-queue .xe_queue-row--current:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@keyframes xe_fullscreen-player_minimal-view-in {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
 }
 
 .xe_fullscreen-player--minimal .xe_lyrics-panel--fullscreen .xe_lyrics-panel__lines {
@@ -2090,11 +2137,11 @@ button.xe_scrubber__time:not(:disabled):hover {
     width: min(64vw, 440px);
   }
 
-  .xe_fullscreen-player__minimal-lyrics {
+  .xe_fullscreen-player__minimal-panel {
     height: clamp(360px, 52vh, 560px);
   }
 
-  .xe_fullscreen-player__minimal-layout--centered .xe_fullscreen-player__minimal-lyrics {
+  .xe_fullscreen-player__minimal-layout--centered .xe_fullscreen-player__minimal-panel {
     height: 0;
     min-height: 0;
   }
@@ -2230,7 +2277,7 @@ button.xe_scrubber__time:not(:disabled):hover {
     width: min(70vw, 320px);
   }
 
-  .xe_fullscreen-player__minimal-lyrics {
+  .xe_fullscreen-player__minimal-panel {
     height: max(300px, 46vh);
   }
 
@@ -2317,6 +2364,7 @@ button.xe_scrubber__time:not(:disabled):hover {
 
 @media (prefers-reduced-motion: reduce) {
   .xe_fullscreen-player,
+  .xe_fullscreen-player__minimal-view,
   .xe_fullscreen-player__panel {
     animation: none;
   }
@@ -2342,7 +2390,7 @@ button.xe_scrubber__time:not(:disabled):hover {
 
   .xe_fullscreen-player__minimal-layout,
   .xe_fullscreen-player__minimal-artwork,
-  .xe_fullscreen-player__minimal-lyrics {
+  .xe_fullscreen-player__minimal-panel {
     transition: none;
   }
 }
@@ -2372,7 +2420,7 @@ button.xe_scrubber__time:not(:disabled):hover {
 
 .xe_reduced-motion .xe_fullscreen-player__minimal-layout,
 .xe_reduced-motion .xe_fullscreen-player__minimal-artwork,
-.xe_reduced-motion .xe_fullscreen-player__minimal-lyrics {
+.xe_reduced-motion .xe_fullscreen-player__minimal-panel {
   transition: none;
 }
 

@@ -10,6 +10,7 @@ import { TrackList } from '../components/track_list';
 import { BackIcon, PlayIcon, ShuffleIcon } from '../components/icons';
 import { formatTime } from '../utils/format';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { toast } from '../utils/toast';
 import { slugify } from '../utils/slug';
 
@@ -55,41 +56,43 @@ export function PlaylistDetailPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
-        <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate('/playlists')}>
-          <BackIcon size={16} />
-          Playlists
-        </button>
-      </div>
-      <div className="xe_album-hero">
-        <div className="xe_album-hero__art xe_playlist-hero__art">
-          <PlaylistCover playlist_id={playlist.id} tracks={playlist.tracks} icon_size={48} />
+      <div className="xe_page__header" ref={page_header_ref}>
+        <div className="xe_page__toolbar">
+          <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate('/playlists')}>
+            <BackIcon size={16} />
+            Playlists
+          </button>
         </div>
-        <div className="xe_album-hero__info">
-          <h1 className="xe_album-hero__title">
-            <button type="button" className="xe_album-hero__title-btn" title="Copy playlist title" onClick={copy_title}>
-              {playlist.name}
-            </button>
-          </h1>
-          <p className="xe_album-hero__meta">
-            {playlist.tracks.length} track{playlist.tracks.length === 1 ? '' : 's'} / {formatTime(total)} total
-          </p>
-          <div className="xe_album-hero__actions">
-            <button
-              type="button"
-              className="xe_btn xe_btn--accent"
-              onClick={() => playNow(playlist.tracks, 0, source)}
-              disabled={remoteLocked || playlist.tracks.length === 0}
-            >
-              <PlayIcon size={14} />
-              Play
-            </button>
-            {playlist.tracks.length > 1 && (
-              <button type="button" className="xe_btn" onClick={shuffle} disabled={remoteLocked}>
-                <ShuffleIcon size={14} />
-                Shuffle
+        <div className="xe_album-hero">
+          <div className="xe_album-hero__art xe_playlist-hero__art">
+            <PlaylistCover playlist_id={playlist.id} tracks={playlist.tracks} icon_size={48} />
+          </div>
+          <div className="xe_album-hero__info">
+            <h1 className="xe_album-hero__title">
+              <button type="button" className="xe_album-hero__title-btn" title="Copy playlist title" onClick={copy_title}>
+                {playlist.name}
               </button>
-            )}
+            </h1>
+            <p className="xe_album-hero__meta">
+              {playlist.tracks.length} track{playlist.tracks.length === 1 ? '' : 's'} / {formatTime(total)} total
+            </p>
+            <div className="xe_album-hero__actions">
+              <button
+                type="button"
+                className="xe_btn xe_btn--accent"
+                onClick={() => playNow(playlist.tracks, 0, source)}
+                disabled={remoteLocked || playlist.tracks.length === 0}
+              >
+                <PlayIcon size={14} />
+                Play
+              </button>
+              {playlist.tracks.length > 1 && (
+                <button type="button" className="xe_btn" onClick={shuffle} disabled={remoteLocked}>
+                  <ShuffleIcon size={14} />
+                  Shuffle
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

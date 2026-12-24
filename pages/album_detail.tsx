@@ -14,6 +14,7 @@ import { formatTime } from '../utils/format';
 import { CoverModal } from '../components/cover_modal';
 import { slugify, toSlugParam } from '../utils/slug';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { toast } from '../utils/toast';
 
 export function AlbumDetailPage() {
@@ -38,7 +39,7 @@ export function AlbumDetailPage() {
 
   usePageTitle(album ? [album.album, 'Albums'] : 'Albums');
 
-  const art = useAlbumArt(album?.key ?? '', album?.tracks[0]);
+  const art = useAlbumArt(album?.key ?? '', album?.tracks[0], true);
   const cameFrom = (location.state as { from?: string } | null)?.from;
   const backTarget = cameFrom ?? (album ? `/artists/${toSlugParam(album.artist)}` : '/albums');
   const backLabel = cameFrom === '/albums' ? 'Albums' : album?.artist || 'Back';
@@ -78,58 +79,60 @@ export function AlbumDetailPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
-        <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate(backTarget)}>
-          <BackIcon size={16} />
-          {backLabel}
-        </button>
-      </div>
-      <div className="xe_album-hero">
-        <button
-          type="button"
-          className="xe_album-hero__art"
-          onClick={() => art && setCoverOpen(true)}
-          onContextMenu={openAlbumMenu}
-          disabled={!art}
-          title={art ? 'Enlarge cover (right-click for options)' : undefined}
-        >
-          {art ? <img src={art} alt="" /> : <LogoIcon size={48} />}
-        </button>
-        <div className="xe_album-hero__info">
-          <h1 className="xe_album-hero__title">
-            <button
-              type="button"
-              className="xe_album-hero__title-btn"
-              title="Copy album title (right-click for options)"
-              onClick={copyTitle}
-              onContextMenu={openAlbumMenu}
-            >
-              {album.album}
-            </button>
-          </h1>
-          <p className="xe_album-hero__meta">
-            <button
-              type="button"
-              className="xe_album-hero__artist-btn"
-              title={`Go to ${album.artist}`}
-              onClick={() => navigate(`/artists/${toSlugParam(album.artist)}`)}
-            >
-              by <strong>{album.artist}</strong>
-            </button>
-            {album.year ? ` / ${album.year}` : ''} / {album.tracks.length} track
-            {album.tracks.length === 1 ? '' : 's'} / {formatTime(total)} total
-          </p>
-          <div className="xe_album-hero__actions">
-            <button type="button" className="xe_btn xe_btn--accent" onClick={() => playNow(album.tracks, 0)} disabled={remoteLocked}>
-              <PlayIcon size={14} />
-              Play
-            </button>
-            {album.tracks.length > 1 && (
-              <button type="button" className="xe_btn" onClick={shuffle} disabled={remoteLocked}>
-                <ShuffleIcon size={14} />
-                Shuffle
+      <div className="xe_page__header" ref={page_header_ref}>
+        <div className="xe_page__toolbar">
+          <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate(backTarget)}>
+            <BackIcon size={16} />
+            {backLabel}
+          </button>
+        </div>
+        <div className="xe_album-hero">
+          <button
+            type="button"
+            className="xe_album-hero__art"
+            onClick={() => art && setCoverOpen(true)}
+            onContextMenu={openAlbumMenu}
+            disabled={!art}
+            title={art ? 'Enlarge cover (right-click for options)' : undefined}
+          >
+            {art ? <img src={art} alt="" /> : <LogoIcon size={48} />}
+          </button>
+          <div className="xe_album-hero__info">
+            <h1 className="xe_album-hero__title">
+              <button
+                type="button"
+                className="xe_album-hero__title-btn"
+                title="Copy album title (right-click for options)"
+                onClick={copyTitle}
+                onContextMenu={openAlbumMenu}
+              >
+                {album.album}
               </button>
-            )}
+            </h1>
+            <p className="xe_album-hero__meta">
+              <button
+                type="button"
+                className="xe_album-hero__artist-btn"
+                title={`Go to ${album.artist}`}
+                onClick={() => navigate(`/artists/${toSlugParam(album.artist)}`)}
+              >
+                by <strong>{album.artist}</strong>
+              </button>
+              {album.year ? ` / ${album.year}` : ''} / {album.tracks.length} track
+              {album.tracks.length === 1 ? '' : 's'} / {formatTime(total)} total
+            </p>
+            <div className="xe_album-hero__actions">
+              <button type="button" className="xe_btn xe_btn--accent" onClick={() => playNow(album.tracks, 0)} disabled={remoteLocked}>
+                <PlayIcon size={14} />
+                Play
+              </button>
+              {album.tracks.length > 1 && (
+                <button type="button" className="xe_btn" onClick={shuffle} disabled={remoteLocked}>
+                  <ShuffleIcon size={14} />
+                  Shuffle
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -2,6 +2,16 @@ import type { LyricLine, Lyrics } from '../types';
 
 export const INSTRUMENTAL_LYRICS_NOTICE = 'This song is an instrumental';
 
+export function isInstrumentalLyrics(lyrics: Lyrics | null): boolean {
+  return (
+    lyrics?.instrumental === true ||
+    (lyrics?.source === 'lrclib' &&
+      lyrics.lines.length === 1 &&
+      lyrics.lines[0]?.time === null &&
+      lyrics.lines[0]?.text === INSTRUMENTAL_LYRICS_NOTICE)
+  );
+}
+
 function sortLines(lines: LyricLine[]): LyricLine[] {
   return lines.sort((a, b) => (a.time ?? 0) - (b.time ?? 0));
 }

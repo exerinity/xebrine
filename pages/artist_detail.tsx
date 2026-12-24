@@ -11,6 +11,7 @@ import { slugify, toSlugParam } from '../utils/slug';
 import { useAlbumArt } from '../hooks/album_art';
 import { useScrollRestoration } from '../hooks/scroll_restoration';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { SortSelect, type SortDirection, type SortOption } from '../components/sort_select';
 import { AlbumCard } from './albums';
 
@@ -153,7 +154,7 @@ export function ArtistDetailPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate('/artists')}>
           <BackIcon size={16} />
           Artists

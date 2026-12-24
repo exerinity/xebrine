@@ -167,11 +167,39 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
         <h2>Page background</h2>
         <label className="xe_settings__radio">
           <input
-            type="checkbox"
-            checked={settings.showBackgroundIcon}
-            onChange={(e) => update({ showBackgroundIcon: e.target.checked })}
+            type="radio"
+            name="background-icon"
+            checked={settings.backgroundIcon === 'page'}
+            onChange={() => update({ backgroundIcon: 'page' })}
           />
-          <span>Show background icon</span>
+          <span>Page icon</span>
+        </label>
+        <label className="xe_settings__radio">
+          <input
+            type="radio"
+            name="background-icon"
+            checked={settings.backgroundIcon === 'cover'}
+            onChange={() => update({ backgroundIcon: 'cover' })}
+          />
+          <span>Cover art</span>
+        </label>
+        <label className="xe_settings__radio">
+          <input
+            type="radio"
+            name="background-icon"
+            checked={settings.backgroundIcon === 'xebrine'}
+            onChange={() => update({ backgroundIcon: 'xebrine' })}
+          />
+          <span>Xebrine icon</span>
+        </label>
+        <label className="xe_settings__radio">
+          <input
+            type="radio"
+            name="background-icon"
+            checked={settings.backgroundIcon === 'off'}
+            onChange={() => update({ backgroundIcon: 'off' })}
+          />
+          <span>Off</span>
         </label>
       </section>
 
@@ -327,7 +355,7 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
         <p className="xe_settings__hint">
           {settings.fsPlayerStyle === 'maximal'
             ? 'Maximal shows artwork, lyrics, queue, just played, and auto mix'
-            : 'Minimal is just the artwork and lyrics'}
+            : 'Minimal is just the artwork, with lyrics or the queue beside it if you want'}
         </p>
       </section>
 

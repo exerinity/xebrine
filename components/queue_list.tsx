@@ -20,10 +20,12 @@ interface MenuState {
 
 export function QueueList({
   query = '',
-  variant = 'page'
+  variant = 'page',
+  on_navigate
 }: {
   query?: string;
   variant?: 'page' | 'panel';
+  on_navigate?(): void;
 }) {
   const { queue, position, isPlaying, jumpTo, removeAt, removeAbove, removeBelow, move, enqueueEnd } = usePlayer();
   const { listRef, dragging, handleProps, itemStyle } = useDragReorder(move);
@@ -45,9 +47,13 @@ export function QueueList({
 
   const { visible, hasMore, sentinelRef } = useInfiniteScroll(entries);
 
-  const goToArtist = (track: TrackMeta) => navigate(`/artists/${toSlugParam(displayArtist(track))}`);
+  const goToArtist = (track: TrackMeta) => {
+    on_navigate?.();
+    navigate(`/artists/${toSlugParam(displayArtist(track))}`);
+  };
   const goToAlbum = (track: TrackMeta) => {
     const albumArtist = displayArtist(track);
+    on_navigate?.();
     navigate(`/albums/by:${toSlugParam(albumArtist)}/${toSlugParam(track.album)}`, {
       state: { from: `/artists/${toSlugParam(albumArtist)}` }
     });

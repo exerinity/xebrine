@@ -24,7 +24,7 @@ export function use_playlist_covers(playlist_id: string, tracks: readonly TrackM
   useEffect(() => {
     let alive = true;
     set_covers([]);
-    Promise.all(samples.map((track) => getAlbumArt(albumKey(track), track, getFile))).then(
+    Promise.all(samples.map((track) => getAlbumArt(albumKey(track), track, getFile, true))).then(
       (resolved) => {
         if (!alive) return;
         set_covers([...new Set(resolved.filter((cover): cover is string => cover !== null))].slice(0, 4));

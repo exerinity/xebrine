@@ -3,6 +3,7 @@ import { usePlayer } from '../context/player';
 import { QueueList } from '../components/queue_list';
 import { formatTime } from '../utils/format';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { RefreshIcon, SearchIcon, ShuffleIcon, TrashIcon } from '../components/icons';
 
 const ACTION_CONFIRM_MS = 2000;
@@ -42,7 +43,7 @@ export function QueuePage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Queue</h1>
         <span className="xe_page__meta">
           currently {queue.length} track{queue.length === 1 ? '' : 's'} enqueued, {formatTime(totalSeconds)} total time

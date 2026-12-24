@@ -1,4 +1,5 @@
 const MAX_COVER_EDGE = 1024;
+export const THUMB_COVER_EDGE = 320;
 const MAX_COVER_BYTES = 750 * 1024;
 const MAX_SOURCE_BYTES = 32 * 1024 * 1024;
 
@@ -27,10 +28,10 @@ function imageDimensions(blob: Blob): Promise<{ width: number; height: number }>
   });
 }
 
-export async function optimizeCoverImage(blob: Blob): Promise<Blob> {
+export async function optimizeCoverImage(blob: Blob, max_edge = MAX_COVER_EDGE): Promise<Blob> {
   if (blob.size > MAX_SOURCE_BYTES) throw new Error('Cover image is too large');
   const { width, height } = await imageDimensions(blob);
-  const scale = Math.min(1, MAX_COVER_EDGE / Math.max(width, height));
+  const scale = Math.min(1, max_edge / Math.max(width, height));
   if (scale === 1 && blob.size <= MAX_COVER_BYTES) return blob;
 
   const targetWidth = Math.max(1, Math.round(width * scale));

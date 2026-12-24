@@ -22,6 +22,7 @@ import { radio_station_menu_items } from '../utils/radio_menu';
 import { radio_homepage, radio_location } from '../utils/radio_station';
 import { toast } from '../utils/toast';
 import { is_online, use_online } from '../hooks/online_status';
+import { page_header_ref } from '../hooks/page_header';
 
 type radio_tab = 'popular' | 'search' | 'genres' | 'countries';
 
@@ -309,6 +310,8 @@ export function Radio_page() {
       .slice(0, 80);
   }, [chip_filter, filters.countries]);
 
+  const chips = tab === 'genres' ? genre_chips : country_chips;
+
   useEffect(() => {
     const params = new URLSearchParams(url_params);
     const had_tab = params.has('tab');
@@ -521,6 +524,17 @@ export function Radio_page() {
     }
   }
 
+  function search_chips(event: FormEvent) {
+    event.preventDefault();
+    const needle = chip_filter.trim().toLowerCase();
+    const match = chips.find(item =>
+      [item.name, item.iso_3166_1, country_name(item.iso_3166_1)].some(label => label?.toLowerCase() === needle)
+    ) ?? chips[0];
+    if (!needle || !match) return;
+    if (tab === 'genres') void browse_by('tag', match.name);
+    else void browse_by('country', match.iso_3166_1 || match.name);
+  }
+
   const load_more = useCallback(() => {
     if (fetching_more.current || page_failed.current || loading || loading_more || !is_online()) return;
     const more_search = tab === 'search' && search_has_more;
@@ -624,16 +638,14 @@ export function Radio_page() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Radio</h1>
-      </div>
-      <div className="xe_page__scroll" ref={scroll_ref}>
         {(tab === 'search' || tab === 'popular') && (
-          <form className="xe_radio-hero" onSubmit={event => void run_search(event)}>
-            <div className="xe_search-field xe_search-field--big">
-              <SearchIcon size={16} />
+          <form className="xe_radio-filters" onSubmit={event => void run_search(event)}>
+            <div className="xe_search-field">
+              <SearchIcon size={14} />
               <input
-                className="xe_search-input xe_search-input--big"
+                className="xe_search-input"
                 type="search"
                 aria-label="Station name"
                 placeholder="Search stations..."
@@ -645,46 +657,59 @@ export function Radio_page() {
                 }}
               />
             </div>
-            {tab === 'popular' && (
-              <div className="xe_radio-filters">
-                <button className="xe_btn xe_btn--accent" type="submit">Search</button>
-              </div>
-            )}
-            {tab === 'search' && (
-              <div className="xe_radio-filters">
-                <select className="xe_sort-select" aria-label="Genre" value={tag} onChange={event => { set_tag(event.target.value); write_params({ tag: event.target.value }); }}>
-                  <option value="">Any genre</option>
-                  {genre_chips.map(item => (
-                    <option key={item.name} value={item.name}>{item.name}</option>
-                  ))}
-                </select>
-                <select className="xe_sort-select" aria-label="Country" value={country} onChange={event => { set_country(event.target.value); write_params({ country: event.target.value }); }}>
-                  <option value="">Any country</option>
-                  {country_chips.map(item => (
-                    <option key={item.iso_3166_1 || item.name} value={item.iso_3166_1 || item.name}>
-                      {country_name(item.iso_3166_1) || item.name}
-                    </option>
-                  ))}
-                </select>
-                <select className="xe_sort-select" aria-label="Codec" value={codec} onChange={event => { set_codec(event.target.value); write_params({ codec: event.target.value }); }}>
-                  <option value="">Any codec</option>
-                  {filters.codecs.slice().sort((a, b) => b.stationcount - a.stationcount).slice(0, 40).map(item => (
-                    <option key={item.name} value={item.name}>{item.name}</option>
-                  ))}
-                </select>
-                <select className="xe_sort-select" aria-label="Bitrate" value={bitrate} onChange={event => { set_bitrate(event.target.value); write_params({ bitrate: event.target.value }); }}>
-                  {BITRATES.map(item => (
-                    <option key={item.value || 'any'} value={item.value}>{item.label}</option>
-                  ))}
-                </select>
-                <label className="xe_radio-check">
-                  <input type="checkbox" checked={https_only} onChange={event => { set_https_only(event.target.checked); write_params({ https: event.target.checked }); }} />
-                  <span>HTTPS only</span>
-                </label>
-                <button className="xe_btn xe_btn--accent" type="submit">Search</button>
-              </div>
-            )}
+            <button className="xe_btn xe_btn--accent" type="submit">Search</button>
           </form>
+        )}
+        {(tab === 'genres' || tab === 'countries') && (
+          <form className="xe_radio-filters" onSubmit={search_chips}>
+            <div className="xe_search-field">
+              <SearchIcon size={14} />
+              <input
+                className="xe_search-input"
+                type="search"
+                aria-label={tab === 'genres' ? 'Filter genres' : 'Filter countries'}
+                placeholder={tab === 'genres' ? 'Filter genres...' : 'Filter countries...'}
+                value={chip_filter}
+                onChange={event => set_chip_filter(event.target.value)}
+              />
+            </div>
+            <button className="xe_btn xe_btn--accent" type="submit" disabled={!chip_filter.trim() || chips.length === 0}>Search</button>
+          </form>
+        )}
+      </div>
+      <div className="xe_page__scroll" ref={scroll_ref}>
+        {tab === 'search' && (
+          <div className="xe_radio-filters">
+            <select className="xe_sort-select" aria-label="Genre" value={tag} onChange={event => { set_tag(event.target.value); write_params({ tag: event.target.value }); }}>
+              <option value="">Any genre</option>
+              {genre_chips.map(item => (
+                <option key={item.name} value={item.name}>{item.name}</option>
+              ))}
+            </select>
+            <select className="xe_sort-select" aria-label="Country" value={country} onChange={event => { set_country(event.target.value); write_params({ country: event.target.value }); }}>
+              <option value="">Any country</option>
+              {country_chips.map(item => (
+                <option key={item.iso_3166_1 || item.name} value={item.iso_3166_1 || item.name}>
+                  {country_name(item.iso_3166_1) || item.name}
+                </option>
+              ))}
+            </select>
+            <select className="xe_sort-select" aria-label="Codec" value={codec} onChange={event => { set_codec(event.target.value); write_params({ codec: event.target.value }); }}>
+              <option value="">Any codec</option>
+              {filters.codecs.slice().sort((a, b) => b.stationcount - a.stationcount).slice(0, 40).map(item => (
+                <option key={item.name} value={item.name}>{item.name}</option>
+              ))}
+            </select>
+            <select className="xe_sort-select" aria-label="Bitrate" value={bitrate} onChange={event => { set_bitrate(event.target.value); write_params({ bitrate: event.target.value }); }}>
+              {BITRATES.map(item => (
+                <option key={item.value || 'any'} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+            <label className="xe_radio-check">
+              <input type="checkbox" checked={https_only} onChange={event => { set_https_only(event.target.checked); write_params({ https: event.target.checked }); }} />
+              <span>HTTPS only</span>
+            </label>
+          </div>
         )}
 
         {!online && (
@@ -739,19 +764,8 @@ export function Radio_page() {
 
         {(tab === 'genres' || tab === 'countries') && (
           <>
-            <div className="xe_search-field xe_search-field--big">
-              <SearchIcon size={16} />
-              <input
-                className="xe_search-input xe_search-input--big"
-                type="search"
-                aria-label={tab === 'genres' ? 'Filter genres' : 'Filter countries'}
-                placeholder={tab === 'genres' ? 'Filter genres...' : 'Filter countries...'}
-                value={chip_filter}
-                onChange={event => set_chip_filter(event.target.value)}
-              />
-            </div>
             <div className="xe_radio-chips">
-              {(tab === 'genres' ? genre_chips : country_chips).map(item => {
+              {chips.map(item => {
                 const value = tab === 'genres' ? item.name : (item.iso_3166_1 || item.name);
                 const selected = tab === 'genres' ? tag === item.name : country === value;
                 return (

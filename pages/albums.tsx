@@ -15,6 +15,7 @@ import { toSlugParam } from '../utils/slug';
 import { useScrollRestoration } from '../hooks/scroll_restoration';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 
 type AlbumSort = 'artist' | 'title' | 'tracks';
 
@@ -185,7 +186,7 @@ export function AlbumsPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Albums</h1>
         <div className="xe_search-field">
           <SearchIcon size={14} />

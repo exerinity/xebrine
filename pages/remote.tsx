@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { RemoteHostPanel } from '../components/remote_host';
 import { useRemote } from '../context/remote_context';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { isValidPin, normalizePin } from '../utils/remote_protocol';
 import { connectUrl, remoteThinBase } from '../utils/remote_thin';
 import { ExternalLinkIcon, NoteIcon, QueueIcon } from '../components/icons';
@@ -42,7 +43,7 @@ export function RemotePage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Remote</h1>
       </div>
 

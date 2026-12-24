@@ -46,7 +46,7 @@ import { LastfmPage } from './pages/lastfm';
 import { RemotePage } from './pages/remote';
 import { SetupFlowPage } from './pages/setup_flow';
 import { IntentPage } from './intents';
-import type { IconProps } from './components/icons';
+import { LogoIcon, type IconProps } from './components/icons';
 import { NAV_LINKS, RADIO_NAV_LINKS, Sidebar } from './components/sidebar';
 import { PlayerBar } from './components/player_bar';
 import { FullscreenPlayer } from './components/fs_player';
@@ -74,8 +74,10 @@ function KeyboardShortcuts({ toggleFullscreen }: { toggleFullscreen: () => void 
   return null;
 }
 
-type BackdropItem = { path: string; icon: ComponentType<IconProps> };
+type BackdropItem = { path: string; icon?: ComponentType<IconProps>; src?: string };
 type BackdropPhase = 'entering' | 'visible' | 'leaving';
+
+const XEBRINE_BACKDROP: BackdropItem = { path: 'xebrine', icon: LogoIcon };
 
 function pageNavItem(pathname: string): BackdropItem | null {
   const aboutBackdrop = aboutPageBackdropItem(pathname);
@@ -99,7 +101,21 @@ function pageNavItem(pathname: string): BackdropItem | null {
 
 function PageIconBackdrop() {
   const { pathname } = useLocation();
-  const item = pageNavItem(pathname);
+  const { settings } = useSettings();
+  const { current, radio_station, artworkUrl } = usePlayer();
+  const cover_item = useMemo<BackdropItem | null>(
+    () =>
+      artworkUrl
+        ? { path: `cover:${radio_station?.stationuuid ?? current?.key ?? ''}`, src: artworkUrl }
+        : null,
+    [artworkUrl]
+  );
+  const item =
+    settings.backgroundIcon === 'cover'
+      ? cover_item ?? XEBRINE_BACKDROP
+      : settings.backgroundIcon === 'xebrine'
+        ? XEBRINE_BACKDROP
+        : pageNavItem(pathname);
   const requestedItemRef = useRef<BackdropItem | null>(item);
   requestedItemRef.current = item;
   const [displayedItem, setDisplayedItem] = useState<BackdropItem | null>(item);
@@ -107,7 +123,10 @@ function PageIconBackdrop() {
 
   useEffect(() => {
     if (phase !== 'visible') return;
-    if (item?.path === displayedItem?.path) return;
+    if (item?.path === displayedItem?.path) {
+      if (item?.src !== displayedItem?.src) setDisplayedItem(item);
+      return;
+    }
     if (displayedItem) {
       setPhase('leaving');
     } else if (item) {
@@ -132,11 +151,12 @@ function PageIconBackdrop() {
     <div className="xe_page-backdrops" aria-hidden="true">
       {displayedItem && (
         <div
-          className={`xe_page-backdrop xe_page-backdrop--${phase}`}
+          className={`xe_page-backdrop xe_page-backdrop--${phase}${displayedItem.src ? ' xe_page-backdrop--cover' : ''}`}
           key={displayedItem.path}
           onAnimationEnd={finishAnimation}
         >
-          <displayedItem.icon size={666} />
+          {displayedItem.src && <img src={displayedItem.src} alt="" />}
+          {displayedItem.icon && <displayedItem.icon size={666} />}
         </div>
       )}
     </div>
@@ -255,7 +275,7 @@ function Shell() {
       />
       <main className="xe_main">
         <div className="xe_route-view">
-          {settings.showBackgroundIcon && <PageIconBackdrop />}
+          {settings.backgroundIcon !== 'off' && <PageIconBackdrop />}
           <Routes>
             <Route path="/radio/:tab" element={<Radio_page />} />
             <Route path="/radio" element={<Radio_page />} />

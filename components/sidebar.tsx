@@ -295,8 +295,28 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     },
     {
       label: 'Page background',
-      checked: settings.showBackgroundIcon,
-      onSelect: () => update({ showBackgroundIcon: !settings.showBackgroundIcon })
+      submenu: [
+        {
+          label: 'Page icon',
+          checked: settings.backgroundIcon === 'page',
+          onSelect: () => update({ backgroundIcon: 'page' })
+        },
+        {
+          label: 'Cover art',
+          checked: settings.backgroundIcon === 'cover',
+          onSelect: () => update({ backgroundIcon: 'cover' })
+        },
+        {
+          label: 'Xebrine icon',
+          checked: settings.backgroundIcon === 'xebrine',
+          onSelect: () => update({ backgroundIcon: 'xebrine' })
+        },
+        {
+          label: 'Off',
+          checked: settings.backgroundIcon === 'off',
+          onSelect: () => update({ backgroundIcon: 'off' })
+        }
+      ]
     },
     {
       label: 'Player bar',

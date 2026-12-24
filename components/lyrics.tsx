@@ -4,13 +4,12 @@ import { usePlayer } from '../context/player';
 import { useSettings, type LyricsSource } from '../context/settings_context';
 import {
   fetchLyrics,
-  INSTRUMENTAL_LYRICS_NOTICE,
   LrclibError,
   lyricsFromLrclibRecord,
   type LrclibRecord
 } from '../api/lrclib';
 import { fetchUnisonLyrics, UNISON_SITE, UnisonError } from '../api/unison';
-import { lyricsIsWordSync, parseLyricsFile, toLrc } from '../utils/lyrics';
+import { isInstrumentalLyrics, lyricsIsWordSync, parseLyricsFile, toLrc } from '../utils/lyrics';
 import { dbGet } from '../management/db';
 import {
   deleteLyrics,
@@ -140,16 +139,6 @@ function storedLyricsMatch(
   if (avoidWbw && lyricsIsWordSync(stored.lyrics)) return false;
   if (stored.lyrics.source === primary) return true;
   return tryOther && stored.lyrics.source === alternateLyricsSource(primary);
-}
-
-function isInstrumentalLyrics(lyrics: Lyrics | null): boolean {
-  return (
-    lyrics?.instrumental === true ||
-    (lyrics?.source === 'lrclib' &&
-      lyrics.lines.length === 1 &&
-      lyrics.lines[0]?.time === null &&
-      lyrics.lines[0]?.text === INSTRUMENTAL_LYRICS_NOTICE)
-  );
 }
 
 function waitMs(ms: number, signal: AbortSignal): Promise<void> {

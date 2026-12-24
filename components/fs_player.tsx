@@ -5,7 +5,7 @@ import { useKenBurns } from '../hooks/ken_burns';
 import { formatTime } from '../utils/format';
 import { LyricsPanel } from './lyrics';
 import { ScrollingText } from './scrolling_text';
-import { TrackPreviewCard } from './track_preview_card';
+import { TrackPreviewSlot } from './track_preview_card';
 import { AutoMixDrawer } from './auto_mix_drawer';
 import { CloseIcon, LogoIcon, PauseIcon, PlayIcon } from './icons';
 import { FullscreenMinimalPlayer } from './fs_minimal';
@@ -162,6 +162,23 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     else playNow([displayJustPlayed.track], 0);
   };
 
+  const queue_preview = (
+    <div className={`xe_fullscreen-player__queue${autoMixEnabled ? ' xe_fullscreen-player__queue--auto-mix' : ''}`} aria-label="Queue preview">
+      <div className="xe_fullscreen-player__queue-item">
+        <h3>Up next</h3>
+        <TrackPreviewSlot item={nextItem} empty_text="Nothing up next" onPlay={() => jumpTo(displayPosition + 1)} />
+      </div>
+      <div className="xe_fullscreen-player__queue-item">
+        <h3>Just played</h3>
+        <TrackPreviewSlot item={displayJustPlayed} empty_text="Nothing yet" onPlay={backToJustPlayed} title="Back to this track" />
+      </div>
+      <div className="xe_fullscreen-player__queue-item xe_fullscreen-player__auto-mix" aria-hidden={!autoMixEnabled}>
+        <h3>Auto mix</h3>
+        <AutoMixDrawer inline />
+      </div>
+    </div>
+  );
+
   return (
     <section
       className={`xe_fullscreen-player xe_fullscreen-player--${minimal ? 'minimal' : 'maximal'}${leaving ? ' xe_fullscreen-player--leaving' : ''}`}
@@ -186,6 +203,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
           artworkUrl={displayArtworkUrl}
           radio={display_radio}
           trackId={displayTrackId}
+          queue_preview={queue_preview}
           coverRef={coverRef}
           coverHandlers={coverHandlers}
           onClose={onClose}
@@ -242,28 +260,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
             {display_radio ? <p className="xe_empty-note">Live radio</p> : <>
             <h2>Lyrics</h2>
             <LyricsPanel showToolbar={false} variant="fullscreen" />
-            <div className={`xe_fullscreen-player__queue${autoMixEnabled ? ' xe_fullscreen-player__queue--auto-mix' : ''}`} aria-label="Queue preview">
-              <div className="xe_fullscreen-player__queue-item">
-                <h3>Up next</h3>
-                {nextItem ? (
-                  <TrackPreviewCard item={nextItem} onPlay={() => jumpTo(displayPosition + 1)} />
-                ) : (
-                  <p className="xe_empty-note">Nothing up next</p>
-                )}
-              </div>
-              <div className="xe_fullscreen-player__queue-item">
-                <h3>Just played</h3>
-                {displayJustPlayed ? (
-                  <TrackPreviewCard item={displayJustPlayed} onPlay={backToJustPlayed} title="Back to this track" />
-                ) : (
-                  <p className="xe_empty-note">Nothing yet</p>
-                )}
-              </div>
-              <div className="xe_fullscreen-player__queue-item xe_fullscreen-player__auto-mix" aria-hidden={!autoMixEnabled}>
-                <h3>Auto mix</h3>
-                <AutoMixDrawer inline />
-              </div>
-            </div>
+            {queue_preview}
             </>}
           </section>
           </div>

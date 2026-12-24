@@ -9,6 +9,7 @@ import { ContextMenu } from '../components/context_menu';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
 import { usePageTitle } from '../hooks/page_title';
+import { page_header_ref } from '../hooks/page_header';
 import { SearchIcon } from '../components/icons';
 
 type ArtistSort = 'name' | 'albums' | 'tracks';
@@ -91,7 +92,7 @@ export function ArtistsPage() {
 
   return (
     <div className="xe_page">
-      <div className="xe_page__toolbar">
+      <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Artists</h1>
         <div className="xe_search-field">
           <SearchIcon size={14} />
