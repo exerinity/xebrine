@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../context/player';
+import { useSettings } from '../context/settings_context';
 import { useDragReorder } from '../hooks/drag_reorder';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
 import { formatTime } from '../utils/format';
@@ -21,12 +22,15 @@ interface MenuState {
 export function QueueList({
   query = '',
   variant = 'page',
+  show_current_request = 0,
   on_navigate
 }: {
   query?: string;
   variant?: 'page' | 'panel';
+  show_current_request?: number;
   on_navigate?(): void;
 }) {
+  const { settings } = useSettings();
   const { queue, position, isPlaying, jumpTo, removeAt, removeAbove, removeBelow, move, enqueueEnd } = usePlayer();
   const { listRef, dragging, handleProps, itemStyle } = useDragReorder(move);
   const navigate = useNavigate();
@@ -45,7 +49,27 @@ export function QueueList({
     );
   }, [queue, needle, filtering]);
 
-  const { visible, hasMore, sentinelRef } = useInfiniteScroll(entries);
+  const { visible, hasMore, sentinelRef, show_index } = useInfiniteScroll(entries);
+  const current_row_ref = useRef<HTMLDivElement | null>(null);
+  const show_current_pending = useRef(false);
+
+  useEffect(() => {
+    if (!show_current_request) return;
+    show_current_pending.current = true;
+    show_index(position);
+  }, [show_current_request]);
+
+  useEffect(() => {
+    const row = current_row_ref.current;
+    const container = row?.closest('.xe_page__scroll');
+    if (!show_current_pending.current || !row || !container) return;
+    show_current_pending.current = false;
+    const row_rect = row.getBoundingClientRect();
+    container.scrollBy({
+      top: row_rect.top - container.getBoundingClientRect().top - container.clientHeight / 2 + row_rect.height / 2,
+      behavior: settings.reducedMotion ? 'auto' : 'smooth'
+    });
+  });
 
   const goToArtist = (track: TrackMeta) => {
     on_navigate?.();
@@ -108,6 +132,7 @@ export function QueueList({
           return (
             <div
               key={item.key}
+              ref={isCurrent ? current_row_ref : undefined}
               className={`xe_queue-row${isCurrent ? ' xe_queue-row--current' : ''}${
                 isDragged ? ' xe_queue-row--dragging' : ''
               }`}

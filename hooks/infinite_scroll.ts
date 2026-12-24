@@ -24,9 +24,12 @@ export function useInfiniteScroll<T>(items: T[], batch = BATCH) {
     return () => observer.disconnect();
   }, [items.length, count, batch]);
 
+  const show_index = (index: number) => setCount((c) => Math.max(c, Math.ceil((index + 1) / batch) * batch));
+
   return {
     visible: count >= items.length ? items : items.slice(0, count),
     hasMore: count < items.length,
-    sentinelRef
+    sentinelRef,
+    show_index
   };
 }

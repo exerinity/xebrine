@@ -4,16 +4,16 @@ import { QueueList } from '../components/queue_list';
 import { formatTime } from '../utils/format';
 import { usePageTitle } from '../hooks/page_title';
 import { page_header_ref } from '../hooks/page_header';
-import { RefreshIcon, SearchIcon, ShuffleIcon, TrashIcon } from '../components/icons';
+import { NoteIcon, RefreshIcon, SearchIcon, TrashIcon } from '../components/icons';
 
 const ACTION_CONFIRM_MS = 2000;
 type ConfirmAction = 'jumble' | 'clear-others' | 'clear-queue';
 
 export function QueuePage() {
-  const { queue, current, shuffled, toggleShuffle, jumbleQueue, clearQueue, clearOthers } =
-    usePlayer();
+  const { queue, current, jumbleQueue, clearQueue, clearOthers } = usePlayer();
   const totalSeconds = queue.reduce((sum, item) => sum + item.track.duration, 0);
   const [query, setQuery] = useState('');
+  const [show_current_request, set_show_current_request] = useState(0);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const confirmTimer = useRef<number | null>(null);
   usePageTitle('Queue');
@@ -41,12 +41,17 @@ export function QueuePage() {
     }, ACTION_CONFIRM_MS);
   };
 
+  const show_current = () => {
+    setQuery('');
+    set_show_current_request((request) => request + 1);
+  };
+
   return (
     <div className="xe_page">
       <div className="xe_page__toolbar" ref={page_header_ref}>
         <h1 className="xe_page__title">Queue</h1>
         <span className="xe_page__meta">
-          currently {queue.length} track{queue.length === 1 ? '' : 's'} enqueued, {formatTime(totalSeconds)} total time
+          {queue.length} track{queue.length === 1 ? '' : 's'} ({formatTime(totalSeconds)} total)
         </span>
         <div className="xe_search-field">
           <SearchIcon size={14} />
@@ -60,12 +65,13 @@ export function QueuePage() {
         </div>
         <button
           type="button"
-          className={`xe_btn${shuffled ? ' xe_btn--accent' : ''}`}
-          onClick={toggleShuffle}
-          disabled={queue.length === 0}
+          className="xe_btn"
+          onClick={show_current}
+          disabled={!current}
+          title={current ? 'Scroll to the current song' : 'Nothing is playing'}
         >
-          <ShuffleIcon size={14} />
-          Shuffle {shuffled ? 'ON' : 'OFF'}
+          <NoteIcon size={14} />
+          Show current
         </button>
         <button
           type="button"
@@ -97,7 +103,7 @@ export function QueuePage() {
         </button>
       </div>
       <div className="xe_page__scroll">
-        <QueueList query={query} />
+        <QueueList query={query} show_current_request={show_current_request} />
       </div>
     </div>
   );
