@@ -15,7 +15,6 @@ export interface AutoMixBpm {
 export interface PlayerContextValue {
   queue: QueueItem[];
   position: number;
-  playback_position: number;
   current: QueueItem | null;
   isPlaying: boolean;
   currentTime: number;
@@ -42,6 +41,7 @@ export interface PlayerContextValue {
   radio_connecting: boolean;
   play_radio(station: radio_station_record): void;
   seek(time: number): void;
+  get_playback_time(): number;
   setVolume(volume: number): void;
   duckVolume(ducking: boolean): void;
   toggleShuffle(): void;
@@ -60,6 +60,7 @@ export interface PlayerContextValue {
   sleepTimerRemaining: number;
   sleepTimerBatteryLevel: number | null;
   sleepTimerFinished: boolean;
+  sleep_timer_stops_after_current: boolean;
   setSleepTimer(selection: SleepTimerSelection): void;
   cancelSleepTimer(): void;
   dismissSleepTimerFinished(): void;
