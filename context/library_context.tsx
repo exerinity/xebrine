@@ -178,6 +178,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         const unseen = folderTracks.filter((t) => !scannedIds.has(t.id));
         const kept = mode === 'new' || aborted || !complete ? unseen : [];
         await dbWriteBatch('tracks', changedTracks, removedTrackIds);
+        await dbWriteBatch('analysis', [], removedTrackIds);
         const folderResult = mode === 'new' ? [...folderTracks, ...scanned] : [...scanned, ...kept];
         const nextTracks = [
           ...tracksRef.current.filter((track) => track.folderId !== folder.id),
@@ -294,11 +295,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const removeFolder = useCallback(async (folderId: string) => {
     await dbDelete('folders', folderId);
     const all = tracksRef.current;
-    await dbWriteBatch(
-      'tracks',
-      [],
-      all.filter((t) => t.folderId === folderId).map((t) => t.id)
-    );
+    const removedTrackIds = all.filter((t) => t.folderId === folderId).map((t) => t.id);
+    await dbWriteBatch('tracks', [], removedTrackIds);
+    await dbWriteBatch('analysis', [], removedTrackIds);
     const folderPlaylists = playlistsRef.current.filter((playlist) => playlist.folderId === folderId);
     await dbWriteBatch('playlists', [], folderPlaylists.map((playlist) => playlist.id));
     setFolders((prev) => prev.filter((f) => f.id !== folderId));
