@@ -393,6 +393,9 @@ function create_menu() {
       ],
     },
   ];
+  if (process.platform === "darwin") {
+    template.splice(0, 1, { role: "appMenu" }, { role: "editMenu" });
+  }
 
   menu.setApplicationMenu(menu.buildFromTemplate(template));
 }

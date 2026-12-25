@@ -12,7 +12,8 @@ cd electron
 npm i
 npm run dist:linux # linux (duh)
 npm run dist:win
+npm run dist:mac # untested
 ```
 
 ## macOS?
-Maybe. I don't have a modern Mac, so I can't test it and I don't feel comfortable blindly shipping binaries without testing. Nevertheless, tweaking the build script should take actual milliseconds.
+Maybe. I don't have a modern Mac, so I can't test it and I don't feel comfortable blindly shipping binaries without testing. If you have a Mac and would like to help testing, https://exerinity.com/hello. Or, just build it yourself!
