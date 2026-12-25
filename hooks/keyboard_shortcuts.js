@@ -52,22 +52,15 @@ export function useKeyboardShortcuts({ toggleFullscreen } = {}) {
         return;
       }
 
-      const { audioRef, seek, setVolume, togglePlay, next, prev, toggleShuffle, cycleRepeat } = ref.current;
-      const audio = audioRef.current;
-      if (!audio) return;
-
-      const duration = () => (Number.isFinite(audio.duration) ? audio.duration : 0);
+      const { duration, get_playback_time, seek, setVolume, togglePlay, next, prev, toggleShuffle, cycleRepeat } = ref.current;
 
       const scrub = (amount) => {
-        const dur = duration();
-        const target = Math.max(0, Math.min(dur || audio.currentTime + amount, audio.currentTime + amount));
-        seek(target);
+        const target = get_playback_time() + amount;
+        seek(Math.max(0, Math.min(duration || target, target)));
       };
 
       const jumpToPercent = (percent) => {
-        const dur = duration();
-        const target = dur * percent;
-        seek(target);
+        seek(duration * percent);
       };
 
       const changeVolume = (delta) => {
