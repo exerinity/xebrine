@@ -5,7 +5,7 @@ import { play_sound } from '../utils/sound_effects';
 
 
 export function useQueueFinishedSound() {
-  const { audioRef, queue, position, repeatMode, radio_station } = usePlayer();
+  const { audioRef, queue, position, repeatMode, radio_station, autoMixPhase } = usePlayer();
   const { settings } = useSettings();
 
   const radio_ref = useRef(radio_station);
@@ -18,12 +18,14 @@ export function useQueueFinishedSound() {
   repeatModeRef.current = repeatMode;
   const autoPlayRef = useRef(settings.autoPlay);
   autoPlayRef.current = settings.autoPlay;
+  const mixing_ref = useRef(false);
+  mixing_ref.current = autoMixPhase === 'mixing';
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     const onEnded = () => {
-      if (radio_ref.current) return;
+      if (radio_ref.current || mixing_ref.current) return;
       const hasNext = positionRef.current + 1 < queueRef.current.length;
       const willRepeat = repeatModeRef.current !== 'off';
       if (!hasNext && !willRepeat && !autoPlayRef.current) {
