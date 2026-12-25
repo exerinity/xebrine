@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fits_incoming } from '../audio/bpm';
 import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { use_drawer_presence } from '../hooks/drawer_presence';
@@ -32,8 +33,10 @@ export function AutoMixDrawer({ inline = false, hidden = false }: { inline?: boo
     currentTime,
     duration,
     queue,
-    playback_position,
-    current
+    position,
+    current,
+    repeatMode,
+    sleep_timer_stops_after_current
   } = usePlayer();
   const { settings } = useSettings();
   const [justDone, setJustDone] = useState(false);
@@ -44,7 +47,7 @@ export function AutoMixDrawer({ inline = false, hidden = false }: { inline?: boo
   useEffect(() => {
     const prev = prevPhaseRef.current;
     prevPhaseRef.current = autoMixPhase;
-    if ((prev === 'mixing' || prev === 'switching') && autoMixPhase === 'idle') {
+    if (prev === 'switching' && autoMixPhase === 'idle') {
       setJustDone(true);
       if (doneTimeoutRef.current) window.clearTimeout(doneTimeoutRef.current);
       doneTimeoutRef.current = window.setTimeout(() => setJustDone(false), 1800);
@@ -79,23 +82,34 @@ export function AutoMixDrawer({ inline = false, hidden = false }: { inline?: boo
   const secondsUntilMix = mixPoint - currentTime;
   const trackFadeProgress = fade > 0 ? clamp01((currentTime - mixPoint) / fade) : 0;
   const fadeProgress = autoMixProgress ?? trackFadeProgress;
-  const hasMixPoint = track_duration > fade;
 
-  const next_for_mix = queue[playback_position + 1] ?? null;
+  const next_for_mix = queue[position + 1] ?? null;
   const hasNextTrack = next_for_mix != null;
+  const hold_reason =
+    repeatMode === 'one'
+      ? 'Repeat one is on'
+      : sleep_timer_stops_after_current
+        ? 'The sleep timer will stop after this track'
+        : track_duration <= fade
+          ? `This track is shorter than the ${formatSeconds(fade)}s transition`
+          : next_for_mix && !fits_incoming(next_for_mix.track.duration, fade)
+            ? `The next track is too short for the ${formatSeconds(fade)}s transition`
+            : !autoMixBpm
+              ? 'The BPM could not be read'
+              : null;
 
   const status = getStatus({
     phase: autoMixPhase,
     justDone,
     fadeProgress,
     secondsUntilMix,
-    hasMixPoint,
     mixPoint,
     currentTime,
     bpm: autoMixBpm,
     memoryUsage,
     transitionDuration: fade,
-    hasNextTrack
+    hasNextTrack,
+    hold_reason
   });
 
   const accent = autoMixColor ? ` xe_automix-drawer--${autoMixColor}` : '';
@@ -141,26 +155,26 @@ function getStatus(input: {
   justDone: boolean;
   fadeProgress: number;
   secondsUntilMix: number;
-  hasMixPoint: boolean;
   mixPoint: number;
   currentTime: number;
   bpm: { current: number; next: number } | null;
   memoryUsage: number | null;
   transitionDuration: number;
   hasNextTrack: boolean;
+  hold_reason: string | null;
 }): MixStatus {
   const {
     phase,
     justDone,
     fadeProgress,
     secondsUntilMix,
-    hasMixPoint,
     mixPoint,
     currentTime,
     bpm,
     memoryUsage,
     transitionDuration,
-    hasNextTrack
+    hasNextTrack,
+    hold_reason
   } = input;
 
   if (phase === 'analyzing-current') {
@@ -194,7 +208,25 @@ function getStatus(input: {
   if (justDone) {
     return { label: 'Done', detail: 'Mixed into the next track', spinner: false, done: true, progress: 1 };
   }
-  if (hasMixPoint && secondsUntilMix > 0) {
+  if (!hasNextTrack) {
+    return {
+      label: 'Enqueue more songs to auto mix',
+      detail: 'Add another track after the one that is playing',
+      spinner: false,
+      done: false,
+      progress: null
+    };
+  }
+  if (hold_reason) {
+    return {
+      label: 'Auto mix on hold',
+      detail: hold_reason,
+      spinner: false,
+      done: false,
+      progress: null
+    };
+  }
+  if (secondsUntilMix > 0) {
     const transitionTime = formatTime(Math.ceil(secondsUntilMix));
     const transitionDurationLabel = `(${formatSeconds(transitionDuration)}s)`;
     return {
@@ -205,24 +237,6 @@ function getStatus(input: {
       spinner: false,
       done: false,
       progress: mixPoint > 0 ? clamp01(currentTime / mixPoint) : 0
-    };
-  }
-  if (!hasNextTrack) {
-    return {
-      label: 'Enqueue more songs to auto mix',
-      detail: 'Add another track after the one that is playing',
-      spinner: false,
-      done: false,
-      progress: null
-    };
-  }
-  if (!hasMixPoint) {
-    return {
-      label: 'Auto mix on hold',
-      detail: `This track is shorter than the ${formatSeconds(transitionDuration)}s transition`,
-      spinner: false,
-      done: false,
-      progress: null
     };
   }
   return {
