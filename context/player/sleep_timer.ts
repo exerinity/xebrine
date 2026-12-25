@@ -17,6 +17,7 @@ export function useSleepTimer(audio: HTMLAudioElement) {
   const [remaining, setRemaining] = useState(0);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
+  const [songs_left, set_songs_left] = useState(0);
   const modeRef = useRef<SleepTimerMode>('off');
   const songsLeftRef = useRef(0);
   const batteryThresholdRef = useRef(0);
@@ -28,6 +29,7 @@ export function useSleepTimer(audio: HTMLAudioElement) {
     setMode('off');
     endAtRef.current = null;
     songsLeftRef.current = 0;
+    set_songs_left(0);
     setRemaining(0);
   }, []);
 
@@ -60,6 +62,7 @@ export function useSleepTimer(audio: HTMLAudioElement) {
         return;
       }
     }
+    set_songs_left(songsLeftRef.current);
     setRemaining(endAtRef.current ? Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000)) : 0);
   }, [stopPlayback]);
 
@@ -70,7 +73,10 @@ export function useSleepTimer(audio: HTMLAudioElement) {
       stopPlayback();
       return true;
     }
-    if (activeMode === 'songs') songsLeftRef.current -= 1;
+    if (activeMode === 'songs') {
+      songsLeftRef.current -= 1;
+      set_songs_left(songsLeftRef.current);
+    }
     return false;
   }, [stopPlayback]);
 
@@ -115,6 +121,7 @@ export function useSleepTimer(audio: HTMLAudioElement) {
   }, [stopPlayback]);
 
   const dismissFinished = useCallback(() => setFinished(false), []);
+  const stops_after_current = mode === 'song' || (mode === 'songs' && songs_left <= 1);
 
-  return { mode, remaining, batteryLevel, finished, setTimer, cancel: clear, handleSongEnded, dismissFinished };
+  return { mode, remaining, batteryLevel, finished, stops_after_current, setTimer, cancel: clear, handleSongEnded, dismissFinished };
 }
