@@ -73,7 +73,8 @@ export function PlaybackSettings({ show_heading }: { show_heading: boolean }) {
             <p className="xe_settings__hint">
               Xebrine uses a completely homegrown BPM detection algorithm I wrote myself. No
               libraries, not even for the FFT. It runs in a Web Worker so it never chokes the
-              UI, and caches the last 40 tracks. The track gets decoded to mono, cut into
+              UI, and saves the result so a track is only analyzed again if its file changes.
+              The track gets decoded to mono, cut into
               overlapping frames and turned into an onset curve - how much energy is
               <em> appearing</em> at each moment, with the bass weighted up because kick drums
               are what you actually beat-match to. Autocorrelating that curve against a comb
@@ -110,7 +111,7 @@ export function PlaybackSettings({ show_heading }: { show_heading: boolean }) {
           <br></br>
           An <span style={{ color: '#f5a623' }}>Orange</span> pill means the BPMs are less-than-optimal but Xebrine will try mixing them anyway
           <br></br>
-          A <span style={{ color: '#f5524a' }}>Red</span> pill means the BPMs are too out-of-range for mixing and they will just simply crossfade without processing
+          A <span style={{ color: '#f5524a' }}>Red</span> pill means the BPMs are too out-of-range for mixing, or Xebrine isn't confident enough in them, and they will just simply crossfade without processing
         </p>
       </section>
 
