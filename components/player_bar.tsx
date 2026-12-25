@@ -731,7 +731,7 @@ export function PlayerBar({
                   className={`xe_automix-pill${autoMixEnabled ? ' xe_automix-pill--on' : ''}${
                     autoMixEnabled && autoMixColor ? ` xe_automix-pill--${autoMixColor}` : ''
                   }${autoMixBusy ? ' xe_automix-pill--busy' : ''}${
-                    autoMixPhase === 'mixing' ? ' xe_automix-pill--mixing' : ''
+                    autoMixEnabled && autoMixPhase === 'mixing' ? ' xe_automix-pill--mixing' : ''
                   }`}
                   disabled={!!radio_station}
                   onClick={toggleAutoMix}
