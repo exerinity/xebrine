@@ -36,7 +36,7 @@ function lineHeading(text: string): string {
 }
 
 export function ShareLyricsPage() {
-  const { current, artworkUrl, audioRef } = usePlayer();
+  const { current, artworkUrl, get_playback_time } = usePlayer();
   const { settings } = useSettings();
   const track = current?.track ?? null;
   const navigate = useNavigate();
@@ -123,7 +123,7 @@ export function ShareLyricsPage() {
 
   const selectSurrounding = () => {
     if (!lyrics) return;
-    const t = audioRef.current?.currentTime ?? 0;
+    const t = get_playback_time();
     const candidates: number[] = [];
     for (let i = 0; i < lyrics.lines.length; i++) {
       if (lyrics.lines[i].text) candidates.push(i);
@@ -230,7 +230,7 @@ export function ShareLyricsPage() {
   };
 
   return (
-    <div className="xe_page">
+    <div className="xe_page xe_page--share">
       <div className="xe_page__toolbar">
         <button type="button" className="xe_btn xe_btn--quiet xe_btn--back" onClick={() => navigate('/lyrics')}>
           <BackIcon size={16} />
