@@ -7,18 +7,29 @@ const OUT_GRID_LOOKBACK_SECONDS = 45;
 const OUT_GRID_LOOKAHEAD_SECONDS = 15;
 const IN_GRID_SECONDS = 75;
 const BAR_QUANTIZE_MIN_BEATS = 8;
+const HANDOFF_SECONDS = 5;
 
-export function classify_bpm_diff(
-  first: number,
-  second: number
+export function classify_mix(
+  outgoing: TrackAnalysis,
+  incoming: TrackAnalysis
 ): 'green' | 'orange' | 'red' {
-  if (!(first > 0) || !(second > 0)) return 'red';
-  let octaves = Math.abs(Math.log2(first / second)) % 1;
+  if (!(outgoing.bpm > 0) || !(incoming.bpm > 0)) return 'red';
+  if (
+    outgoing.confidence < MIN_TEMPO_CONFIDENCE ||
+    incoming.confidence < MIN_TEMPO_CONFIDENCE
+  ) {
+    return 'red';
+  }
+  let octaves = Math.abs(Math.log2(outgoing.bpm / incoming.bpm)) % 1;
   octaves = Math.min(octaves, 1 - octaves);
   const stretch = Math.pow(2, octaves) - 1;
   if (stretch < 0.04) return 'green';
   if (stretch <= 0.08) return 'orange';
   return 'red';
+}
+
+export function fits_incoming(duration: number, fade_seconds: number): boolean {
+  return !(duration > 0) || duration > fade_seconds * MAX_STRETCH + HANDOFF_SECONDS;
 }
 
 export function equal_power_fade_curves(
@@ -54,7 +65,7 @@ function median_beat_period(analysis: TrackAnalysis): number {
 
 function fold_period_towards(period: number, reference: number): number {
   let best = period;
-  for (const factor of [0.5, 2]) {
+  for (const factor of [0.25, 0.5, 2, 4]) {
     const candidate = period * factor;
     if (
       Math.abs(Math.log2(candidate / reference)) <
@@ -74,12 +85,6 @@ export function plan_crossfade(
   match_tempo: boolean
 ): CrossfadePlan {
   if (!outgoing || !incoming || outgoing.bpm <= 0 || incoming.bpm <= 0 || !match_tempo) {
-    return { incoming_offset: 0, fade_seconds: requested_fade, playback_rate: 1 };
-  }
-  if (
-    outgoing.confidence < MIN_TEMPO_CONFIDENCE ||
-    incoming.confidence < MIN_TEMPO_CONFIDENCE
-  ) {
     return { incoming_offset: 0, fade_seconds: requested_fade, playback_rate: 1 };
   }
 
