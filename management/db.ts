@@ -1,7 +1,7 @@
 const DB_NAME = 'xebrine';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
-export type StoreName = 'folders' | 'tracks' | 'playlists' | 'lyrics' | 'covers' | 'scrobbles';
+export type StoreName = 'folders' | 'tracks' | 'playlists' | 'lyrics' | 'covers' | 'scrobbles' | 'analysis';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 let dbDeleteInProgress = false;
@@ -19,6 +19,7 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('lyrics')) db.createObjectStore('lyrics', { keyPath: 'trackId' });
       if (!db.objectStoreNames.contains('covers')) db.createObjectStore('covers', { keyPath: 'key' });
       if (!db.objectStoreNames.contains('scrobbles')) db.createObjectStore('scrobbles', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('analysis')) db.createObjectStore('analysis', { keyPath: 'track_id' });
     };
     req.onsuccess = () => {
       const db = req.result;
