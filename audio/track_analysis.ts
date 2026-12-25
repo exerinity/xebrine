@@ -1,8 +1,16 @@
+import { dbGet, dbPut } from '../management/db';
 import type { TrackAnalysis } from './bpm_types';
 
+const ANALYSIS_VERSION = 1;
 const ANALYSIS_SAMPLE_RATE = 22050;
 const MAX_ANALYZE_SECONDS = 900;
-const CACHE_MAX = 40;
+
+interface StoredAnalysis extends TrackAnalysis {
+  track_id: string;
+  version: number;
+  size: number;
+  modified: number;
+}
 
 interface AnalyzeResponse {
   id: number;
@@ -21,7 +29,6 @@ interface PendingAnalysis {
 let worker: Worker | null = null;
 let next_id = 1;
 const pending = new Map<number, PendingAnalysis>();
-const cache = new Map<string, TrackAnalysis>();
 
 function get_worker(): Worker {
   if (!worker) {
@@ -63,21 +70,18 @@ async function decode_mono(file: File): Promise<Float32Array> {
   return mono;
 }
 
-function cache_put(key: string, value: TrackAnalysis) {
-  if (cache.has(key)) cache.delete(key);
-  cache.set(key, value);
-  if (cache.size > CACHE_MAX) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-}
-
 export async function analyze_track(
   track_id: string,
   file: File
 ): Promise<TrackAnalysis> {
-  const cached = cache.get(track_id);
-  if (cached) return cached;
+  const stored = await dbGet<StoredAnalysis>('analysis', track_id).catch(() => undefined);
+  if (
+    stored?.version === ANALYSIS_VERSION &&
+    stored.size === file.size &&
+    stored.modified === file.lastModified
+  ) {
+    return stored;
+  }
 
   const mono = await decode_mono(file);
   const id = next_id++;
@@ -88,6 +92,12 @@ export async function analyze_track(
       [mono.buffer]
     );
   });
-  cache_put(track_id, result);
+  await dbPut('analysis', {
+    ...result,
+    track_id,
+    version: ANALYSIS_VERSION,
+    size: file.size,
+    modified: file.lastModified
+  } satisfies StoredAnalysis).catch((error) => console.error('Could not save the BPM', error));
   return result;
 }
