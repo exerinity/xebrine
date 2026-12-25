@@ -60,6 +60,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   if (!audioRef.current) {
     audioRef.current = new Audio();
     audioRef.current.preload = 'auto';
+    audioRef.current.preservesPitch = false;
   }
   const audio = audioRef.current;
 
@@ -87,6 +88,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const autoplayRef = useRef(false);
   const srcUrlRef = useRef<string | null>(null);
   const artUrlRef = useRef<string | null>(null);
+  const loaded_key_ref = useRef<string | null>(null);
+  const artwork_key_ref = useRef<string | null>(null);
+  const start_time_ref = useRef<{ key: string; time: number } | null>(null);
+  const [load_id, set_load_id] = useState(0);
 
   const audioGraph = usePlayerAudioGraph(audio, volume, {
     enabled: settings.eqEnabled,
@@ -96,7 +101,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   });
   const {
     audioContextRef: audioCtxRef,
-    mediaFadeGainRef: fadeGainARef,
+    reset_media_fade,
     clearRateGlide,
     applyVolume,
     fadeVolumeTo,
@@ -142,6 +147,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     remaining: sleepTimerRemaining,
     batteryLevel: sleepTimerBatteryLevel,
     finished: sleepTimerFinished,
+    stops_after_current: sleep_timer_stops_after_current,
     setTimer: setSleepTimer,
     handleSongEnded: handleSleepTimerSongEnded,
     cancel: cancelSleepTimer,
@@ -156,16 +162,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     color: autoMixColor,
     bpm: autoMixBpm,
     progress: autoMixProgress,
-    presentation: autoMixPresentation,
     crossfadeActiveRef,
     cancelCrossfade,
+    follow_mix,
     finishHandoff,
     handleTimeUpdate: handleAutoMixTimeUpdate,
-    shouldHoldDuration: shouldAutoMixHoldDuration,
+    get_mix_playback,
+    is_taken_over,
+    waits_for_handoff,
     beginHandoff: beginAutoMixHandoff,
     consumeHandoff: consumeAutoMixHandoff,
     clearPendingMix,
-    completePresentation: completeAutoMixPresentation,
     toggle: toggle_auto_mix_local
   } = useAutoMix({
     audio,
@@ -173,22 +180,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     current,
     getFile,
     queueRef: stateRef,
+    loaded_key_ref,
     repeatMode,
+    stops_after_current: sleep_timer_stops_after_current,
     transitionDuration: settings.autoMixDuration,
     setCurrentTime,
-    setDuration
+    setDuration,
+    on_take_over: () => {
+      handleSleepTimerSongEnded(false);
+      dispatch({ type: 'ADVANCE', delta: 1 });
+    }
   });
 
-  const presentedPosition = autoMixPresentation
-    ? state.items.findIndex((item) => item.key === autoMixPresentation.key)
-    : -1;
-  const displayPosition = presentedPosition >= 0 ? presentedPosition : state.position;
-  const displayCurrent = radio_station ? null : state.items[displayPosition] ?? null;
+  function keeps_playing(): boolean {
+    return !audio.paused || (is_taken_over() && audio.ended);
+  }
+
   const radio_artwork = use_radio_artwork(radio_station);
-  const displayArtworkUrl = radio_station ? radio_artwork :
-    presentedPosition >= 0 && autoMixPresentation?.artworkReady
-      ? autoMixPresentation.artworkUrl
-      : artworkUrl;
+  const displayArtworkUrl = radio_station ? radio_artwork : artworkUrl;
 
   const radio_connecting = use_radio_playback(audio, radio_station, setLoadError);
 
@@ -201,7 +210,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (radio_station || !current) return;
-    setDuration(playback_duration(audio.duration, current.track.duration));
+    setDuration(playback_duration(loaded_key_ref.current === currentKey ? audio.duration : 0, current.track.duration));
   }, [currentKey, radio_station, current, audio]);
 
   useEffect(() => {
@@ -212,7 +221,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const onDuration = () => {
       if (radio_ref.current) return;
-      if (shouldAutoMixHoldDuration()) return;
+      if (is_taken_over()) return;
       const playing = stateRef.current.items[stateRef.current.position] ?? null;
       setDuration(playback_duration(audio.duration, playing?.track.duration ?? 0));
     };
@@ -222,17 +231,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const onPause = () => {
       setIsPlaying(false);
+      if (crossfadeActiveRef.current && !audio.ended) audioCtxRef.current?.suspend().catch(() => {});
     };
     const onEnded = () => {
       if (radio_ref.current) { setIsPlaying(false); return; }
-      const s = stateRef.current;
-      if (handleSleepTimerSongEnded(s.position + 1 >= s.items.length)) return;
       if (beginAutoMixHandoff()) {
         autoplayRef.current = true;
-        dispatch({ type: 'ADVANCE', delta: 1 });
+        set_load_id((id) => id + 1);
         return;
       }
       if (crossfadeActiveRef.current) cancelCrossfade();
+      const s = stateRef.current;
+      if (handleSleepTimerSongEnded(s.position + 1 >= s.items.length)) return;
       if (s.position + 1 < s.items.length) {
         autoplayRef.current = true;
         dispatch({ type: 'ADVANCE', delta: 1 });
@@ -280,18 +290,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [audio, volume, ducking]);
 
   useEffect(() => {
-    audio.loop = !radio_station && repeatMode === 'one';
+    audio.loop = !radio_station && repeatMode === 'one' && !is_taken_over();
     saveRepeat(repeatMode);
   }, [audio, repeatMode, radio_station]);
 
   useEffect(() => {
     if (radio_station) {
+      loaded_key_ref.current = null;
       setCurrentTime(0);
       setDuration(0);
       return;
     }
     setLoadError(null);
     if (!current) {
+      loaded_key_ref.current = null;
+      artwork_key_ref.current = null;
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
@@ -305,72 +318,95 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
-    const track = current.track;
+    const { key, track } = current;
+    const waiting = waits_for_handoff();
+    const join_mix = async (rate: number, position: () => number) => {
+      clearRateGlide();
+      audio.playbackRate = rate;
+      audio.currentTime = position();
+      setCurrentTime(position());
+      audioCtxRef.current?.resume().catch(() => {});
+      try {
+        await audio.play();
+        if (!cancelled) await follow_mix(position);
+      } catch (error) {
+        catch_autoplay_blocked(error);
+      }
+      if (!cancelled) finishHandoff(rate);
+    };
+    const load_media = (file: File) => {
+      const url = URL.createObjectURL(file);
+      if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current);
+      srcUrlRef.current = url;
+      const handoff = consumeAutoMixHandoff();
+      const start_time = start_time_ref.current?.key === key ? start_time_ref.current.time : 0;
+      start_time_ref.current = null;
+      loaded_key_ref.current = key;
+      audio.src = url;
+      audio.loop = repeatRef.current === 'one';
+
+      if (handoff) {
+        void join_mix(handoff.rate, handoff.position);
+        return;
+      }
+      clearRateGlide();
+      audio.playbackRate = 1;
+      if (start_time > 0) audio.currentTime = start_time;
+      setCurrentTime(start_time);
+      reset_media_fade();
+      if (autoplayRef.current) {
+        audioCtxRef.current?.resume().catch(() => {});
+        audio.play().catch(catch_autoplay_blocked);
+      }
+    };
     (async () => {
       try {
         const file = await getFileRef.current(track);
         if (cancelled || radio_ref.current) return;
-        const url = URL.createObjectURL(file);
-        if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current);
-        srcUrlRef.current = url;
-        clearPendingMix();
-        const handoff = consumeAutoMixHandoff();
-        audio.src = url;
-
-        if (handoff) {
-          const { rate, position: bufferPosition } = handoff;
-          const startMedia = () => {
-            if (cancelled) return;
-            clearRateGlide();
-            audio.playbackRate = rate;
-            audio.currentTime = bufferPosition();
-            audioCtxRef.current?.resume().catch(() => {});
-            audio.play().then(
-              () => {
-                if (cancelled) return;
-                audio.currentTime = bufferPosition();
-                finishHandoff(rate);
-              },
-              (error) => {
-                catch_autoplay_blocked(error);
-                if (!cancelled) finishHandoff(rate);
-              }
-            );
-          };
-          setCurrentTime(bufferPosition());
-          if (audio.readyState >= 1) startMedia();
-          else audio.addEventListener('loadedmetadata', startMedia, { once: true });
-        } else {
-          clearRateGlide();
-          audio.playbackRate = 1;
-          setCurrentTime(0);
-          if (fadeGainARef.current && audioCtxRef.current) {
-            fadeGainARef.current.gain.cancelScheduledValues(audioCtxRef.current.currentTime);
-            fadeGainARef.current.gain.setValueAtTime(1, audioCtxRef.current.currentTime);
-          }
-          if (autoplayRef.current) {
-            audioCtxRef.current?.resume().catch(() => {});
-            audio.play().catch(catch_autoplay_blocked);
-          }
-        }
+        if (!waiting) load_media(file);
+        if (artwork_key_ref.current === key) return;
         pushRecent(track.id);
         const art = await readCoverArt(file);
         if (cancelled) return;
+        artwork_key_ref.current = key;
         if (artUrlRef.current) URL.revokeObjectURL(artUrlRef.current);
         artUrlRef.current = art ? URL.createObjectURL(art) : null;
         setArtworkUrl(artUrlRef.current);
-        completeAutoMixPresentation(current.key);
       } catch {
         if (!cancelled) {
+          if (!waiting) cancelCrossfade();
           setLoadError(`Could not open ${track.title}`);
-          completeAutoMixPresentation(current.key);
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [currentKey, radio_station]);
+  }, [currentKey, radio_station, load_id]);
+
+  const get_playback_time = useCallback((): number => {
+    const mix = get_mix_playback();
+    if (mix) return mix.time;
+    const key = stateRef.current.items[stateRef.current.position]?.key;
+    if (!key || loaded_key_ref.current === key) return audio.currentTime;
+    return start_time_ref.current?.key === key ? start_time_ref.current.time : 0;
+  }, [audio, get_mix_playback]);
+
+  function seek_to(time: number) {
+    const key = stateRef.current.items[stateRef.current.position]?.key;
+    if (key && loaded_key_ref.current !== key) {
+      if (is_taken_over()) {
+        autoplayRef.current = keeps_playing();
+        cancelCrossfade();
+        set_load_id((id) => id + 1);
+      }
+      start_time_ref.current = { key, time };
+    } else {
+      cancelCrossfade();
+      audio.currentTime = time;
+    }
+    setCurrentTime(time);
+  }
 
   const playNow = useCallback((tracks: TrackMeta[], startIndex = 0, source?: PlaybackSource) => {
     if (refuseWhenLocked()) return;
@@ -394,7 +430,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const removeAt = useCallback(
     (index: number) => {
       if (remoteLockedRef.current) return;
-      if (index === stateRef.current.position) autoplayRef.current = !audio.paused;
+      if (index === stateRef.current.position) autoplayRef.current = keeps_playing();
       dispatch({ type: 'REMOVE', index });
     },
     [audio]
@@ -403,7 +439,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const removeAbove = useCallback(
     (index: number) => {
       if (remoteLockedRef.current || index <= 0) return;
-      if (stateRef.current.position < index) autoplayRef.current = !audio.paused;
+      if (stateRef.current.position < index) autoplayRef.current = keeps_playing();
       dispatch({ type: 'REMOVE_ABOVE', index });
     },
     [audio]
@@ -412,7 +448,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const removeBelow = useCallback(
     (index: number) => {
       if (remoteLockedRef.current || index >= stateRef.current.items.length - 1) return;
-      if (stateRef.current.position > index) autoplayRef.current = !audio.paused;
+      if (stateRef.current.position > index) autoplayRef.current = keeps_playing();
       dispatch({ type: 'REMOVE_BELOW', index });
     },
     [audio]
@@ -426,7 +462,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const jumpTo = useCallback(
     (index: number) => {
       if (refuseWhenLocked()) return;
-      cancelCrossfade();
       if (radio_ref.current) {
         radio_ref.current = null;
         set_radio_station(null);
@@ -435,11 +470,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (index === stateRef.current.position) {
-        audio.currentTime = 0;
+        seek_to(0);
+        autoplayRef.current = true;
         audioCtxRef.current?.resume().catch(() => {});
         audio.play().catch(() => {});
         return;
       }
+      cancelCrossfade();
       autoplayRef.current = true;
       dispatch({ type: 'JUMP', index });
     },
@@ -448,30 +485,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const next = useCallback(() => {
     if (remoteLockedRef.current || radio_ref.current) return;
-    cancelCrossfade();
     const s = stateRef.current;
-    autoplayRef.current = !audio.paused;
-    if (s.position + 1 >= s.items.length) {
-      if (repeatRef.current !== 'off' && s.items.length > 0) {
-        if (s.position === 0) {
-          audio.currentTime = 0;
-        } else {
-          dispatch({ type: 'JUMP', index: 0 });
-        }
-      }
+    const at_end = s.position + 1 >= s.items.length;
+    if (at_end && (repeatRef.current === 'off' || s.items.length === 0)) return;
+    autoplayRef.current = keeps_playing();
+    if (at_end && s.position === 0) {
+      seek_to(0);
       return;
     }
-    dispatch({ type: 'ADVANCE', delta: 1 });
+    cancelCrossfade();
+    dispatch(at_end ? { type: 'JUMP', index: 0 } : { type: 'ADVANCE', delta: 1 });
   }, [audio]);
 
   const prev = useCallback(() => {
     if (remoteLockedRef.current || radio_ref.current) return;
-    cancelCrossfade();
-    if (audio.currentTime > 3 || stateRef.current.position <= 0) {
-      audio.currentTime = 0;
+    if (get_playback_time() > 3 || stateRef.current.position <= 0) {
+      seek_to(0);
       return;
     }
-    autoplayRef.current = !audio.paused;
+    autoplayRef.current = keeps_playing();
+    cancelCrossfade();
     dispatch({ type: 'ADVANCE', delta: -1 });
   }, [audio]);
 
@@ -484,10 +517,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     clearPendingMix();
     audio.pause();
     clearRateGlide();
+    reset_media_fade();
     audioCtxRef.current?.resume().catch(() => {});
     radio_ref.current = station;
     set_radio_station({ ...station });
-  }, [audio, cancelCrossfade, clearPendingMix, clearRateGlide]);
+  }, [audio, cancelCrossfade, clearPendingMix, clearRateGlide, reset_media_fade]);
 
   const toggleAutoMix = useCallback(() => {
     if (!radio_ref.current) toggle_auto_mix_local();
@@ -508,7 +542,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.play().catch(() => {});
     } else {
       audio.pause();
-      if (crossfadeActiveRef.current) audioCtxRef.current?.suspend().catch(() => {});
     }
   }, [audio]);
 
@@ -516,10 +549,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (time: number) => {
       if (radio_ref.current) return;
       if (remoteLockedRef.current) return;
-      cancelCrossfade();
-      const target = clamp(time, 0, Number.isFinite(audio.duration) ? audio.duration : time);
-      audio.currentTime = target;
-      setCurrentTime(target);
+      const limit = get_mix_playback()?.duration ?? audio.duration;
+      seek_to(clamp(time, 0, Number.isFinite(limit) ? limit : time));
     },
     [audio]
   );
@@ -542,14 +573,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const jumbleQueue = useCallback(() => {
     if (remoteLockedRef.current || radio_ref.current) return;
-    cancelCrossfade();
     dispatch({ type: 'JUMBLE', items: jumble(stateRef.current.items) });
   }, []);
 
   const setVolume = useCallback((v: number) => {
     const clamped = clamp(v, 0, MAX_VOLUME);
     applyVolume(clamped * (duckingRef.current ? DUCK_FACTOR : 1));
-    audioCtxRef.current?.resume().catch(() => {});
+    if (!audio.paused) audioCtxRef.current?.resume().catch(() => {});
     setVolumeState(clamped);
   }, []);
 
@@ -570,7 +600,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const clearOthers = useCallback(() => {
     if (remoteLockedRef.current) return;
-    cancelCrossfade();
     dispatch({ type: 'KEEP_CURRENT' });
   }, []);
 
@@ -592,9 +621,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PlayerContextValue>(
     () => ({
       queue: state.items,
-      position: displayPosition,
-      playback_position: state.position,
-      current: displayCurrent,
+      position: state.position,
+      current,
       isPlaying,
       currentTime,
       duration,
@@ -620,6 +648,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       radio_station,
       radio_connecting,
       seek,
+      get_playback_time,
       setVolume,
       duckVolume,
       toggleShuffle,
@@ -638,6 +667,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       sleepTimerRemaining,
       sleepTimerBatteryLevel,
       sleepTimerFinished,
+      sleep_timer_stops_after_current,
       setSleepTimer,
       cancelSleepTimer,
       dismissSleepTimerFinished,
@@ -646,8 +676,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
-      displayPosition,
-      displayCurrent,
+      current,
       isPlaying,
       currentTime,
       duration,
@@ -671,6 +700,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       radio_station,
       radio_connecting,
       seek,
+      get_playback_time,
       setVolume,
       duckVolume,
       toggleShuffle,
@@ -689,6 +719,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       sleepTimerRemaining,
       sleepTimerBatteryLevel,
       sleepTimerFinished,
+      sleep_timer_stops_after_current,
       setSleepTimer,
       cancelSleepTimer,
       dismissSleepTimerFinished,
