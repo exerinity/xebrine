@@ -22,7 +22,6 @@ export function usePlayerAudioGraph(
   equalizer: EqualizerSettings
 ) {
   const volumeRef = useRef(volume);
-  volumeRef.current = volume;
   const audioContextRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const volumeFadeFrameRef = useRef<number | null>(null);
@@ -41,6 +40,11 @@ export function usePlayerAudioGraph(
     const source = context.createMediaElementSource(audio);
     const mediaFadeGain = context.createGain();
     mediaFadeGain.gain.value = 1;
+    if (volumeFadeFrameRef.current !== null) {
+      cancelAnimationFrame(volumeFadeFrameRef.current);
+      volumeFadeFrameRef.current = null;
+    }
+    audio.volume = 1;
     const gain = context.createGain();
     gain.gain.value = volumeRef.current;
     const analyser = context.createAnalyser();
@@ -88,6 +92,14 @@ export function usePlayerAudioGraph(
     return mixFadeGain;
   }, [ensureGraph]);
 
+  const reset_media_fade = useCallback(() => {
+    const context = audioContextRef.current;
+    const mediaFadeGain = mediaFadeGainRef.current;
+    if (!context || !mediaFadeGain) return;
+    mediaFadeGain.gain.cancelScheduledValues(context.currentTime);
+    mediaFadeGain.gain.setValueAtTime(1, context.currentTime);
+  }, []);
+
   const clearRateGlide = useCallback(() => {
     if (rateGlideRef.current === null) return;
     window.clearInterval(rateGlideRef.current);
@@ -131,6 +143,7 @@ export function usePlayerAudioGraph(
   const applyVolume = useCallback(
     (nextVolume: number) => {
       cancelVolumeFade();
+      volumeRef.current = nextVolume;
       if (gainNodeRef.current) {
         gainNodeRef.current.gain.value = nextVolume;
         return;
@@ -139,8 +152,7 @@ export function usePlayerAudioGraph(
         audio.volume = nextVolume;
         return;
       }
-      audio.volume = 1;
-      ensureGraph().gain.gain.value = nextVolume;
+      ensureGraph();
     },
     [audio, cancelVolumeFade, ensureGraph]
   );
@@ -152,6 +164,7 @@ export function usePlayerAudioGraph(
         applyVolume(target);
         return;
       }
+      volumeRef.current = target;
 
       if (gainNodeRef.current) {
         const gain = gainNodeRef.current;
@@ -167,11 +180,11 @@ export function usePlayerAudioGraph(
       }
 
       if (target > 1) {
-        audio.volume = 1;
+        const level = audio.volume;
         const { gain } = ensureGraph();
         const context = audioContextRef.current!;
         const now = context.currentTime;
-        gain.gain.setValueAtTime(1, now);
+        gain.gain.setValueAtTime(level, now);
         gain.gain.linearRampToValueAtTime(target, now + durationMs / 1000);
         return;
       }
@@ -194,9 +207,9 @@ export function usePlayerAudioGraph(
 
   const getAnalyser = useCallback(() => {
     const { analyser } = ensureGraph();
-    audioContextRef.current?.resume().catch(() => {});
+    if (!audio.paused) audioContextRef.current?.resume().catch(() => {});
     return analyser;
-  }, [ensureGraph]);
+  }, [audio, ensureGraph]);
 
   useEffect(() => {
     const bands = normalize_bands(equalizer.bands);
@@ -223,6 +236,7 @@ export function usePlayerAudioGraph(
     mixFadeGainRef,
     ensureGraph,
     ensureMixBus,
+    reset_media_fade,
     clearRateGlide,
     glidePlaybackRateToUnity,
     applyVolume,
