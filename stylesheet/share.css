@@ -1,13 +1,22 @@
+.xe_page--share {
+  container-type: inline-size;
+}
+
 .xe_share {
+  --xe-share-bottom: calc(20px + var(--player-height));
   display: flex;
   flex: 1;
   min-height: 0;
   gap: 28px;
-  padding-bottom: 20px;
+}
+
+html:not(.xe_player-hidden) .xe_xebrine--player-top .xe_share,
+.xe_player-hidden .xe_share {
+  --xe-share-bottom: 20px;
 }
 
 .xe_share__picker {
-  flex: 1;
+  flex: 1 0 380px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -17,8 +26,10 @@
 .xe_share__picker-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   padding-bottom: 10px;
+  white-space: nowrap;
 }
 
 .xe_share__count {
@@ -35,7 +46,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 4px 0 24px;
+  padding: 4px 0 var(--xe-share-bottom);
   scrollbar-width: thin;
 }
 
@@ -73,20 +84,22 @@
 }
 
 .xe_share__side {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   overflow-y: auto;
   min-height: 0;
+  padding-bottom: var(--xe-share-bottom);
   scrollbar-width: thin;
 }
 
 .xe_share__controls {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -95,6 +108,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 
 .xe_share__label {
@@ -178,7 +192,7 @@
 }
 
 .xe_share__canvas--wide {
-  max-width: min(42vw, 640px);
+  max-width: min(100%, 640px);
   max-height: min(50vh, 480px);
 }
 
@@ -194,24 +208,26 @@
 }
 
 .xe_share__placeholder.xe_share__canvas--narrow {
-  width: 280px;
+  width: min(100%, 280px);
   height: min(58vh, 500px);
 }
 
 .xe_share__placeholder.xe_share__canvas--square {
-  width: min(42vw, 420px);
+  width: min(100%, 420px);
   height: min(50vh, 420px);
 }
 
 .xe_share__placeholder.xe_share__canvas--wide {
-  width: min(42vw, 560px);
+  width: min(100%, 560px);
   height: min(50vh, 320px);
 }
 
-@media (max-width: 860px) {
+@container (max-width: 800px) {
   .xe_share {
     flex-direction: column;
     overflow-y: auto;
+    padding-bottom: var(--xe-share-bottom);
+    scrollbar-width: thin;
   }
 
   .xe_share__picker {
@@ -219,11 +235,13 @@
     max-height: 40vh;
   }
 
-  .xe_share__side {
-    overflow-y: visible;
+  .xe_share__lines {
+    padding-bottom: 4px;
   }
 
-  .xe_share__canvas--wide {
-    max-width: 100%;
+  .xe_share__side {
+    flex: 0 0 auto;
+    overflow-y: visible;
+    padding-bottom: 0;
   }
 }
