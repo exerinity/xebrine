@@ -328,7 +328,7 @@ export function LyricsPanel({
   onDroppedFileHandled,
   onHideLyricsChange
 }: LyricsPanelProps) {
-  const { current, seek, audioRef, duration } = usePlayer();
+  const { current, seek, get_playback_time, duration } = usePlayer();
   const { settings } = useSettings();
   const online = use_online();
   const navigate = useNavigate();
@@ -568,7 +568,7 @@ export function LyricsPanel({
     const lines = lyrics.lines;
     let raf = 0;
     const tick = () => {
-      const t = (audioRef.current?.currentTime ?? 0) + 0.05;
+      const t = get_playback_time() + 0.05;
       let idx = -1;
       for (let i = 0; i < lines.length; i++) {
         if ((lines[i].time as number) <= t) idx = i;
@@ -580,9 +580,7 @@ export function LyricsPanel({
       const line = idx >= 0 ? lines[idx] : null;
       let fill: number | null = null;
       if (line && !line.text.trim() && line.time !== null) {
-        const audio_end = audioRef.current?.duration;
-        const track_end = Number.isFinite(audio_end) && (audio_end as number) > 0 ? (audio_end as number) : duration;
-        const span = lyric_line_span(lines, idx, track_end);
+        const span = lyric_line_span(lines, idx, duration);
         if (span > LONG_HOLD_SECONDS) {
           fill = Math.min(1, Math.max(0, (t - line.time) / span));
         }
@@ -593,7 +591,7 @@ export function LyricsPanel({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [lyrics, audioRef, duration]);
+  }, [lyrics, get_playback_time, duration]);
 
   useEffect(() => {
     if (activeIndex < 0 || menuOpenRef.current || Date.now() < userScrollUntil.current) return;
