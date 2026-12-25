@@ -5,7 +5,7 @@ import { speakWithMeSpeak, stopMeSpeak } from '../utils/mespeak';
 import { applyPronunciations } from '../utils/pronunciation';
 
 export function useSpeechAnnouncements(): void {
-  const { current, duckVolume, audioRef, queue, position, repeatMode } = usePlayer();
+  const { current, duckVolume, audioRef, queue, position, repeatMode, autoMixPhase } = usePlayer();
   const { settings } = useSettings();
 
   const enabledRef = useRef(settings.announceTrackChanges);
@@ -22,6 +22,8 @@ export function useSpeechAnnouncements(): void {
   positionRef.current = position;
   const repeatModeRef = useRef(repeatMode);
   repeatModeRef.current = repeatMode;
+  const mixing_ref = useRef(false);
+  mixing_ref.current = autoMixPhase === 'mixing';
 
   const stopSpeaking = () => {
     speechIdRef.current++;
@@ -65,7 +67,7 @@ export function useSpeechAnnouncements(): void {
     const audio = audioRef.current;
     if (!audio) return;
     const onEnded = () => {
-      if (!enabledRef.current) return;
+      if (!enabledRef.current || mixing_ref.current) return;
       const hasNext = positionRef.current + 1 < queueRef.current.length;
       const willRepeat = repeatModeRef.current !== 'off';
       if (!hasNext && !willRepeat) {
