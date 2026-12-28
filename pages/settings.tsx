@@ -14,7 +14,7 @@ import { AppearanceSettings } from './settings/appearance';
 import { LibrarySettings } from './settings/library';
 import { PlaybackSettings } from './settings/playback';
 import { AccessibilitySettings } from './settings/accessibility';
-import { ToysSettings } from './settings/toys';
+import { MiscellaneousSettings } from './settings/miscellaneous';
 import { KillSwitchesSettings } from './settings/kill_switches';
 import { ManageSettings } from './settings/manage_manager';
 
@@ -67,7 +67,7 @@ export function SettingsPage() {
           {(active === 'all' || active === 'library') && <LibrarySettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'playback') && <PlaybackSettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'a11y') && <AccessibilitySettings show_heading={active === 'all'} />}
-          {(active === 'all' || active === 'toys') && <ToysSettings show_heading={active === 'all'} />}
+          {(active === 'all' || active === 'miscellaneous') && <MiscellaneousSettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'kill') && <KillSwitchesSettings show_heading={active === 'all'} />}
           {(active === 'all' || active === 'man') && <ManageSettings />}
         </div>

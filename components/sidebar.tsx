@@ -530,7 +530,7 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     for (const folder of folders) await rescanFolder(folder.id);
   };
 
-  const toys_menu: ContextMenuItem[] = [
+  const miscellaneous_menu: ContextMenuItem[] = [
     {
       label: 'Tag explicit songs',
       checked: settings.tagExplicitSongs,
@@ -705,8 +705,8 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
                   ? lyrics_menu
                 : section.id === 'appearance'
                   ? appearance_menu
-                  : section.id === 'toys'
-                    ? toys_menu
+                  : section.id === 'miscellaneous'
+                    ? miscellaneous_menu
                   : section.id === 'kill'
                     ? [
                         {

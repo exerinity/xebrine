@@ -8,9 +8,9 @@ import {
   SettingsIcon,
   SettingsKillSwitchesIcon,
   SettingsLibraryIcon,
+  SettingsMiscellaneousIcon,
   SettingsPlaybackIcon,
-  SettingsShareSettingsIcon,
-  SettingsToysIcon
+  SettingsShareSettingsIcon
 } from '../components/icons';
 
 export type SettingsSectionId =
@@ -22,7 +22,7 @@ export type SettingsSectionId =
   | 'library'
   | 'playback'
   | 'a11y'
-  | 'toys'
+  | 'miscellaneous'
   | 'kill'
   | 'man';
 
@@ -36,7 +36,7 @@ export const SETTINGS_SECTIONS: { id: SettingsSectionId; label: string; icon: Se
   { id: 'library', label: 'Library settings', icon: SettingsLibraryIcon },
   { id: 'playback', label: 'Playback settings', icon: SettingsPlaybackIcon },
   { id: 'a11y', label: 'Accessibility', icon: SettingsAccessibilityIcon },
-  { id: 'toys', label: 'Toys', icon: SettingsToysIcon },
+  { id: 'miscellaneous', label: 'Miscellaneous', icon: SettingsMiscellaneousIcon },
   { id: 'kill', label: 'Kill switches', icon: SettingsKillSwitchesIcon },
   { id: 'man', label: 'Manage settings', icon: SettingsShareSettingsIcon },
   { id: 'all', label: 'All settings', icon: SettingsAllIcon }

@@ -25,7 +25,7 @@ function meows(depth: number): ContextMenuItem {
 
 const MEOW_ITEMS: ContextMenuItem[] = Array.from({ length: 5 }, () => meows(4));
 
-export function ToysSettings({ show_heading }: { show_heading: boolean }) {
+export function MiscellaneousSettings({ show_heading }: { show_heading: boolean }) {
   const { settings, update } = useSettings();
   const { current } = usePlayer();
   const [toastVariant, setToastVariant] = useState<ToastVariant>('info');
@@ -50,7 +50,7 @@ export function ToysSettings({ show_heading }: { show_heading: boolean }) {
 
   return (
     <>
-      {show_heading && <h2 className="xe_settings__category-heading">Toys</h2>}
+      {show_heading && <h2 className="xe_settings__category-heading">Miscellaneous</h2>}
       <section className="xe_settings__section">
         <h2>Create a toast notification</h2>
         <input

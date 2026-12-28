@@ -293,6 +293,7 @@ function Shell() {
             <Route path="/lyrics/share" element={<ShareLyricsPage />} />
             <Route path="/settings" element={<Navigate to="/settings/preferences" replace />} />
             <Route path="/settings/scrobbling" element={<Navigate to="/lastfm" replace />} />
+            <Route path="/settings/toys" element={<Navigate to="/settings/miscellaneous" replace />} />
             <Route path="/settings/:section" element={<SettingsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/about/:section" element={<AboutPage />} />
