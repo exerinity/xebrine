@@ -57,7 +57,7 @@ export function pickTextColor(bg: string): string {
   return luminance(bg) > 0.6 ? '#12121c' : '#ffffff';
 }
 
-function loadImage(url: string): Promise<HTMLImageElement> {
+export function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';

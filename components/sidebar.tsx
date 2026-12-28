@@ -35,6 +35,7 @@ import {
   SearchIcon,
   SettingsIcon,
   ShuffleIcon,
+  ToysIcon,
   TrashIcon
 } from './icons';
 
@@ -52,6 +53,7 @@ export const NAV_LINKS = [
   { path: '/queue', label: 'Queue', icon: QueueIcon },
   { path: '/lyrics', label: 'Lyrics', icon: LyricsIcon },
   { path: '/lastfm', label: 'Last.fm', icon: LastfmMarkIcon },
+  { path: '/toys', label: 'Toys', icon: ToysIcon },
   { path: '/remote', label: 'Remote', icon: RemoteIcon },
   { path: '/radio', label: 'Radio', icon: RadioIcon },
   { path: '/settings', label: 'Settings', icon: SettingsIcon }
@@ -124,7 +126,7 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
     ['/', '/search', '/remote', '/radio', '/settings'].includes(link.path)
   );
   const regular_radio_replacements = NAV_LINKS.filter(link =>
-    ['/library', '/artists', '/albums', '/playlists', '/queue', '/lyrics', '/lastfm'].includes(link.path)
+    ['/library', '/artists', '/albums', '/playlists', '/queue', '/lyrics', '/lastfm', '/toys'].includes(link.path)
   );
   const nav_links = [
     ...common_links.slice(0, 2),

@@ -44,6 +44,8 @@ import { settingsPageBackdropItem } from './pages/settings_sections';
 import { AboutPage } from './pages/about';
 import { LastfmPage } from './pages/lastfm';
 import { RemotePage } from './pages/remote';
+import { ToysPage } from './pages/toys';
+import { MosaicPage } from './pages/toys/mosaic';
 import { SetupFlowPage } from './pages/setup_flow';
 import { IntentPage } from './intents';
 import { LogoIcon, type IconProps } from './components/icons';
@@ -301,6 +303,8 @@ function Shell() {
             <Route path="/intent/:intent" element={<IntentPage />} />
             <Route path="/lastfm" element={<LastfmPage />} />
             <Route path="/remote" element={<RemotePage />} />
+            <Route path="/toys" element={<ToysPage />} />
+            <Route path="/toys/mosaic" element={<MosaicPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

@@ -1,4 +1,4 @@
-const MAX_COVER_EDGE = 1024;
+export const MAX_COVER_EDGE = 1024;
 export const THUMB_COVER_EDGE = 320;
 const MAX_COVER_BYTES = 750 * 1024;
 const MAX_SOURCE_BYTES = 32 * 1024 * 1024;

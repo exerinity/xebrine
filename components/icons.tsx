@@ -504,6 +504,12 @@ export const RemoteIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const ToysIcon = (p: IconProps) => (
+  <Svg24 {...p}>
+    <path d="M6.5,11L12,2l5.5,9H6.5Zm11,11q-1.88,0-3.19-1.31T13,17.5t1.31-3.19T17.5,13t3.19,1.31T22,17.5t-1.31,3.19T17.5,22ZM3,21.5v-8h8v8H3ZM17.5,20q1.05,0 1.78-0.73T20,17.5t-0.72-1.78T17.5,15t-1.77,0.72T15,17.5t0.73,1.77T17.5,20ZM5,19.5H9v-4H5v4ZM10.05,9h3.9L12,5.85L10.05,9ZM12,9ZM9,15.5Zm8.5,2Z" />
+  </Svg24>
+);
+
 export const LogoIcon = ({ size = 20 }: IconProps) => (
   <svg width={size} height={size} viewBox={XEBRINE_LOGO_VIEW_BOX} fill="currentColor" aria-hidden="true">
     <path d={XEBRINE_LOGO_PATH} />
