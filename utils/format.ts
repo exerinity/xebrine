@@ -33,6 +33,12 @@ export function formatDurationShort(seconds: number): string {
   return parts.length ? parts.join(' ') : '0s';
 }
 
+export function format_elapsed(ms: number): string {
+  if (ms < 1000) return `${Math.max(1, Math.floor(ms))}ms`;
+  if (ms < 60000) return `${Math.floor(ms / 100) / 10}s`;
+  return formatDurationShort(ms / 1000);
+}
+
 export interface DurationPart {
   value: number;
   unit: string;

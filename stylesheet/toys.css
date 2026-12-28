@@ -5,6 +5,33 @@
   margin-bottom: 18px;
 }
 
+.xe_mosaic__size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.xe_mosaic__sliders {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 420px;
+  gap: 14px;
+}
+
+.xe_mosaic__count {
+  font-size: 22px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.xe_mosaic__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-dim);
+}
+
 .xe_mosaic {
   display: grid;
   grid-template-columns: repeat(var(--mosaic-columns), minmax(0, 1fr));

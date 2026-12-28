@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BackIcon, DownloadIcon, ShuffleIcon } from '../../components/icons';
 import { Slider } from '../../components/slider';
+import { Spinner } from '../../components/spinner';
 import { useLibrary } from '../../context/library_context';
 import { page_header_ref } from '../../hooks/page_header';
 import { usePageTitle } from '../../hooks/page_title';
 import { getAlbumArt } from '../../management/covers';
 import { jumble } from '../../queue/shuffle';
 import { THUMB_COVER_EDGE } from '../../utils/cover_image';
+import { format_elapsed } from '../../utils/format';
 import { groupAlbums, type AlbumGroup } from '../../utils/groups';
 import { mosaic_cover_edge, render_mosaic } from '../../utils/mosaic';
 import { toast } from '../../utils/toast';
@@ -32,6 +34,7 @@ export function MosaicPage() {
   const [order, set_order] = useState<AlbumGroup[]>([]);
   const [covers, set_covers] = useState<MosaicCover[]>([]);
   const [no_covers, set_no_covers] = useState(false);
+  const [assembled, set_assembled] = useState<{ covers: number; time: number } | null>(null);
   const [columns, set_columns] = useState(DEFAULT_COLUMNS);
   const [rows, set_rows] = useState(DEFAULT_ROWS);
   const [saving, set_saving] = useState(false);
@@ -41,6 +44,7 @@ export function MosaicPage() {
 
   const shuffle = () => {
     set_covers([]);
+    set_no_covers(false);
     set_order(jumble(albums));
   };
 
@@ -52,6 +56,7 @@ export function MosaicPage() {
     if (order.length === 0) return;
     let alive = true;
     const load = async () => {
+      const started_at = performance.now();
       const found: MosaicCover[] = [];
       for (let i = 0; i < order.length && found.length < count; i += COVER_BATCH) {
         const batch = order.slice(i, i + COVER_BATCH);
@@ -73,6 +78,7 @@ export function MosaicPage() {
         while (next.length < count) next.push(...jumble(found));
         return next;
       });
+      set_assembled({ covers: count, time: performance.now() - started_at });
     };
     void load();
     return () => {
@@ -117,31 +123,36 @@ export function MosaicPage() {
       ) : (
         <div className="xe_page__scroll">
           <div className="xe_mosaic__controls">
-            <div className="xe_settings__slider-row">
-              <Slider
-                value={columns}
-                min={MIN_COLUMNS}
-                max={MAX_COLUMNS}
-                wheelStep={1}
-                resetTo={DEFAULT_COLUMNS}
-                onChange={(v) => set_columns(Math.round(v))}
-                ariaLabel="Mosaic columns"
-              />
-              <span className="xe_settings__slider-value xe_settings__slider-value--label">
-                {columns} column{columns === 1 ? '' : 's'}
-              </span>
-            </div>
-            <div className="xe_settings__slider-row">
-              <Slider
-                value={rows}
-                min={MIN_ROWS}
-                max={MAX_ROWS}
-                wheelStep={1}
-                resetTo={DEFAULT_ROWS}
-                onChange={(v) => set_rows(Math.round(v))}
-                ariaLabel="Mosaic rows"
-              />
-              <span className="xe_settings__slider-value xe_settings__slider-value--label">{rows} rows</span>
+            <div className="xe_mosaic__size">
+              <div className="xe_mosaic__sliders">
+                <div className="xe_settings__slider-row">
+                  <Slider
+                    value={columns}
+                    min={MIN_COLUMNS}
+                    max={MAX_COLUMNS}
+                    wheelStep={1}
+                    resetTo={DEFAULT_COLUMNS}
+                    onChange={(v) => set_columns(Math.round(v))}
+                    ariaLabel="Mosaic columns"
+                  />
+                  <span className="xe_settings__slider-value xe_settings__slider-value--label">
+                    {columns} column{columns === 1 ? '' : 's'}
+                  </span>
+                </div>
+                <div className="xe_settings__slider-row">
+                  <Slider
+                    value={rows}
+                    min={MIN_ROWS}
+                    max={MAX_ROWS}
+                    wheelStep={1}
+                    resetTo={DEFAULT_ROWS}
+                    onChange={(v) => set_rows(Math.round(v))}
+                    ariaLabel="Mosaic rows"
+                  />
+                  <span className="xe_settings__slider-value xe_settings__slider-value--label">{rows} rows</span>
+                </div>
+              </div>
+              <span className="xe_mosaic__count">= {count} covers</span>
             </div>
             <div className="xe_settings__actions">
               <button type="button" className="xe_btn" onClick={shuffle}>
@@ -157,6 +168,17 @@ export function MosaicPage() {
                 <DownloadIcon size={14} />
                 {saving ? 'Saving...' : 'Download'}
               </button>
+              {!ready && !no_covers && (
+                <span className="xe_mosaic__status">
+                  <Spinner size={14} />
+                  Loading...
+                </span>
+              )}
+              {ready && assembled && (
+                <span className="xe_mosaic__status">
+                  Assembled {assembled.covers} covers in {format_elapsed(assembled.time)}
+                </span>
+              )}
             </div>
           </div>
           {no_covers ? (
