@@ -566,17 +566,19 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
 
   return (
     <nav className={`xe_nav${collapsed ? ' xe_nav--collapsed' : ''}`} style={{ width }}>
-      <NavLink
-        to="/about"
-        className={({ isActive }) => `xe_nav__logo${isActive ? ' xe_nav__logo--active' : ''}`}
-        title="About Xebrine"
-        draggable={false}
-      >
-        <span className="xe_nav__logo-mark" aria-hidden="true">
-          <LogoIcon size={22} />
-        </span>
-        {!collapsed && <span className="xe_nav__logo-wordmark">Xebrine</span>}
-      </NavLink>
+      <div className="xe_nav__brand">
+        <NavLink
+          to="/about"
+          className={({ isActive }) => `xe_nav__logo${isActive ? ' xe_nav__logo--active' : ''}`}
+          title="About Xebrine"
+          draggable={false}
+        >
+          <span className="xe_nav__logo-mark" aria-hidden="true">
+            <LogoIcon size={22} />
+          </span>
+          {!collapsed && <span className="xe_nav__logo-wordmark">Xebrine</span>}
+        </NavLink>
+      </div>
       {nav_links.map((link) => {
         const radio_link = RADIO_NAV_LINKS.some(item => item.path === link.path);
         const visible = radio_link ? radio_mode : !radio_mode || common_links.includes(link);

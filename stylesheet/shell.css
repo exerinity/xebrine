@@ -112,13 +112,17 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top:not(.xe_xebrine--player-asid
   background: var(--accent);
 }
 
+.xe_nav__brand {
+  color: var(--accent-text);
+}
+
 .xe_nav__logo {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--accent-text);
+  color: inherit;
   padding: 6px 10px 18px;
   text-decoration: none;
   border-radius: 8px;
@@ -127,7 +131,6 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top:not(.xe_xebrine--player-asid
 .xe_nav__logo-mark {
   display: inline-flex;
   flex-shrink: 0;
-  color: var(--accent-text);
   transition: filter 200ms ease;
 }
 
