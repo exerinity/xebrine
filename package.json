@@ -13,8 +13,8 @@
     "build": "wrangler types && tsc --noEmit && tsc -p worker --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "dev:remote-thin": "npm run dev --prefix remote_thin",
-    "build:remote-thin": "npm run build --prefix remote_thin"
+    "dev:remote-thin": "npm run dev --prefix xebremote",
+    "build:remote-thin": "npm run build --prefix xebremote"
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.0",
