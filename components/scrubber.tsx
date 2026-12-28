@@ -17,7 +17,7 @@ function loadTimeMode(): TimeMode {
 }
 
 export function Scrubber() {
-  const { currentTime, duration, seek, current, radio_station } = usePlayer();
+  const { currentTime, duration, seek, current, radio_station, guess } = usePlayer();
   const [dragValue, setDragValue] = useState<number | null>(null);
   const [timeMode, setTimeMode] = useState<TimeMode>(loadTimeMode);
   const [seekModalOpen, setSeekModalOpen] = useState(false);
@@ -116,7 +116,7 @@ export function Scrubber() {
         type="button"
         className="xe_scrubber__time xe_scrubber__time--total"
         onClick={toggleTimeMode}
-        disabled={!!radio_station}
+        disabled={!!radio_station || !!guess}
         title={radio_station ? 'Live radio cannot be seeked' : 'Toggle duration / remaining'}
       >
         {durationLabel}
