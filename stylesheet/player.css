@@ -1031,6 +1031,10 @@ button.xe_scrubber__time:not(:disabled):hover {
   min-width: 0;
 }
 
+.xe_player-bar__secondary-tools[inert] {
+  opacity: 0.4;
+}
+
 .xe_player-bar__secondary-inline {
   display: flex;
   align-items: center;
