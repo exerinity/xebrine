@@ -12,6 +12,12 @@ export interface AutoMixBpm {
   next: number;
 }
 
+export type GuessReveal = Partial<Pick<TrackMeta, 'title' | 'artist' | 'album'>>;
+
+export interface GuessState extends GuessReveal {
+  listening: boolean;
+}
+
 export interface PlayerContextValue {
   queue: QueueItem[];
   position: number;
@@ -40,6 +46,12 @@ export interface PlayerContextValue {
   radio_station: radio_station_record | null;
   radio_connecting: boolean;
   play_radio(station: radio_station_record): void;
+  guess: GuessState | null;
+  play_guess_clip(track: TrackMeta, seconds: number): Promise<boolean>;
+  replay_guess_clip(): void;
+  reveal_guess(fields: GuessReveal): void;
+  end_guess(): void;
+  stop_and_clear(): void;
   seek(time: number): void;
   get_playback_time(): number;
   setVolume(volume: number): void;
