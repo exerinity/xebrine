@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CloseIcon, CopyIcon, DownloadIcon } from './icons';
 import { toast } from '../utils/toast';
 import { useSettings } from '../context/settings_context';
@@ -96,7 +97,7 @@ export function CoverModal({ src, alt = '', onClose }: CoverModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
       className={`xe_cover-modal${closing ? ' xe_cover-modal--closing' : ''}`}
       role="dialog"
@@ -135,6 +136,7 @@ export function CoverModal({ src, alt = '', onClose }: CoverModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
