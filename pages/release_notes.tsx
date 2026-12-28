@@ -9,6 +9,14 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: '23',
+    date: '2026-12-28',
+    notes: [
+      <>"Toys" in settings has been renamed to <Link to="/settings/miscellaneous">miscellaneous</Link></>,
+      <><Link to="/toys">Added new toys</Link>: <Link to="/toys/mosaic">mosaic</Link> and <Link to="/toys/guess">guess the song</Link></>
+    ]
+  },
+  {
     version: '22',
     date: '2026-12-25',
     notes: [
