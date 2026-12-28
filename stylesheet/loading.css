@@ -1,18 +1,20 @@
 .xe_spinner {
   display: inline-block;
   flex-shrink: 0;
-  color: var(--accent-text);
+  border: 3px solid color-mix(in srgb, var(--accent-text) 20%, transparent);
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
   vertical-align: -0.125em;
-  transform-origin: center;
-  will-change: transform;
+  animation: xe_spinner-turn 700ms linear infinite;
 }
 
-.xe_spinner__track {
-  stroke: currentColor;
-  opacity: 0.16;
+.xe_reduced-motion .xe_spinner {
+  animation-duration: 700ms !important;
+  animation-iteration-count: infinite !important;
 }
 
-.xe_spinner__arc {
-  stroke: currentColor;
-  stroke-dasharray: 42 60;
+@keyframes xe_spinner-turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
