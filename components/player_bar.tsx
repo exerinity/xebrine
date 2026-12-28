@@ -47,6 +47,7 @@ import {
   RepeatIcon,
   RepeatOneIcon,
   LastfmIcon,
+  LogoIcon,
   MoreIcon,
   SidePanelIcon,
   SettingsAppearanceIcon,
@@ -143,6 +144,7 @@ export function PlayerBar({
     current,
     radio_station,
     radio_connecting,
+    guess,
     isPlaying,
     volume,
     shuffled,
@@ -893,7 +895,12 @@ export function PlayerBar({
             if (e.target === e.currentTarget) setNowEntering(false);
           }}
         >
-          {artworkUrl && (
+          {guess && (
+            <span className="xe_player-bar__art">
+              {artworkUrl ? <img src={artworkUrl} alt="" /> : <LogoIcon size={compact ? 18 : 24} />}
+            </span>
+          )}
+          {artworkUrl && !guess && (
             <button
               type="button"
               className={`xe_player-bar__art xe_player-bar__art--button${
@@ -944,6 +951,20 @@ export function PlayerBar({
                   <span className="xe_player-bar__subtitle" role="status">Radio stopped</span>
                 )}
                 {loadError && <span className="xe_player-bar__error" role="alert">{loadError}</span>}
+              </>
+            )}
+            {guess && (
+              <>
+                <ScrollingText text={guess.title ?? 'Guess the song...'} className="xe_player-bar__title" />
+                {guess.artist && (
+                  <ScrollingText
+                    text={compact ? `by ${guess.artist}${guess.album ? ` on ${guess.album}` : ''}` : guess.artist}
+                    className="xe_player-bar__subtitle"
+                  />
+                )}
+                {guess.album && !compact && (
+                  <ScrollingText text={guess.album} className="xe_player-bar__subtitle xe_player-bar__album" />
+                )}
               </>
             )}
             {track && (
@@ -1098,7 +1119,7 @@ export function PlayerBar({
               onClick={togglePlay}
               title={radio_station && (isPlaying || radio_connecting) ? 'Stop radio' : isPlaying ? 'Pause' : 'Play'}
               aria-label={radio_station && (isPlaying || radio_connecting) ? 'Stop radio' : isPlaying ? 'Pause' : 'Play'}
-              disabled={remoteLocked || (!track && !radio_station)}
+              disabled={remoteLocked || (guess ? !guess.listening : !track && !radio_station)}
             >
               {isPlaying ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
             </button>
@@ -1128,7 +1149,7 @@ export function PlayerBar({
         </div>
 
         <div className="xe_player-bar__volume" ref={volumeControlsRef}>
-          <div className="xe_player-bar__secondary-tools" ref={secondaryToolsRef}>
+          <div className="xe_player-bar__secondary-tools" ref={secondaryToolsRef} inert={!!guess}>
             <div className="xe_player-bar__secondary-inline">
               {secondaryControls
                 .filter(({ id }) => !collapsedTools.has(id))
