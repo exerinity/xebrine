@@ -166,15 +166,15 @@ export function MosaicPage() {
                 disabled={!ready || saving}
               >
                 <DownloadIcon size={14} />
-                {saving ? 'Saving...' : 'Download'}
+                Download
               </button>
-              {!ready && !no_covers && (
+              {(saving || (!ready && !no_covers)) && (
                 <span className="xe_mosaic__status">
                   <Spinner size={14} />
-                  Loading...
+                  {saving ? 'Rendering...' : 'Loading...'}
                 </span>
               )}
-              {ready && assembled && (
+              {ready && assembled && !saving && (
                 <span className="xe_mosaic__status">
                   Assembled {assembled.covers} covers in {format_elapsed(assembled.time)}
                 </span>
