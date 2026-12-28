@@ -22,3 +22,14 @@
   min-height: 0;
   object-fit: cover;
 }
+
+.xe_guess {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.xe_guess p {
+  margin: 0;
+}
