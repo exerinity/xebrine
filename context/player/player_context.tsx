@@ -35,6 +35,7 @@ import {
   saveVolume
 } from './storage';
 import { stream_issue, type radio_station_record } from '../../api/radio_browser';
+import { use_guess_playback } from './guess_playback';
 import { use_radio_artwork } from './radio_artwork';
 import { use_radio_playback } from './radio_playback';
 import { useSleepTimer } from './sleep_timer';
@@ -142,6 +143,34 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function set_source(file: File) {
+    const url = URL.createObjectURL(file);
+    if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current);
+    srcUrlRef.current = url;
+    audio.src = url;
+  }
+
+  function set_artwork(art: Blob | null, key: string | null = null) {
+    if (artUrlRef.current) URL.revokeObjectURL(artUrlRef.current);
+    artUrlRef.current = art ? URL.createObjectURL(art) : null;
+    artwork_key_ref.current = key;
+    setArtworkUrl(artUrlRef.current);
+  }
+
+  const { guess, guess_ref, play_guess_clip, replay_guess_clip, reveal_guess, end_guess } = use_guess_playback({
+    audio,
+    audioGraph,
+    getFile,
+    set_source,
+    set_artwork,
+    catch_autoplay_blocked
+  });
+  const guessing = guess !== null;
+
+  function outside_queue(): boolean {
+    return radio_ref.current !== null || guess_ref.current !== null;
+  }
+
   const {
     mode: sleepTimerMode,
     remaining: sleepTimerRemaining,
@@ -154,7 +183,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     dismissFinished: dismissSleepTimerFinished
   } = useSleepTimer(audio);
 
-  const current = radio_station ? null : state.items[state.position] ?? null;
+  const current = radio_station || guessing ? null : state.items[state.position] ?? null;
   const currentKey = current?.key ?? null;
   const {
     enabled: autoMixEnabled,
@@ -197,7 +226,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }
 
   const radio_artwork = use_radio_artwork(radio_station);
-  const displayArtworkUrl = radio_station ? radio_artwork : artworkUrl;
+  const displayArtworkUrl = radio_station ? radio_artwork : guess && !guess.album ? null : artworkUrl;
 
   const radio_connecting = use_radio_playback(audio, radio_station, setLoadError);
 
@@ -215,12 +244,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onTime = () => {
-      if (radio_ref.current) return;
+      if (outside_queue()) return;
       const t = audio.currentTime;
       handleAutoMixTimeUpdate(t);
     };
     const onDuration = () => {
-      if (radio_ref.current) return;
+      if (outside_queue()) return;
       if (is_taken_over()) return;
       const playing = stateRef.current.items[stateRef.current.position] ?? null;
       setDuration(playback_duration(audio.duration, playing?.track.duration ?? 0));
@@ -234,7 +263,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (crossfadeActiveRef.current && !audio.ended) audioCtxRef.current?.suspend().catch(() => {});
     };
     const onEnded = () => {
-      if (radio_ref.current) { setIsPlaying(false); return; }
+      if (outside_queue()) { setIsPlaying(false); return; }
       if (beginAutoMixHandoff()) {
         autoplayRef.current = true;
         set_load_id((id) => id + 1);
@@ -295,7 +324,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [audio, repeatMode, radio_station]);
 
   useEffect(() => {
-    if (radio_station) {
+    if (radio_station || guessing) {
       loaded_key_ref.current = null;
       setCurrentTime(0);
       setDuration(0);
@@ -304,17 +333,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setLoadError(null);
     if (!current) {
       loaded_key_ref.current = null;
-      artwork_key_ref.current = null;
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
+      setIsPlaying(false);
       setCurrentTime(0);
       setDuration(0);
       if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current);
-      if (artUrlRef.current) URL.revokeObjectURL(artUrlRef.current);
       srcUrlRef.current = null;
-      artUrlRef.current = null;
-      setArtworkUrl(null);
+      set_artwork(null);
       return;
     }
     let cancelled = false;
@@ -335,14 +362,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (!cancelled) finishHandoff(rate);
     };
     const load_media = (file: File) => {
-      const url = URL.createObjectURL(file);
-      if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current);
-      srcUrlRef.current = url;
       const handoff = consumeAutoMixHandoff();
       const start_time = start_time_ref.current?.key === key ? start_time_ref.current.time : 0;
       start_time_ref.current = null;
       loaded_key_ref.current = key;
-      audio.src = url;
+      set_source(file);
       audio.loop = repeatRef.current === 'one';
 
       if (handoff) {
@@ -362,16 +386,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const file = await getFileRef.current(track);
-        if (cancelled || radio_ref.current) return;
+        if (cancelled || outside_queue()) return;
         if (!waiting) load_media(file);
         if (artwork_key_ref.current === key) return;
         pushRecent(track.id);
         const art = await readCoverArt(file);
         if (cancelled) return;
-        artwork_key_ref.current = key;
-        if (artUrlRef.current) URL.revokeObjectURL(artUrlRef.current);
-        artUrlRef.current = art ? URL.createObjectURL(art) : null;
-        setArtworkUrl(artUrlRef.current);
+        set_artwork(art, key);
       } catch {
         if (!cancelled) {
           if (!waiting) cancelCrossfade();
@@ -382,7 +403,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [currentKey, radio_station, load_id]);
+  }, [currentKey, radio_station, guessing, load_id]);
 
   const get_playback_time = useCallback((): number => {
     const mix = get_mix_playback();
@@ -412,6 +433,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (refuseWhenLocked()) return;
     radio_ref.current = null;
     set_radio_station(null);
+    end_guess();
     cancelCrossfade();
     autoplayRef.current = true;
     dispatch({ type: 'SET', items: makeItems(tracks, source), position: startIndex });
@@ -462,9 +484,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const jumpTo = useCallback(
     (index: number) => {
       if (refuseWhenLocked()) return;
-      if (radio_ref.current) {
+      if (outside_queue()) {
         radio_ref.current = null;
         set_radio_station(null);
+        end_guess();
         autoplayRef.current = true;
         dispatch({ type: 'JUMP', index });
         return;
@@ -484,7 +507,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const next = useCallback(() => {
-    if (remoteLockedRef.current || radio_ref.current) return;
+    if (remoteLockedRef.current || outside_queue()) return;
     const s = stateRef.current;
     const at_end = s.position + 1 >= s.items.length;
     if (at_end && (repeatRef.current === 'off' || s.items.length === 0)) return;
@@ -498,7 +521,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [audio]);
 
   const prev = useCallback(() => {
-    if (remoteLockedRef.current || radio_ref.current) return;
+    if (remoteLockedRef.current || outside_queue()) return;
     if (get_playback_time() > 3 || stateRef.current.position <= 0) {
       seek_to(0);
       return;
@@ -512,6 +535,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (refuseWhenLocked()) return;
     const issue = stream_issue(station);
     if (issue) { toast.warning(issue); return; }
+    end_guess();
     autoplayRef.current = false;
     cancelCrossfade();
     clearPendingMix();
@@ -524,7 +548,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [audio, cancelCrossfade, clearPendingMix, clearRateGlide, reset_media_fade]);
 
   const toggleAutoMix = useCallback(() => {
-    if (!radio_ref.current) toggle_auto_mix_local();
+    if (!outside_queue()) toggle_auto_mix_local();
   }, [toggle_auto_mix_local]);
 
   const togglePlay = useCallback(() => {
@@ -536,7 +560,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } else audio.pause();
       return;
     }
-    if (!stateRef.current.items[stateRef.current.position]) return;
+    if (guess_ref.current ? !guess_ref.current.listening : !stateRef.current.items[stateRef.current.position]) return;
     if (audio.paused) {
       audioCtxRef.current?.resume().catch(() => {});
       audio.play().catch(() => {});
@@ -547,7 +571,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const seek = useCallback(
     (time: number) => {
-      if (radio_ref.current) return;
+      if (outside_queue()) return;
       if (remoteLockedRef.current) return;
       const limit = get_mix_playback()?.duration ?? audio.duration;
       seek_to(clamp(time, 0, Number.isFinite(limit) ? limit : time));
@@ -556,7 +580,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const toggleShuffle = useCallback(() => {
-    if (remoteLockedRef.current || radio_ref.current) return;
+    if (remoteLockedRef.current || outside_queue()) return;
     const s = stateRef.current;
     if (s.shuffled) {
       dispatch({ type: 'UNSHUFFLE' });
@@ -572,7 +596,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const jumbleQueue = useCallback(() => {
-    if (remoteLockedRef.current || radio_ref.current) return;
+    if (remoteLockedRef.current || outside_queue()) return;
     dispatch({ type: 'JUMBLE', items: jumble(stateRef.current.items) });
   }, []);
 
@@ -588,7 +612,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const cycleRepeat = useCallback(() => {
-    if (remoteLockedRef.current || radio_ref.current) return;
+    if (remoteLockedRef.current || outside_queue()) return;
     setRepeatMode((mode) => (mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off'));
   }, []);
 
@@ -603,19 +627,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'KEEP_CURRENT' });
   }, []);
 
+  const stop_and_clear = useCallback(() => {
+    radio_ref.current = null;
+    set_radio_station(null);
+    end_guess();
+    cancelCrossfade();
+    autoplayRef.current = false;
+    audio.pause();
+    dispatch({ type: 'CLEAR' });
+  }, [audio]);
+
   const setRemoteLocked = useCallback(
     (locked: boolean) => {
       setRemoteLockedState(locked);
       remoteLockedRef.current = locked;
-      if (!locked) return;
-      radio_ref.current = null;
-      set_radio_station(null);
-      cancelCrossfade();
-      autoplayRef.current = false;
-      audio.pause();
-      dispatch({ type: 'CLEAR' });
+      if (locked) stop_and_clear();
     },
-    [audio]
+    [stop_and_clear]
   );
 
   const value = useMemo<PlayerContextValue>(
@@ -647,6 +675,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       play_radio,
       radio_station,
       radio_connecting,
+      guess,
+      play_guess_clip,
+      replay_guess_clip,
+      reveal_guess,
+      end_guess,
+      stop_and_clear,
       seek,
       get_playback_time,
       setVolume,
@@ -657,7 +691,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       clearQueue,
       clearOthers,
       getAnalyser,
-      autoMixEnabled: !radio_station && autoMixEnabled,
+      autoMixEnabled: !radio_station && !guess && autoMixEnabled,
       autoMixPhase,
       autoMixColor,
       autoMixBpm,
@@ -699,6 +733,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       play_radio,
       radio_station,
       radio_connecting,
+      guess,
+      play_guess_clip,
+      replay_guess_clip,
+      reveal_guess,
+      end_guess,
+      stop_and_clear,
       seek,
       get_playback_time,
       setVolume,
