@@ -71,6 +71,7 @@ export function GuessPage() {
     [tracks, difficulty]
   );
   const points = BASE_POINTS * difficulty.multiplier;
+  const confirming = stage === 'setup' && (queue.length > 0 || !!radio_station);
   const leave = () => navigate('/toys');
   usePageTitle(['Guess the song', 'Toys']);
 
@@ -199,7 +200,7 @@ export function GuessPage() {
         <p className="xe_empty-note">Your library is empty! Import some songs first</p>
       ) : (
         <div className="xe_page__scroll">
-          {stage === 'setup' && (
+          {stage === 'setup' && !confirming && (
             <div className="xe_guess">
               <p>
                 Welcome to Xebrine's guess the song game! Please pick a difficulty and how many rounds you would like to play. Once selected, you will need to
@@ -337,7 +338,7 @@ export function GuessPage() {
         </div>
       )}
 
-      {stage === 'setup' && (queue.length > 0 || radio_station) && (
+      {confirming && (
         <Modal title="Guess the song" onClose={leave}>
           <p className="xe_update-modal__text">Starting guess the song will stop and clear your queue, continue?</p>
           <div className="xe_modal__actions">

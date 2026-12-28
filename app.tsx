@@ -45,6 +45,7 @@ import { AboutPage } from './pages/about';
 import { LastfmPage } from './pages/lastfm';
 import { RemotePage } from './pages/remote';
 import { ToysPage } from './pages/toys';
+import { GuessAlbumPage } from './pages/toys/album';
 import { GuessPage } from './pages/toys/guess';
 import { MosaicPage } from './pages/toys/mosaic';
 import { SetupFlowPage } from './pages/setup_flow';
@@ -307,6 +308,7 @@ function Shell() {
             <Route path="/toys" element={<ToysPage />} />
             <Route path="/toys/mosaic" element={<MosaicPage />} />
             <Route path="/toys/guess" element={<GuessPage />} />
+            <Route path="/toys/album" element={<GuessAlbumPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

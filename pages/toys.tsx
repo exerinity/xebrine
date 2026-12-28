@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRightIcon, DiscIcon, GuessIcon } from '../components/icons';
+import { ChevronRightIcon, DiscIcon, GuessIcon, ImageIcon } from '../components/icons';
 import { usePageTitle } from '../hooks/page_title';
 import { page_header_ref } from '../hooks/page_header';
 
 const TOYS = [
   { path: '/toys/mosaic', label: 'Album cover mosaic', icon: DiscIcon },
-  { path: '/toys/guess', label: 'Guess the song', icon: GuessIcon }
+  { path: '/toys/guess', label: 'Guess the song', icon: GuessIcon },
+  { path: '/toys/album', label: 'Guess the album', icon: ImageIcon }
 ];
 
 export function ToysPage() {
