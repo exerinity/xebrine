@@ -14,7 +14,7 @@ function words(s: string): string[] {
   return n ? n.split(' ') : [];
 }
 
-function levenshtein(a: string, b: string): number {
+export function levenshtein(a: string, b: string): number {
   const dp: number[] = Array(b.length + 1);
   for (let j = 0; j <= b.length; j++) dp[j] = j;
   for (let i = 1; i <= a.length; i++) {
@@ -29,7 +29,7 @@ function levenshtein(a: string, b: string): number {
   return dp[b.length];
 }
 
-function fuzzyThreshold(len: number): number {
+export function fuzzyThreshold(len: number): number {
   if (len <= 3) return 0;
   if (len <= 6) return 1;
   return 2;
