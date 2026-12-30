@@ -553,7 +553,7 @@ export function HomePage() {
             <p>
               Xebrine is a highly customizable desktop music player made for large libraries and long
               listening sessions. You can begin setup, look around the app, or visit the meta site to
-              learn more! Let's go!
+              learn more!
             </p>
             <div className="xe_home-welcome__actions">
               <button
