@@ -12,13 +12,14 @@ import { useSetupFlow } from '../context/setup_flow_context';
 import { setLastfmSession } from '../utils/lastfm_session';
 import { THEMES } from '../utils/themes';
 import { toast } from '../utils/toast';
+import { PlayerBarSettings } from './settings/appearance';
 
 export const SETUP_KEY = 'hai';
 
 const STEPS = [
   'Add music',
   'Pick a theme',
-  'Place control position',
+  'Set up the player bar',
   'Got Last.fm?',
   'Finish'
 ] as const;
@@ -28,16 +29,25 @@ export function SetupFlowPage() {
   const { folders, tracks, scanning, supported, addFolder } = useLibrary();
   const { playNow, remoteLocked } = usePlayer();
   const { settings, update } = useSettings();
-  const { step, setStep, setNavigationGuard } = useSetupFlow();
+  const { step: saved_step, setStep, setNavigationGuard } = useSetupFlow();
+  const step = Math.min(saved_step, STEPS.length - 1);
   const lastfm = useLastfmSession();
   const [connecting, setConnecting] = useState(false);
+  const [finished] = useState(() => Boolean(localStorage.getItem(SETUP_KEY)));
   usePageTitle('Setup');
 
   useEffect(() => {
-    setNavigationGuard(step < STEPS.length - 1);
-  }, [setNavigationGuard, step]);
+    setNavigationGuard(!finished && step < STEPS.length - 1);
+  }, [finished, setNavigationGuard, step]);
 
-  if (localStorage.getItem(SETUP_KEY)) return <Navigate to="/" replace />;
+  useEffect(
+    () => () => {
+      if (localStorage.getItem(SETUP_KEY)) setStep(0);
+    },
+    [setStep]
+  );
+
+  if (finished) return <Navigate to="/" replace />;
 
   const connect = async () => {
     setConnecting(true);
@@ -52,13 +62,17 @@ export function SetupFlowPage() {
     }
   };
 
-  const finish = (play: boolean) => {
+  const mark_finished = () => {
     setNavigationGuard(false);
     try {
       localStorage.setItem(SETUP_KEY, '1');
     } catch {
       null;
     }
+  };
+
+  const finish = (play: boolean) => {
+    mark_finished();
     if (play && tracks.length > 0) playNow(tracks, 0);
     navigate('/', { replace: true });
   };
@@ -86,7 +100,7 @@ export function SetupFlowPage() {
             ))}
           </ol>
 
-          <section className="xe_setup__card">
+          <section className="xe_setup__card" key={step}>
             {step === 0 && (
               <>
                 <span className="xe_setup__step-label">Step 1/5</span>
@@ -156,25 +170,8 @@ export function SetupFlowPage() {
             {step === 2 && (
               <>
                 <span className="xe_setup__step-label">Step 3/5</span>
-                <h2>Where should the controls go?</h2>
-                <p>You can further adjust this in Settings, by making it compact and swapping the order of the controls & slider.</p>
-                <div className="xe_setup__choices">
-                  {(['top', 'bottom'] as const).map((position) => (
-                    <button
-                      key={position}
-                      type="button"
-                      className={`xe_setup__choice${settings.playerBarPosition === position ? ' xe_setup__choice--active' : ''
-                        }`}
-                      aria-pressed={settings.playerBarPosition === position}
-                      onClick={() => update({ playerBarPosition: position })}
-                    >
-                      <span className={`xe_setup__player-preview xe_setup__player-preview--${position}`}>
-                        <i />
-                      </span>
-                      <strong>{position === 'top' ? 'Top' : 'Bottom'}</strong>
-                    </button>
-                  ))}
-                </div>
+                <h2>Set up the player bar</h2>
+                <PlayerBarSettings />
               </>
             )}
 
@@ -212,7 +209,7 @@ export function SetupFlowPage() {
                 <span className="xe_setup__step-label">Step 5/5</span>
                 <h2>Now get playing!</h2>
                 <p>
-                  Xebrine is all yours. I highly recommend you perform more setup by going through <Link to="/settings">the settings page</Link> - Xebrine has a lot of settings you can change.
+                  Xebrine is all yours. I highly recommend you perform more setup by going through <Link to="/settings" onClick={mark_finished}>the settings page</Link> - Xebrine has a lot of settings you can change.
                   <br></br>
                   And again - welcome in, and I hope you enjoy using Xebrine!
                   - <a href="https://exerinity.com" target="_blank">exerinity</a>
@@ -252,11 +249,11 @@ export function SetupFlowPage() {
                     disabled={remoteLocked}
                   >
                     <PlayIcon size={15} />
-                    Start playing
+                    Play
                   </button>
                 )}
                 <button type="button" className="xe_btn" onClick={() => finish(false)}>
-                  Let me in already
+                  Finish
                 </button>
               </>
             )}

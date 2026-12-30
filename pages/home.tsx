@@ -13,6 +13,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../context/library_context';
 import { useSettings } from '../context/settings_context';
+import { useSetupFlow } from '../context/setup_flow_context';
 import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
@@ -33,6 +34,7 @@ import {
   type HomeSectionId
 } from '../utils/home_sections';
 import {
+  ExternalLinkIcon,
   FolderIcon,
   KeyIcon,
   LogoIcon,
@@ -217,19 +219,21 @@ export function HomePage() {
   const { tracks, permissionNeeded, supported, addFolder, restoreAccess } = useLibrary();
   const { playNow, remoteLocked } = usePlayer();
   const { settings, update } = useSettings();
+  const { setStep } = useSetupFlow();
   const navigate = useNavigate();
-  const [showSetupBanner, setShowSetupBanner] = useState(
+  const [showWelcome, setShowWelcome] = useState(
     () => !localStorage.getItem(SETUP_KEY)
   );
 
-  const dismissSetupBanner = useCallback(() => {
+  const dismissWelcome = useCallback(() => {
     try {
       localStorage.setItem(SETUP_KEY, '1');
     } catch {
       null;
     }
-    setShowSetupBanner(false);
-  }, []);
+    setStep(0);
+    setShowWelcome(false);
+  }, [setStep]);
 
   const [randomTrack, setRandomTrack] = useState<TrackMeta | null>(null);
   const [pendingRandomTrack, setPendingRandomTrack] = useState<TrackMeta | null>(null);
@@ -500,28 +504,6 @@ export function HomePage() {
 
       <ScanStatusBanner />
 
-      {showSetupBanner && (
-        <div className="xe_banner xe_home-setup-banner">
-          <span>Welcome to Xebrine! Would you like to go through a setup flow?</span>
-          <div className="xe_home-setup-banner__actions">
-            <button
-              type="button"
-              className="xe_btn xe_btn--quiet"
-              onClick={dismissSetupBanner}
-            >
-              No
-            </button>
-            <button
-              type="button"
-              className="xe_btn xe_btn--accent"
-              onClick={() => navigate('/i/flow/setup')}
-            >
-              Start setup
-            </button>
-          </div>
-        </div>
-      )}
-
       {permissionNeeded && (
         <div className="xe_banner">
           <span>Xebrine needs permission to read your music folders again. If you can, click "Allow on every visit"</span>
@@ -532,7 +514,7 @@ export function HomePage() {
         </div>
       )}
 
-      <div className="xe_page__scroll">
+      <div className={`xe_page__scroll${showWelcome ? ' xe_home-scroll--welcome' : ''}`}>
         <div className="xe_home-ctas">
           <button
             type="button"
@@ -562,8 +544,38 @@ export function HomePage() {
           </button>
         </div>
 
+        {showWelcome && (
+          <div className="xe_empty-hero xe_home-welcome">
+            <span className="xe_home-welcome__logo" aria-hidden="true">
+              <LogoIcon size={72} />
+            </span>
+            <h2>Welcome to Xebrine!</h2>
+            <p>
+              Xebrine is a highly customizable desktop music player made for large libraries and long
+              listening sessions. You can begin setup, look around the app, or visit the meta site to
+              learn more! Let's go!
+            </p>
+            <div className="xe_home-welcome__actions">
+              <button
+                type="button"
+                className="xe_btn xe_btn--accent"
+                onClick={() => navigate('/i/flow/setup')}
+              >
+                Start setup
+              </button>
+              <a className="xe_btn" href="https://meta.xebrine.com" target="_blank" rel="noopener noreferrer">
+                Open meta site
+                <ExternalLinkIcon size={14} />
+              </a>
+              <button type="button" className="xe_btn xe_btn--quiet" onClick={dismissWelcome}>
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
         {tracks.length === 0 ? (
-          <p className="xe_empty-note">Your library is empty!</p>
+          !showWelcome && <p className="xe_empty-note">Your library is empty!</p>
         ) : (
           <div className="xe_home-sections" ref={homeSectionsRef}>
             {visibleSections.map(renderSection)}

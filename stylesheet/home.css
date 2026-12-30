@@ -1,8 +1,46 @@
-.xe_home-setup-banner__actions {
+.xe_home-scroll--welcome {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+}
+
+.xe_home-scroll--welcome::before {
   flex-shrink: 0;
+}
+
+.xe_home-welcome {
+  padding: 28px 0;
+  text-align: center;
+}
+
+.xe_home-welcome__logo {
+  display: flex;
+  color: var(--accent-text);
+}
+
+.xe_home-welcome h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.xe_home-welcome p {
+  max-width: 560px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.xe_home-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.xe_home-welcome__actions a {
+  text-decoration: none;
 }
 
 .xe_home-greeting {

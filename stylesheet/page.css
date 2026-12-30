@@ -249,6 +249,7 @@ html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__to
   color: var(--text);
   font-size: 16px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.12s ease;
 }

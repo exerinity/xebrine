@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useState,
   type Dispatch,
@@ -10,6 +11,16 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const SETUP_PATH = '/i/flow/setup';
+const STEP_KEY = 'xebrine.setupStep';
+
+function load_step(): number {
+  try {
+    const step = Number(localStorage.getItem(STEP_KEY));
+    return Number.isInteger(step) && step > 0 ? step : 0;
+  } catch {
+    return 0;
+  }
+}
 
 interface SetupFlowContextValue {
   step: number;
@@ -25,9 +36,17 @@ const SetupFlowContext = createContext<SetupFlowContextValue | null>(null);
 export function SetupFlowProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(load_step);
   const [guarded, setGuarded] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STEP_KEY, String(step));
+    } catch {
+      null;
+    }
+  }, [step]);
 
   useLayoutEffect(() => {
     if (!guarded || pendingPath || location.pathname === SETUP_PATH) return;

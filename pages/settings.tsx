@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronRightIcon } from '../components/icons';
+import { ChevronRightIcon, ExternalLinkIcon, LogoIcon } from '../components/icons';
 import { usePageTitle } from '../hooks/page_title';
 import { page_header_ref } from '../hooks/page_header';
 import {
@@ -53,6 +53,15 @@ export function SettingsPage() {
               </span>
             </button>
           ))}
+          <a className="xe_split__item" href="https://meta.xebrine.com" target="_blank" rel="noopener noreferrer">
+            <span className="xe_split__item__lead">
+              <LogoIcon size={20} />
+              <span>Meta</span>
+            </span>
+            <span className="xe_split__item__chevron" aria-hidden="true">
+              <ExternalLinkIcon size={16} />
+            </span>
+          </a>
         </nav>
 
         <div className="xe_split__detail xe_page__scroll xe_settings">

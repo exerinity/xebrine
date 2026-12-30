@@ -45,7 +45,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
   );
 }
 
-export function AppearanceSettings({ show_heading }: { show_heading: boolean }) {
+export function PlayerBarSettings() {
   const { settings, update } = useSettings();
   const volume_ref = useRef<HTMLDivElement | null>(null);
   const [volume_width, set_volume_width] = useState(0);
@@ -134,6 +134,140 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
 
   return (
     <>
+      <div className="xe_pb-preview-frame" aria-hidden="true">
+        <div
+          className={`xe_pb-preview${compact ? ' xe_pb-preview--compact' : ''}`}
+          style={{ gridTemplateAreas: preview_areas, gridTemplateRows: top ? 'auto 1fr' : '1fr auto' }}
+        >
+          <div className="xe_pb-preview__side" />
+          <div className="xe_pb-preview__main" />
+          <div className="xe_pb-preview__panel" />
+          <footer
+            className={`xe_player-bar${top ? ' xe_player-bar--top' : ''}${compact ? ' xe_player-bar--compact' : ''}`}
+            style={{ gridArea: 'bar' }}
+          >
+            <div className="xe_player-bar__now">
+              <div className="xe_player-bar__art">{sample_art && <img src={sample_art} alt="" />}</div>
+              <div className="xe_player-bar__titles">
+                <span className="xe_player-bar__title">{sample ? sample.title : 'Song title'}</span>
+                {compact ? (
+                  <span className="xe_player-bar__subtitle">by {sample_artist} on {sample_album}</span>
+                ) : (
+                  <>
+                    <span className="xe_player-bar__subtitle">{sample_artist}</span>
+                    <span className="xe_player-bar__subtitle">{sample_album}</span>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="xe_player-bar__center">
+              {settings.playerBarSliderPosition === 'above' && preview_scrubber}
+              <div className="xe_player-bar__controls">
+                <span className="xe_player-bar__percent">38%</span>
+                <span className="xe_icon-btn"><ShuffleIcon size={18} /></span>
+                <span className="xe_icon-btn"><PrevIcon size={20} /></span>
+                <span className="xe_icon-btn xe_icon-btn--primary"><PauseIcon size={22} /></span>
+                <span className="xe_icon-btn"><NextIcon size={20} /></span>
+                <span className="xe_icon-btn"><RepeatIcon size={18} /></span>
+                <span className="xe_player-bar__percent">62%</span>
+              </div>
+              {settings.playerBarSliderPosition === 'below' && preview_scrubber}
+            </div>
+            <div className="xe_player-bar__volume" ref={volume_ref}>
+              <div className="xe_player-bar__secondary-tools">
+                <div className="xe_player-bar__secondary-inline">
+                  {preview_tools.filter(({ id }) => !preview_collapsed.has(id)).map(({ id, node }) => <span key={id} className="xe_player-bar__secondary-item">{node}</span>)}
+                </div>
+                {preview_collapsed.size > 0 && (
+                  <span className="xe_icon-btn xe_player-bar__secondary-tools-toggle"><MoreIcon size={18} /></span>
+                )}
+              </div>
+              <span className="xe_player-bar__volume-label"><VolumeIcon size={18} level={2} /></span>
+              <div className="xe_player-bar__volume-slider-wrap">
+                <Slider value={0.6} max={1.5} onChange={() => {}} className="xe_player-bar__volume-slider" />
+              </div>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Position</span>
+        <Segmented
+          label="Player bar position"
+          value={settings.playerBarPosition}
+          options={[{ value: 'bottom', label: 'Bottom' }, { value: 'top', label: 'Top' }]}
+          onChange={(v) => update({ playerBarPosition: v })}
+        />
+      </div>
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Width</span>
+        <Segmented
+          label="Player bar and sidebar"
+          value={settings.playerBarSidebarPosition}
+          options={[{ value: 'below', label: 'Full-width' }, { value: 'aside', label: 'Beside sidebar' }]}
+          onChange={(v) => update({ playerBarSidebarPosition: v })}
+        />
+      </div>
+      {aside && (
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Side panel</span>
+          <Segmented
+            label="Player bar and side panel"
+            value={settings.playerBarAsideIncludesSidePanel ? 'beside' : 'under'}
+            options={[{ value: 'under', label: 'Under it' }, { value: 'beside', label: 'Beside it' }]}
+            onChange={(v) => update({ playerBarAsideIncludesSidePanel: v === 'beside' })}
+          />
+        </div>
+      )}
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Slider</span>
+        <Segmented
+          label="Player bar slider position"
+          value={settings.playerBarSliderPosition}
+          options={[{ value: 'above', label: 'Above controls' }, { value: 'below', label: 'Below controls' }]}
+          onChange={(v) => update({ playerBarSliderPosition: v })}
+        />
+      </div>
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Layout</span>
+        <Segmented
+          label="Player bar layout"
+          value={settings.playerBarLayout}
+          options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]}
+          onChange={(v) => update({ playerBarLayout: v })}
+        />
+      </div>
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Visible pills</span>
+        <div className="xe_settings__chip-row xe_settings__chip-row--inline">
+          <button
+            type="button"
+            className={`xe_settings__chip${settings.showAutoMixPill ? ' xe_settings__chip--active' : ''}`}
+            aria-pressed={settings.showAutoMixPill}
+            onClick={() => update({ showAutoMixPill: !settings.showAutoMixPill })}
+          >
+            Auto mix
+          </button>
+          <button
+            type="button"
+            className={`xe_settings__chip${settings.showSleepTimerPill ? ' xe_settings__chip--active' : ''}`}
+            aria-pressed={settings.showSleepTimerPill}
+            onClick={() => update({ showSleepTimerPill: !settings.showSleepTimerPill })}
+          >
+            Sleep timer
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function AppearanceSettings({ show_heading }: { show_heading: boolean }) {
+  const { settings, update } = useSettings();
+
+  return (
+    <>
       {show_heading && <h2 className="xe_settings__category-heading">Appearance</h2>}
       <section className="xe_settings__section">
         <h2>Theme</h2>
@@ -205,131 +339,7 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
 
       <section className="xe_settings__section">
         <h2>Player bar</h2>
-        <div className="xe_pb-preview-frame" aria-hidden="true">
-          <div
-            className={`xe_pb-preview${compact ? ' xe_pb-preview--compact' : ''}`}
-            style={{ gridTemplateAreas: preview_areas, gridTemplateRows: top ? 'auto 1fr' : '1fr auto' }}
-          >
-            <div className="xe_pb-preview__side" />
-            <div className="xe_pb-preview__main" />
-            <div className="xe_pb-preview__panel" />
-            <footer
-              className={`xe_player-bar${top ? ' xe_player-bar--top' : ''}${compact ? ' xe_player-bar--compact' : ''}`}
-              style={{ gridArea: 'bar' }}
-            >
-              <div className="xe_player-bar__now">
-                <div className="xe_player-bar__art">{sample_art && <img src={sample_art} alt="" />}</div>
-                <div className="xe_player-bar__titles">
-                  <span className="xe_player-bar__title">{sample ? sample.title : 'Song title'}</span>
-                  {compact ? (
-                    <span className="xe_player-bar__subtitle">by {sample_artist} on {sample_album}</span>
-                  ) : (
-                    <>
-                      <span className="xe_player-bar__subtitle">{sample_artist}</span>
-                      <span className="xe_player-bar__subtitle">{sample_album}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="xe_player-bar__center">
-                {settings.playerBarSliderPosition === 'above' && preview_scrubber}
-                <div className="xe_player-bar__controls">
-                  <span className="xe_player-bar__percent">38%</span>
-                  <span className="xe_icon-btn"><ShuffleIcon size={18} /></span>
-                  <span className="xe_icon-btn"><PrevIcon size={20} /></span>
-                  <span className="xe_icon-btn xe_icon-btn--primary"><PauseIcon size={22} /></span>
-                  <span className="xe_icon-btn"><NextIcon size={20} /></span>
-                  <span className="xe_icon-btn"><RepeatIcon size={18} /></span>
-                  <span className="xe_player-bar__percent">62%</span>
-                </div>
-                {settings.playerBarSliderPosition === 'below' && preview_scrubber}
-              </div>
-              <div className="xe_player-bar__volume" ref={volume_ref}>
-                <div className="xe_player-bar__secondary-tools">
-                  <div className="xe_player-bar__secondary-inline">
-                    {preview_tools.filter(({ id }) => !preview_collapsed.has(id)).map(({ id, node }) => <span key={id} className="xe_player-bar__secondary-item">{node}</span>)}
-                  </div>
-                  {preview_collapsed.size > 0 && (
-                    <span className="xe_icon-btn xe_player-bar__secondary-tools-toggle"><MoreIcon size={18} /></span>
-                  )}
-                </div>
-                <span className="xe_player-bar__volume-label"><VolumeIcon size={18} level={2} /></span>
-                <div className="xe_player-bar__volume-slider-wrap">
-                  <Slider value={0.6} max={1.5} onChange={() => {}} className="xe_player-bar__volume-slider" />
-                </div>
-              </div>
-            </footer>
-          </div>
-        </div>
-
-        <div className="xe_settings__row">
-          <span className="xe_settings__row-label">Position</span>
-          <Segmented
-            label="Player bar position"
-            value={settings.playerBarPosition}
-            options={[{ value: 'bottom', label: 'Bottom' }, { value: 'top', label: 'Top' }]}
-            onChange={(v) => update({ playerBarPosition: v })}
-          />
-        </div>
-        <div className="xe_settings__row">
-          <span className="xe_settings__row-label">Width</span>
-          <Segmented
-            label="Player bar and sidebar"
-            value={settings.playerBarSidebarPosition}
-            options={[{ value: 'below', label: 'Full-width' }, { value: 'aside', label: 'Beside sidebar' }]}
-            onChange={(v) => update({ playerBarSidebarPosition: v })}
-          />
-        </div>
-        {aside && (
-          <div className="xe_settings__row">
-            <span className="xe_settings__row-label">Side panel</span>
-            <Segmented
-              label="Player bar and side panel"
-              value={settings.playerBarAsideIncludesSidePanel ? 'beside' : 'under'}
-              options={[{ value: 'under', label: 'Under it' }, { value: 'beside', label: 'Beside it' }]}
-              onChange={(v) => update({ playerBarAsideIncludesSidePanel: v === 'beside' })}
-            />
-          </div>
-        )}
-        <div className="xe_settings__row">
-          <span className="xe_settings__row-label">Slider</span>
-          <Segmented
-            label="Player bar slider position"
-            value={settings.playerBarSliderPosition}
-            options={[{ value: 'above', label: 'Above controls' }, { value: 'below', label: 'Below controls' }]}
-            onChange={(v) => update({ playerBarSliderPosition: v })}
-          />
-        </div>
-        <div className="xe_settings__row">
-          <span className="xe_settings__row-label">Layout</span>
-          <Segmented
-            label="Player bar layout"
-            value={settings.playerBarLayout}
-            options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]}
-            onChange={(v) => update({ playerBarLayout: v })}
-          />
-        </div>
-        <div className="xe_settings__row">
-          <span className="xe_settings__row-label">Visible pills</span>
-          <div className="xe_settings__chip-row xe_settings__chip-row--inline">
-            <button
-              type="button"
-              className={`xe_settings__chip${settings.showAutoMixPill ? ' xe_settings__chip--active' : ''}`}
-              aria-pressed={settings.showAutoMixPill}
-              onClick={() => update({ showAutoMixPill: !settings.showAutoMixPill })}
-            >
-              Auto mix
-            </button>
-            <button
-              type="button"
-              className={`xe_settings__chip${settings.showSleepTimerPill ? ' xe_settings__chip--active' : ''}`}
-              aria-pressed={settings.showSleepTimerPill}
-              onClick={() => update({ showSleepTimerPill: !settings.showSleepTimerPill })}
-            >
-              Sleep timer
-            </button>
-          </div>
-        </div>
+        <PlayerBarSettings />
       </section>
 
       <section className="xe_settings__section">

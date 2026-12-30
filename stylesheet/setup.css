@@ -3,13 +3,12 @@
 }
 
 .xe_setup__scroll {
-  display: flex;
-  justify-content: center;
-  padding: 28px 20px 48px;
+  padding: 28px 20px calc(48px + var(--player-height));
 }
 
 .xe_setup__shell {
   width: min(820px, 100%);
+  margin: 0 auto;
 }
 
 .xe_setup__header {
@@ -158,60 +157,6 @@
   align-items: stretch;
 }
 
-.xe_setup__choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 540px;
-}
-
-.xe_setup__choice {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel-2);
-  text-align: left;
-  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
-}
-
-.xe_setup__choice:hover {
-  transform: translateY(-2px);
-}
-
-.xe_setup__choice--active {
-  border-color: var(--accent-bright);
-  background: var(--accent-soft);
-}
-
-.xe_setup__player-preview {
-  position: relative;
-  display: block;
-  height: 74px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg);
-}
-
-.xe_setup__player-preview i {
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 15px;
-  background: var(--accent);
-}
-
-.xe_setup__player-preview--top i {
-  top: 0;
-}
-
-.xe_setup__player-preview--bottom i {
-  bottom: 0;
-}
-
 .xe_setup__aside {
   margin-top: 12px !important;
   font-size: 12px;
@@ -256,7 +201,7 @@
 
 @media (max-width: 620px) {
   .xe_setup__scroll {
-    padding: 16px 0 32px;
+    padding: 16px 0 calc(32px + var(--player-height));
   }
 
   .xe_setup__progress small {
@@ -269,10 +214,6 @@
 
   .xe_setup__card {
     min-height: 390px;
-  }
-
-  .xe_setup__choices {
-    grid-template-columns: 1fr;
   }
 
   .xe_setup__actions {
