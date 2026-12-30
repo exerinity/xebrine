@@ -421,6 +421,53 @@
   align-items: flex-start;
   padding: 24px 0;
   scrollbar-width: thin;
+  overflow-anchor: none;
+}
+
+.xe_lyrics-panel__song {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  width: 100%;
+  transition: opacity 460ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.xe_lyrics-panel__song + .xe_lyrics-panel__song {
+  margin-top: 48px;
+}
+
+.xe_lyrics-panel__song--inactive {
+  opacity: 0.45;
+}
+
+.xe_lyrics-panel__up-next {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 340px;
+  margin: 28px 0 16px;
+  padding: 0 8px;
+}
+
+.xe_lyrics-panel__up-next h3 {
+  margin: 0 8px 3px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.xe_lyrics-panel--fullscreen .xe_lyrics-panel__up-next {
+  padding: 0;
+}
+
+.xe_lyrics-panel--fullscreen .xe_lyrics-panel__up-next h3 {
+  margin-left: 0;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.xe_lyrics-panel--fullscreen .xe_lyrics-panel__up-next .xe_fullscreen-player__track-card {
+  padding-left: 0;
 }
 
 .xe_lyrics-panel--fullscreen {

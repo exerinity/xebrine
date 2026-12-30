@@ -46,6 +46,8 @@ export interface Settings {
   lyricsMode: LrclibMode;
   lyricsTryOtherOnNotFound: boolean;
   lyricsAvoidWbw: boolean;
+  lyricsPrefetchNext: boolean;
+  lyricsShowNext: boolean;
   notifications: boolean;
   preventExit: boolean;
   soundEffects: boolean;
@@ -110,6 +112,8 @@ export const DEFAULT_SETTINGS: Settings = {
   lyricsMode: 'strict',
   lyricsTryOtherOnNotFound: true,
   lyricsAvoidWbw: false,
+  lyricsPrefetchNext: false,
+  lyricsShowNext: false,
   notifications: false,
   preventExit: true,
   soundEffects: true,
@@ -227,6 +231,8 @@ function loadSettings(): Settings {
       lyricsMode: merged.lyricsMode === 'lax' ? 'lax' : 'strict',
       lyricsTryOtherOnNotFound: merged.lyricsTryOtherOnNotFound === true,
       lyricsAvoidWbw: merged.lyricsAvoidWbw === true,
+      lyricsPrefetchNext: merged.lyricsPrefetchNext === true,
+      lyricsShowNext: merged.lyricsShowNext === true,
       lyricsColor: merged.lyricsColor === 'white' ? 'white' : 'accent',
       fsMovement: merged.fsMovement as FullscreenMovement,
       fsRotationSpeed: Number.isFinite(merged.fsRotationSpeed)

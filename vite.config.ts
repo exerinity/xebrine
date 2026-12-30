@@ -92,6 +92,7 @@ const chunk_rules: [RegExp, string][] = [
   [/hooks\/lastfm_session\.[^/?]+(?:\?|$)/, 'hook_lastfm_session'],
   [/hooks\/scrobble_status\.[^/?]+(?:\?|$)/, 'hook_scrobble_status'],
   [/hooks\/ken_burns\.[^/?]+(?:\?|$)/, 'hook_ken_burns'],
+  [/hooks\/lyrics_prefetch\.[^/?]+(?:\?|$)/, 'hook_lyrics_prefetch'],
 
   [/context\/([^?]+?)\.[^/.?]+(?:\?|$)/, 'context'],
   [/utils\/settings_transfer\.[^/?]+(?:\?|$)/, 'settings_transfer'],
@@ -103,6 +104,7 @@ const chunk_rules: [RegExp, string][] = [
   [/management\/covers\.[^/?]+(?:\?|$)/, 'management_covers'],
   [/management\/playlists\.[^/?]+(?:\?|$)/, 'management_playlists'],
   [/management\/scan_pool\.[^/?]+(?:\?|$)/, 'management_scan_pool'],
+  [/management\/lyrics_lookup\.[^/?]+(?:\?|$)/, 'management_lyrics_lookup'],
 
   [/audio\/track_analysis\.[^/?]+(?:\?|$)/, 'audio_track_analysis'],
   [/audio\/crossfade\.[^/?]+(?:\?|$)/, 'audio_crossfade'],

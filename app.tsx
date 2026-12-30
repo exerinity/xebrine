@@ -21,6 +21,7 @@ import { useSpeechAnnouncements } from './hooks/speech_announcements';
 import { useQueueFinishedSound } from './hooks/queue_finished_sound';
 import { useSoundEffects } from './hooks/sound_effects';
 import { useScrobbler } from './hooks/scrobbler';
+import { use_lyrics_prefetch } from './hooks/lyrics_prefetch';
 import { useAccentColor } from './hooks/accent_color';
 import { useDynamicFavicon } from './hooks/dynamic_favicon';
 import { useKeyboardShortcuts } from './hooks/keyboard_shortcuts';
@@ -70,6 +71,7 @@ function MediaBridge() {
   useSoundEffects();
   useQueueFinishedSound();
   useScrobbler();
+  use_lyrics_prefetch();
   return null;
 }
 

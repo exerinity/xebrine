@@ -45,6 +45,30 @@ export function LyricsSettings({ show_heading }: { show_heading: boolean }) {
       </section>
 
       <section className="xe_settings__section">
+        <h2>Next song</h2>
+        <label className="xe_settings__radio">
+          <input
+            type="checkbox"
+            checked={settings.lyricsPrefetchNext}
+            onChange={(e) => update({ lyricsPrefetchNext: e.target.checked })}
+          />
+          <span>Prefetch next song lyrics</span>
+        </label>
+        <label className="xe_settings__radio">
+          <input
+            type="checkbox"
+            checked={settings.lyricsShowNext}
+            disabled={!settings.lyricsPrefetchNext}
+            onChange={(e) => update({ lyricsShowNext: e.target.checked })}
+          />
+          <span>Show next song lyrics under current</span>
+        </label>
+        <p className="xe_settings__hint">
+          If prefetch is enabled, the next song lyrics will be fetched when there is 30 seconds left in the current song. If show next is enabled, the next song lyrics will be displayed under the current song lyrics, transitioned into, and then clear after 30 seconds
+        </p>
+      </section>
+
+      <section className="xe_settings__section">
         <h2>Fallback</h2>
         <label className="xe_settings__radio">
           <input

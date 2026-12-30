@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../context/player';
 import { useSettings, type LyricsSource } from '../context/settings_context';
-import {
-  fetchLyrics,
-  LrclibError,
-  lyricsFromLrclibRecord,
-  type LrclibRecord
-} from '../api/lrclib';
-import { fetchUnisonLyrics, UNISON_SITE, UnisonError } from '../api/unison';
+import { LrclibError, lyricsFromLrclibRecord, type LrclibRecord } from '../api/lrclib';
+import { UNISON_SITE, UnisonError } from '../api/unison';
 import { isInstrumentalLyrics, lyricsIsWordSync, parseLyricsFile, toLrc } from '../utils/lyrics';
 import { dbGet } from '../management/db';
+import {
+  alternateLyricsSource,
+  fetchProviderLyrics,
+  LYRICS_FALLBACK_DELAY_MS,
+  storedLyricsMatch,
+  waitMs
+} from '../management/lyrics_lookup';
 import {
   deleteLyrics,
   isLyricsNotFound,
@@ -22,8 +33,7 @@ import { containsProfanity } from '../utils/profanity';
 import { clearExplicit, markExplicit } from '../utils/explicit_tracks';
 import { search_menu_item } from '../utils/search_menu';
 import { toast } from '../utils/toast';
-import type { LrclibMode } from '../api/lrclib';
-import type { LyricLine, Lyrics, StoredLyrics, TrackMeta } from '../types';
+import type { LyricLine, Lyrics, QueueItem, StoredLyrics, TrackMeta } from '../types';
 import { Spinner } from './spinner';
 import { Modal } from './modal';
 import { LrclibSearchModal } from './lrclib_search_modal';
@@ -37,16 +47,18 @@ import {
   UnisonLogoIcon,
   UploadIcon
 } from './icons';
+import { TrackPreviewCard } from './track_preview_card';
+import { use_next_item } from '../hooks/lyrics_prefetch';
 import { is_online, use_online } from '../hooks/online_status';
 
 type Status = 'idle' | 'waiting' | 'loading' | 'notfound' | 'error' | 'offline' | 'ratelimited' | 'badfile';
 type RetryStatus = { seconds: number; attempt: number };
 const AUTO_SEARCH_DELAY_MS = 2222;
-const LYRICS_FALLBACK_DELAY_MS = 2000;
 const REQUEST_RETRY_DELAY_MS = 3000;
 const MAX_REQUEST_RETRIES = 5;
 const NUDGE_SECONDS = 5;
 const LONG_HOLD_SECONDS = 20;
+const CLEAR_PREVIOUS_SECONDS = 30;
 const HEADING_MAX = 25;
 const ACCEPTED_LYRICS_FILE = /\.(lrc|srt|vtt)$/i;
 
@@ -107,55 +119,6 @@ function isRetryableRequestError(error: unknown): boolean {
 
 function retryStatusText({ seconds, attempt }: RetryStatus): string {
   return `Request failed, retrying in ${seconds}... (${attempt}/${MAX_REQUEST_RETRIES} attempts)`;
-}
-
-function alternateLyricsSource(source: LyricsSource): LyricsSource {
-  return source === 'unison' ? 'lrclib' : 'unison';
-}
-
-async function fetchProviderLyrics(
-  source: LyricsSource,
-  target: TrackMeta,
-  mode: LrclibMode,
-  signal: AbortSignal,
-  avoidWbw: boolean
-): Promise<Lyrics | null> {
-  const found =
-    source === 'unison'
-      ? await fetchUnisonLyrics(target, mode, signal, avoidWbw)
-      : await fetchLyrics(target, mode, signal, avoidWbw);
-  return found ? { ...found, match: mode } : null;
-}
-
-function storedLyricsMatch(
-  stored: StoredLyrics,
-  primary: LyricsSource,
-  mode: LrclibMode,
-  tryOther: boolean,
-  avoidWbw: boolean
-): boolean {
-  if (stored.lyrics.source === 'file') return true;
-  if (stored.lyrics.match !== mode) return false;
-  if (avoidWbw && lyricsIsWordSync(stored.lyrics)) return false;
-  if (stored.lyrics.source === primary) return true;
-  return tryOther && stored.lyrics.source === alternateLyricsSource(primary);
-}
-
-function waitMs(ms: number, signal: AbortSignal): Promise<void> {
-  if (signal.aborted) {
-    return Promise.reject(signal.reason ?? new DOMException('The operation was aborted', 'AbortError'));
-  }
-  return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      window.clearTimeout(timeout);
-      reject(signal.reason ?? new DOMException('The operation was aborted', 'AbortError'));
-    };
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
 }
 
 function waitForRequestRetry(signal: AbortSignal, onCountdown: (seconds: number) => void): Promise<void> {
@@ -328,12 +291,19 @@ export function LyricsPanel({
   onDroppedFileHandled,
   onHideLyricsChange
 }: LyricsPanelProps) {
-  const { current, seek, get_playback_time, duration } = usePlayer();
+  const { queue, current, jumpTo, playNow, seek, get_playback_time, currentTime, duration } = usePlayer();
   const { settings } = useSettings();
   const online = use_online();
   const navigate = useNavigate();
   const track = current?.track ?? null;
+  const next_item = use_next_item();
+  const show_up_next = variant === 'page' || (variant === 'fullscreen' && settings.fsPlayerStyle === 'minimal');
+  const next_id = settings.lyricsPrefetchNext && settings.lyricsShowNext ? (next_item?.track.id ?? null) : null;
 
+  const [shown_item, set_shown_item] = useState(current);
+  const [previous_item, set_previous_item] = useState<QueueItem | null>(null);
+  const [previous_lyrics, set_previous_lyrics] = useState<StoredLyrics | null>(null);
+  const [next_lyrics, set_next_lyrics] = useState<StoredLyrics | null>(null);
   const [lyricsResult, setLyricsResult] = useState<StoredLyrics | null>(null);
   const lyrics = lyricsResult && lyricsResult.trackId === track?.id ? lyricsResult.lyrics : null;
   const line_spans = useMemo(
@@ -341,6 +311,13 @@ export function LyricsPanel({
     [lyrics, duration]
   );
   const instrumental = isInstrumentalLyrics(lyrics);
+  const songs = lyrics
+    ? [
+        previous_lyrics,
+        lyricsResult,
+        !instrumental && next_lyrics?.trackId !== previous_lyrics?.trackId ? next_lyrics : null
+      ].filter((song) => song !== null)
+    : [];
   const [status, setStatus] = useState<Status>('idle');
   const hide_lyrics =
     instrumental || status === 'notfound' || status === 'error' || status === 'offline' || status === 'ratelimited';
@@ -358,12 +335,46 @@ export function LyricsPanel({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const song_ref = useRef<HTMLDivElement | null>(null);
+  const held_scroll_ref = useRef<{ song: HTMLElement; offset: number; scroll: number } | null>(null);
+  const scroll_to_start_ref = useRef(false);
+  const song_start_time_ref = useRef(0);
+  const loaded_id_ref = useRef(track?.id);
   const lineRefs = useRef<(HTMLElement | null)[]>([]);
   const userScrollUntil = useRef(0);
   const followTimerRef = useRef(0);
   const requestAbortRef = useRef<AbortController | null>(null);
   const menuOpenRef = useRef(false);
   const trackIdRef = useRef(track?.id);
+
+  const hold_scroll = () => {
+    const container = containerRef.current;
+    const song = song_ref.current;
+    if (container && song) held_scroll_ref.current = { song, offset: song.offsetTop, scroll: container.scrollTop };
+  };
+
+  if (shown_item?.track.id !== track?.id) {
+    set_shown_item(current);
+    const shown_lyrics =
+      lyricsResult?.trackId === shown_item?.track.id && !isInstrumentalLyrics(lyricsResult?.lyrics ?? null)
+        ? lyricsResult
+        : null;
+    const went_back = previous_lyrics !== null && previous_lyrics.trackId === track?.id;
+    const advanced = next_lyrics !== null && next_lyrics.trackId === track?.id;
+    if (shown_lyrics && (went_back || advanced)) {
+      hold_scroll();
+      scroll_to_start_ref.current = true;
+      set_previous_item(went_back ? null : shown_item);
+      set_previous_lyrics(went_back ? null : shown_lyrics);
+      setLyricsResult(went_back ? previous_lyrics : next_lyrics);
+      if (!went_back) set_next_lyrics(null);
+      else if (shown_lyrics.trackId === next_id) set_next_lyrics(shown_lyrics);
+      setActiveIndex(-1);
+      setActiveWord(-1);
+      set_wait_fill(null);
+      setMenu(null);
+    }
+  }
 
   menuOpenRef.current = menu !== null;
   trackIdRef.current = track?.id;
@@ -465,8 +476,13 @@ export function LyricsPanel({
   );
 
   useEffect(() => {
+    const carried_over = lyrics !== null && loaded_id_ref.current !== track?.id;
+    loaded_id_ref.current = track?.id;
     requestAbortRef.current?.abort();
-    setLyricsResult(null);
+    if (!carried_over) {
+      setLyricsResult(null);
+      set_previous_lyrics(null);
+    }
     setStatus('idle');
     setRetryStatus(null);
     setLoadHint(null);
@@ -474,7 +490,7 @@ export function LyricsPanel({
     setActiveWord(-1);
     setLrclibSearchOpen(false);
     setMenu(null);
-    if (!track) return;
+    if (!track || carried_over) return;
     let cancelled = false;
     let timer = 0;
     const controller = new AbortController();
@@ -546,10 +562,68 @@ export function LyricsPanel({
       requestAbortRef.current?.abort();
       requestAbortRef.current = null;
       setLyricsResult(changedLyrics ? { trackId, lyrics: changedLyrics } : null);
+      if (!changedLyrics) set_previous_lyrics(null);
       setStatus('idle');
       setRetryStatus(null);
     });
   }, []);
+
+  useEffect(() => {
+    set_next_lyrics((shown) => (shown?.trackId === next_id ? shown : null));
+    if (!next_id) return;
+    let settled = false;
+    const show = (stored: StoredLyrics | null) => {
+      const usable =
+        stored &&
+        !isInstrumentalLyrics(stored.lyrics) &&
+        storedLyricsMatch(
+          stored,
+          settings.lyricsSource,
+          settings.lyricsMode,
+          settings.lyricsTryOtherOnNotFound,
+          settings.lyricsAvoidWbw
+        );
+      set_next_lyrics(usable ? stored : null);
+    };
+    const unsubscribe = subscribeLyricsChanges(({ trackId, lyrics: changedLyrics }) => {
+      if (trackId !== next_id) return;
+      settled = true;
+      show(changedLyrics ? { trackId, lyrics: changedLyrics } : null);
+    });
+    dbGet<StoredLyrics>('lyrics', next_id).then(
+      (stored) => {
+        if (!settled) show(stored ?? null);
+      },
+      () => {}
+    );
+    return () => {
+      settled = true;
+      unsubscribe();
+    };
+  }, [
+    next_id,
+    settings.lyricsSource,
+    settings.lyricsMode,
+    settings.lyricsTryOtherOnNotFound,
+    settings.lyricsAvoidWbw
+  ]);
+
+  useEffect(() => {
+    song_start_time_ref.current = get_playback_time();
+  }, [previous_lyrics, get_playback_time]);
+
+  useEffect(() => {
+    if (!previous_lyrics || get_playback_time() < song_start_time_ref.current + CLEAR_PREVIOUS_SECONDS) return;
+    hold_scroll();
+    set_previous_lyrics(null);
+  }, [previous_lyrics, currentTime, get_playback_time]);
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const held = held_scroll_ref.current;
+    held_scroll_ref.current = null;
+    if (container && held) container.scrollTop = held.scroll + held.song.offsetTop - held.offset;
+  }, [previous_lyrics]);
 
   useEffect(() => {
     if (!track || !lyrics || !settings.tagExplicitSongs) return;
@@ -594,15 +668,22 @@ export function LyricsPanel({
   }, [lyrics, get_playback_time, duration]);
 
   useEffect(() => {
-    if (activeIndex < 0 || menuOpenRef.current || Date.now() < userScrollUntil.current) return;
+    const to_start = scroll_to_start_ref.current;
+    scroll_to_start_ref.current = false;
+    if (activeIndex < 0 && !to_start) return;
+    if (menuOpenRef.current || Date.now() < userScrollUntil.current) return;
     const container = containerRef.current;
+    const song = song_ref.current;
     const line = lineRefs.current[activeIndex];
-    if (!container || !line) return;
+    if (!container || !song || (activeIndex >= 0 && !line)) return;
+    const song_start = song.offsetTop - (container.firstElementChild as HTMLElement).offsetTop;
     container.scrollTo({
-      top: line.offsetTop - container.clientHeight / 2 + line.offsetHeight / 2,
+      top: line
+        ? Math.max(song_start, line.offsetTop - container.clientHeight / 2 + line.offsetHeight / 2)
+        : song_start,
       behavior: 'smooth'
     });
-  }, [activeIndex]);
+  }, [activeIndex, previous_lyrics]);
 
   const markUserScroll = () => {
     userScrollUntil.current = Date.now() + 4000;
@@ -721,6 +802,13 @@ export function LyricsPanel({
     }
     if (items[0]) items[0].heading = '"' + lineHeading(line.text) + '"';
     return items;
+  };
+
+  const play_item = (item: QueueItem) => {
+    userScrollUntil.current = 0;
+    const index = queue.findIndex((queued) => queued.key === item.key);
+    if (index >= 0) jumpTo(index);
+    else playNow([item.track], 0);
   };
 
   const removeLyrics = async () => {
@@ -883,39 +971,76 @@ export function LyricsPanel({
           onTouchMove={markUserScroll}
           onPointerDown={variant === 'fullscreen' ? markUserScroll : undefined}
         >
-          {lyrics.lines.map((line, i) => {
-            const clickable = line.time !== null;
-            const long_hold = !line.text.trim() && line_spans[i] > LONG_HOLD_SECONDS;
-            const hold_fill = long_hold ? (i < activeIndex ? 1 : i > activeIndex ? 0 : (wait_fill ?? 0)) : 0;
+          {songs.map((song, song_index) => {
+            const playing = song === lyricsResult;
+            const item = playing ? previous_item : next_item;
             return (
-              <button
-                key={i}
-                type="button"
-                ref={(el) => {
-                  lineRefs.current[i] = el;
-                }}
-                className={`xe_lyrics-line${i === activeIndex ? ' xe_lyrics-line--active' : ''}${
-                  clickable ? '' : ' xe_lyrics-line--static'
-                }`}
-                data-distance={variant === 'fullscreen' && activeIndex >= 0 ? Math.min(Math.abs(i - activeIndex), 3) : undefined}
-                onClick={clickable ? () => seek(line.time as number) : undefined}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  if (!clickable && !line.text.trim()) return;
-                  markUserScroll();
-                  setMenu({ x: e.clientX, y: e.clientY, index: i });
-                }}
-                tabIndex={clickable ? 0 : -1}
-              >
-                {long_hold ? (
-                  <LyricsHoldDots fill={hold_fill} />
-                ) : (
-                  <LyricWords line={line} active={i === activeIndex} wordIndex={activeWord} />
+              <Fragment key={song.trackId}>
+                {show_up_next && song_index > 0 && item && (
+                  <div className="xe_lyrics-panel__up-next">
+                    <div key={item.key} className="xe_side-panel__up-next-card--entering">
+                      <h3>{playing ? 'Just played' : 'Up next'}</h3>
+                      <TrackPreviewCard
+                        item={item}
+                        onPlay={() => play_item(item)}
+                        title={playing ? 'Back to this track' : undefined}
+                      />
+                    </div>
+                  </div>
                 )}
-              </button>
+                <div
+                  ref={playing ? song_ref : undefined}
+                  className={`xe_lyrics-panel__song${playing ? '' : ' xe_lyrics-panel__song--inactive'}`}
+                  inert={!playing}
+                >
+                  {song.lyrics.lines.map((line, i) => {
+                    const active = playing && i === activeIndex;
+                    const clickable = playing && line.time !== null;
+                    const span = playing ? line_spans[i] : lyric_line_span(song.lyrics.lines, i, 0);
+                    const long_hold = !line.text.trim() && span > LONG_HOLD_SECONDS;
+                    const sung = playing ? i < activeIndex : song === previous_lyrics;
+                    const hold_fill = sung ? 1 : active ? (wait_fill ?? 0) : 0;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        ref={
+                          playing
+                            ? (el) => {
+                                lineRefs.current[i] = el;
+                              }
+                            : undefined
+                        }
+                        className={`xe_lyrics-line${active ? ' xe_lyrics-line--active' : ''}${
+                          clickable ? '' : ' xe_lyrics-line--static'
+                        }`}
+                        data-distance={
+                          variant === 'fullscreen' && playing && activeIndex >= 0
+                            ? Math.min(Math.abs(i - activeIndex), 3)
+                            : undefined
+                        }
+                        onClick={clickable ? () => seek(line.time as number) : undefined}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          if (!clickable && !line.text.trim()) return;
+                          markUserScroll();
+                          setMenu({ x: e.clientX, y: e.clientY, index: i });
+                        }}
+                        tabIndex={clickable ? 0 : -1}
+                      >
+                        {long_hold ? (
+                          <LyricsHoldDots fill={hold_fill} />
+                        ) : (
+                          <LyricWords line={line} active={active} wordIndex={activeWord} />
+                        )}
+                      </button>
+                    );
+                  })}
+                  <LyricsSourceFooter lyrics={song.lyrics} />
+                </div>
+              </Fragment>
             );
           })}
-          <LyricsSourceFooter lyrics={lyrics} />
           <div className="xe_lyrics-panel__spacer" />
           {menu && (
             <ContextMenu
