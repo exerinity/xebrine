@@ -83,7 +83,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [repeatMode, setRepeatMode] = useState<RepeatMode>(loadRepeat);
   const repeatRef = useRef(repeatMode);
   repeatRef.current = repeatMode;
-  const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
+  const [artworkUrl, setArtworkUrl] = useState<string | null>();
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const autoplayRef = useRef(false);
@@ -150,11 +150,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.src = url;
   }
 
-  function set_artwork(art: Blob | null, key: string | null = null) {
+  function set_artwork(art: Blob | null | undefined, key: string | null = null) {
     if (artUrlRef.current) URL.revokeObjectURL(artUrlRef.current);
     artUrlRef.current = art ? URL.createObjectURL(art) : null;
     artwork_key_ref.current = key;
-    setArtworkUrl(artUrlRef.current);
+    setArtworkUrl(art === undefined ? undefined : artUrlRef.current);
   }
 
   const { guess, guess_ref, play_guess_clip, replay_guess_clip, reveal_guess, end_guess } = use_guess_playback({
@@ -346,6 +346,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     let cancelled = false;
     const { key, track } = current;
+    if (!artUrlRef.current && artwork_key_ref.current !== key) set_artwork(undefined);
     const waiting = waits_for_handoff();
     const join_mix = async (rate: number, position: () => number) => {
       clearRateGlide();
@@ -396,6 +397,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } catch {
         if (!cancelled) {
           if (!waiting) cancelCrossfade();
+          if (!artUrlRef.current) set_artwork(null);
           setLoadError(`Could not open ${track.title}`);
         }
       }
@@ -657,7 +659,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       volume,
       shuffled: state.shuffled,
       repeatMode,
-      artworkUrl: displayArtworkUrl,
+      artworkUrl: displayArtworkUrl ?? null,
+      artwork_loading: displayArtworkUrl === undefined,
       loadError,
       audioRef,
       justPlayed,

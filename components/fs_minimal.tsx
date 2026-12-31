@@ -3,7 +3,8 @@ import { useSettings } from '../context/settings_context';
 import { use_instrumental } from '../hooks/instrumental';
 import { LyricsPanel } from './lyrics';
 import { QueueList } from './queue_list';
-import { CloseIcon, LogoIcon, LyricsIcon, QueueIcon } from './icons';
+import { CoverPlaceholder } from './cover_placeholder';
+import { CloseIcon, LyricsIcon, QueueIcon } from './icons';
 
 type CoverHandlers = Pick<
   ComponentPropsWithoutRef<'button'>,
@@ -12,6 +13,7 @@ type CoverHandlers = Pick<
 
 interface FullscreenMinimalPlayerProps {
   artworkUrl: string | null;
+  artwork_loading: boolean;
   radio: boolean;
   trackId: string | null;
   queue_preview: ReactNode;
@@ -24,6 +26,7 @@ const CLOSE_BUTTON_IDLE_MS = 4500;
 
 export function FullscreenMinimalPlayer({
   artworkUrl,
+  artwork_loading,
   radio,
   trackId,
   queue_preview,
@@ -104,7 +107,7 @@ export function FullscreenMinimalPlayer({
             title="Click to close fullscreen player, drag to deform cover art"
             aria-label="Click to close fullscreen player, drag to deform cover art"
           >
-            {artworkUrl ? <img src={artworkUrl} alt="" draggable={false} /> : <LogoIcon size={96} />}
+            {artworkUrl ? <img src={artworkUrl} alt="" draggable={false} /> : <CoverPlaceholder loading={artwork_loading} size={96} />}
           </button>
         </section>
         <section

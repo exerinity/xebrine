@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAlbumArt } from '../hooks/album_art';
 import type { QueueItem } from '../types';
-import { LogoIcon } from './icons';
+import { CoverPlaceholder } from './cover_placeholder';
 import { ScrollingText } from './scrolling_text';
 
 interface TrackPreviewCardProps {
@@ -64,7 +64,7 @@ export function TrackPreviewCard({ item, onPlay, title }: TrackPreviewCardProps)
       title={title}
     >
       <span className="xe_fullscreen-player__track-art">
-        {artUrl ? <img src={artUrl} alt="" /> : <LogoIcon size={18} />}
+        {artUrl ? <img src={artUrl} alt="" /> : <CoverPlaceholder loading={artUrl === undefined} size={18} />}
       </span>
       <span className="xe_fullscreen-player__track-copy">
         <ScrollingText text={item.track.title} className="xe_fullscreen-player__track-title" />

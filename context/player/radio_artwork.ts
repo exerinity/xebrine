@@ -3,11 +3,11 @@ import { station_artwork_url, type radio_station_record } from '../../api/radio_
 import { optimizeCoverImage } from '../../utils/cover_image';
 import { use_online } from '../../hooks/online_status';
 
-export function use_radio_artwork(station: radio_station_record | null): string | null {
+export function use_radio_artwork(station: radio_station_record | null): string | null | undefined {
   const online = use_online();
   const key = station?.favicon ? `${station.stationuuid}:${station.favicon}` : '';
   const source = station?.favicon ? station_artwork_url(station) : '';
-  const [artwork, set_artwork] = useState<{ key: string; url: string } | null>(null);
+  const [artwork, set_artwork] = useState<{ key: string; url: string | null } | null>(null);
 
   useEffect(() => {
     if (!online) {
@@ -18,19 +18,17 @@ export function use_radio_artwork(station: radio_station_record | null): string 
     const controller = new AbortController();
     let object_url: string | null = null;
     void (async () => {
+      let optimized: Blob | null = null;
       try {
         const response = await fetch(source, { signal: controller.signal });
-        if (!response.ok) return;
-        const blob = await response.blob();
-        if (controller.signal.aborted || !blob.type.startsWith('image/')) return;
-        const optimized = await optimizeCoverImage(blob);
-        if (controller.signal.aborted) return;
-        object_url = URL.createObjectURL(optimized);
-        set_artwork({ key, url: object_url });
+        const blob = response.ok ? await response.blob() : null;
+        if (blob?.type.startsWith('image/')) optimized = await optimizeCoverImage(blob);
       } catch {
-        if (object_url) URL.revokeObjectURL(object_url);
-        object_url = null;
+        optimized = null;
       }
+      if (controller.signal.aborted) return;
+      object_url = optimized ? URL.createObjectURL(optimized) : null;
+      set_artwork({ key, url: object_url });
     })();
     return () => {
       controller.abort();
@@ -38,5 +36,6 @@ export function use_radio_artwork(station: radio_station_record | null): string 
     };
   }, [key, source, online]);
 
-  return online && artwork?.key === key ? artwork.url : null;
+  if (!online || !source) return null;
+  return artwork?.key === key ? artwork.url : undefined;
 }

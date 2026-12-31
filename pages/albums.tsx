@@ -7,7 +7,8 @@ import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
 import { useAlbumArt } from '../hooks/album_art';
 import { useAlbumMenu } from '../hooks/album_menu';
-import { LogoIcon, PlayIcon, PlusIcon, SearchIcon, ShuffleIcon } from '../components/icons';
+import { CoverPlaceholder } from '../components/cover_placeholder';
+import { PlayIcon, PlusIcon, SearchIcon, ShuffleIcon } from '../components/icons';
 import { ContextMenu } from '../components/context_menu';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { SortSelect, type SortDirection, type SortOption } from '../components/sort_select';
@@ -62,7 +63,7 @@ export function AlbumCard({ album, onOpen }: { album: AlbumGroup; onOpen(): void
       }}
     >
       <div className="xe_album-card__art">
-        {art ? <img src={art} alt="" loading="lazy" /> : <LogoIcon size={36} />}
+        {art ? <img src={art} alt="" loading="lazy" /> : <CoverPlaceholder loading={art === undefined} size={36} />}
         <div className="xe_album-card__actions">
           <button
             type="button"
@@ -107,7 +108,6 @@ export function AlbumCard({ album, onOpen }: { album: AlbumGroup; onOpen(): void
       </div>
       <span className="xe_album-card__title">{album.album}</span>
       <span className="xe_album-card__artist">
-        by{' '}
         <button
           type="button"
           className="xe_album-card__artist-link"

@@ -25,6 +25,7 @@ import { page_header_ref } from '../hooks/page_header';
 import { toSlugParam } from '../utils/slug';
 import { AlbumCard } from './albums';
 import { ContextMenu } from '../components/context_menu';
+import { CoverPlaceholder } from '../components/cover_placeholder';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { TrendingTracks } from '../components/trending_tracks';
 import { GeoTrendingTracks } from '../components/geo_trending_tracks';
@@ -96,7 +97,7 @@ function RandomSongCard({
         }}
       >
         <div className="xe_home-song-card__art">
-          {art ? <img src={art} alt="" loading="lazy" /> : <LogoIcon size={30} />}
+          {art ? <img src={art} alt="" loading="lazy" /> : <CoverPlaceholder loading={art === undefined} size={30} />}
         </div>
         <div className="xe_home-song-card__info">
           <span className="xe_home-song-card__title">{track.title}</span>

@@ -47,7 +47,6 @@ import {
   RepeatIcon,
   RepeatOneIcon,
   LastfmIcon,
-  LogoIcon,
   MoreIcon,
   SidePanelIcon,
   SettingsAppearanceIcon,
@@ -67,6 +66,7 @@ import { SleepTimerControl } from './sleep_timer';
 import { UpdateDrawer } from './update_drawer';
 import { is_online, use_online } from '../hooks/online_status';
 import { CoverModal } from './cover_modal';
+import { CoverPlaceholder } from './cover_placeholder';
 
 const CONTEXT_MENU_ICON = 16;
 
@@ -150,6 +150,7 @@ export function PlayerBar({
     shuffled,
     repeatMode,
     artworkUrl,
+    artwork_loading,
     loadError,
     currentTime,
     duration,
@@ -858,6 +859,12 @@ export function PlayerBar({
     </div>
   );
 
+  const cover_art = artworkUrl ? (
+    <img src={artworkUrl} alt="" />
+  ) : (
+    <CoverPlaceholder loading={artwork_loading} size={compact ? 18 : 24} />
+  );
+
   return (
     <>
       <button
@@ -897,10 +904,10 @@ export function PlayerBar({
         >
           {guess && (
             <span className="xe_player-bar__art">
-              {artworkUrl ? <img src={artworkUrl} alt="" /> : <LogoIcon size={compact ? 18 : 24} />}
+              {cover_art}
             </span>
           )}
-          {artworkUrl && !guess && (
+          {(track || radio_station) && !guess && (
             <button
               type="button"
               className={`xe_player-bar__art xe_player-bar__art--button${
@@ -910,13 +917,12 @@ export function PlayerBar({
               onContextMenu={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                set_cover_open(true);
+                if (artworkUrl) set_cover_open(true);
               }}
-              disabled={!track && !radio_station}
-              title="Open fullscreen player (right-click to enlarge cover)"
+              title={`Open fullscreen player${artworkUrl ? ' (right-click to enlarge cover)' : ''}`}
               aria-label="Open fullscreen player"
             >
-              <img src={artworkUrl} alt="" />
+              {cover_art}
             </button>
           )}
           <div className="xe_player-bar__titles">

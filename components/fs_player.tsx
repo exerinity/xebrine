@@ -7,7 +7,8 @@ import { LyricsPanel } from './lyrics';
 import { ScrollingText } from './scrolling_text';
 import { TrackPreviewSlot } from './track_preview_card';
 import { AutoMixDrawer } from './auto_mix_drawer';
-import { CloseIcon, LogoIcon, PauseIcon, PlayIcon } from './icons';
+import { CoverPlaceholder } from './cover_placeholder';
+import { CloseIcon, PauseIcon, PlayIcon } from './icons';
 import { FullscreenMinimalPlayer } from './fs_minimal';
 import { useCoverDeformation } from '../hooks/cover_deformation';
 
@@ -28,6 +29,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     position,
     isPlaying,
     artworkUrl,
+    artwork_loading,
     currentTime,
     duration,
     justPlayed,
@@ -58,6 +60,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     position: number;
     isPlaying: boolean;
     artworkUrl: typeof artworkUrl;
+    artwork_loading: boolean;
     currentTime: number;
     duration: number;
     justPlayed: typeof justPlayed;
@@ -75,6 +78,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
       position,
       isPlaying,
       artworkUrl,
+      artwork_loading,
       currentTime,
       duration,
       justPlayed
@@ -144,6 +148,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     position: displayPosition,
     isPlaying: displayPlaying,
     artworkUrl: displayArtworkUrl,
+    artwork_loading: display_artwork_loading,
     currentTime: displayCurrentTime,
     duration: displayDuration,
     justPlayed: displayJustPlayed
@@ -201,6 +206,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
       {minimal ? (
         <FullscreenMinimalPlayer
           artworkUrl={displayArtworkUrl}
+          artwork_loading={display_artwork_loading}
           radio={display_radio}
           trackId={displayTrackId}
           queue_preview={queue_preview}
@@ -227,7 +233,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
                 title="Click to close fullscreen player, drag to deform cover art"
                 aria-label="Click to close fullscreen player, drag to deform cover art"
               >
-                {displayArtworkUrl ? <img src={displayArtworkUrl} alt="" draggable={false} /> : <LogoIcon size={88} />}
+                {displayArtworkUrl ? <img src={displayArtworkUrl} alt="" draggable={false} /> : <CoverPlaceholder loading={display_artwork_loading} size={88} />}
               </button>
             </div>
             <div className="xe_fullscreen-player__identity">

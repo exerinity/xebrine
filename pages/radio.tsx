@@ -16,6 +16,7 @@ import { useSettings } from '../context/settings_context';
 import { usePageTitle as use_page_title } from '../hooks/page_title';
 import { PauseIcon, PlayIcon, RadioIcon, SearchIcon } from '../components/icons';
 import { ContextMenu, type ContextMenuItem } from '../components/context_menu';
+import { RemoteCover } from '../components/cover_placeholder';
 import { Modal } from '../components/modal';
 import { Spinner } from '../components/spinner';
 import { radio_station_menu_items } from '../utils/radio_menu';
@@ -107,10 +108,9 @@ function merge_stations(current: radio_station_record[], next: radio_station_rec
 }
 
 function Station_art({ station, size }: { station: radio_station_record; size: number }) {
-  const [failed, set_failed] = useState(false);
-  const src = station.favicon && !failed ? station_artwork_url(station) : '';
-  if (!src) return <RadioIcon size={size} />;
-  return <img src={src} alt="" loading="lazy" onError={() => set_failed(true)} />;
+  if (!station.favicon) return <RadioIcon size={size} />;
+  const src = station_artwork_url(station);
+  return <RemoteCover key={src} src={src} size={size} icon={RadioIcon} />;
 }
 
 function Station_dial({

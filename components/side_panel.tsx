@@ -11,6 +11,7 @@ import { usePlayer } from '../context/player';
 import type { SidePanelView } from '../context/settings_context';
 import { formatTime } from '../utils/format';
 import { AutoMixDrawer } from './auto_mix_drawer';
+import { CoverPlaceholder } from './cover_placeholder';
 import { LyricsPanel } from './lyrics';
 import { QueueList } from './queue_list';
 import { ScrollingText } from './scrolling_text';
@@ -18,7 +19,6 @@ import { TrackPreviewCard } from './track_preview_card';
 import {
   CloseIcon,
   ExternalLinkIcon,
-  LogoIcon,
   LyricsIcon,
   QueueIcon,
   RunIcon,
@@ -56,7 +56,7 @@ export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SideP
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const pageOpen = sidePanelShowsFullPage(view, pathname);
-  const { queue, position, current, artworkUrl, autoMixEnabled, jumpTo } = usePlayer();
+  const { queue, position, current, artworkUrl, artwork_loading, autoMixEnabled, jumpTo } = usePlayer();
   const [query, setQuery] = useState('');
   const [panelWidth, setPanelWidth] = useState(loadWidth);
   const [resizing, setResizing] = useState(false);
@@ -267,7 +267,7 @@ export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SideP
               {track && (
                 <div className="xe_side-panel__now-playing">
                   <div className="xe_side-panel__art">
-                    {artworkUrl ? <img src={artworkUrl} alt="" /> : <LogoIcon size={24} />}
+                    {artworkUrl ? <img src={artworkUrl} alt="" /> : <CoverPlaceholder loading={artwork_loading} size={24} />}
                   </div>
                   <div className="xe_side-panel__titles">
                     <ScrollingText text={track.title} className="xe_side-panel__title" />

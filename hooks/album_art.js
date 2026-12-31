@@ -4,10 +4,10 @@ import { getAlbumArt } from '../management/covers';
 
 export function useAlbumArt(key, sample, full_size = false) {
   const { getFile } = useLibrary();
-  const [url, setUrl] = useState(null);
+  const [url, setUrl] = useState(/** @type {string | null | undefined} */ (undefined));
 
   useEffect(() => {
-    setUrl(null);
+    setUrl(sample ? undefined : null);
     if (!sample) return;
     let alive = true;
     getAlbumArt(key, sample, getFile, !full_size).then((resolved) => {

@@ -17,6 +17,8 @@
   object-fit: cover;
 }
 
+.xe_playlist-cover--0 svg,
+.xe_playlist-cover--0 .xe_spinner,
 .xe_playlist-cover--1 img {
   grid-column: 1 / -1;
   grid-row: 1 / -1;

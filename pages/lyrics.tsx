@@ -3,10 +3,10 @@ import { usePlayer } from '../context/player';
 import { LyricsPanel } from '../components/lyrics';
 import { ScrollingText } from '../components/scrolling_text';
 import { usePageTitle } from '../hooks/page_title';
-import { LogoIcon } from '../components/icons';
+import { CoverPlaceholder } from '../components/cover_placeholder';
 
 export function LyricsPage() {
-  const { current, artworkUrl } = usePlayer();
+  const { current, artworkUrl, artwork_loading } = usePlayer();
   const track = current?.track ?? null;
   const [draggingLyrics, setDraggingLyrics] = useState(false);
   const [droppedFile, setDroppedFile] = useState<File | null>(null);
@@ -57,7 +57,7 @@ export function LyricsPage() {
       {track && (
         <div className="xe_lyrics-header">
           <div className="xe_lyrics-header__art">
-            {artworkUrl ? <img src={artworkUrl} alt="" /> : <LogoIcon size={32} />}
+            {artworkUrl ? <img src={artworkUrl} alt="" /> : <CoverPlaceholder loading={artwork_loading} size={32} />}
           </div>
           <div className="xe_lyrics-header__titles">
             <ScrollingText text={track.title} className="xe_lyrics-header__title" />

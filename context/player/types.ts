@@ -29,6 +29,7 @@ export interface PlayerContextValue {
   shuffled: boolean;
   repeatMode: RepeatMode;
   artworkUrl: string | null;
+  artwork_loading: boolean;
   loadError: string | null;
   audioRef: RefObject<HTMLAudioElement | null>;
   justPlayed: QueueItem | null;

@@ -9,9 +9,10 @@ import { useAlbumArt } from '../hooks/album_art';
 import { useAlbumMenu } from '../hooks/album_menu';
 import { ContextMenu } from '../components/context_menu';
 import { TrackList } from '../components/track_list';
-import { BackIcon, LogoIcon, PlayIcon, ShuffleIcon } from '../components/icons';
+import { BackIcon, PlayIcon, ShuffleIcon } from '../components/icons';
 import { formatTime } from '../utils/format';
 import { CoverModal } from '../components/cover_modal';
+import { CoverPlaceholder } from '../components/cover_placeholder';
 import { slugify, toSlugParam } from '../utils/slug';
 import { usePageTitle } from '../hooks/page_title';
 import { page_header_ref } from '../hooks/page_header';
@@ -95,7 +96,7 @@ export function AlbumDetailPage() {
             disabled={!art}
             title={art ? 'Enlarge cover (right-click for options)' : undefined}
           >
-            {art ? <img src={art} alt="" /> : <LogoIcon size={48} />}
+            {art ? <img src={art} alt="" /> : <CoverPlaceholder loading={art === undefined} size={48} />}
           </button>
           <div className="xe_album-hero__info">
             <h1 className="xe_album-hero__title">

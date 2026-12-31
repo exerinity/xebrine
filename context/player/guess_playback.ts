@@ -9,7 +9,7 @@ interface UseGuessPlaybackOptions {
   audioGraph: PlayerAudioGraph;
   getFile(track: TrackMeta): Promise<File>;
   set_source(file: File): void;
-  set_artwork(art: Blob | null): void;
+  set_artwork(art: Blob | null | undefined): void;
   catch_autoplay_blocked(error: unknown): void;
 }
 
@@ -44,11 +44,14 @@ export function use_guess_playback({
       stop_clip_ref.current?.();
       const attempt = ++attempt_ref.current;
       set_guess({ listening: false });
-      set_artwork(null);
+      set_artwork(undefined);
       audioContextRef.current?.resume().catch(() => {});
       const file = await getFileRef.current(track).catch(() => null);
       if (attempt !== attempt_ref.current) return false;
-      if (!file) throw new Error('Could not open the song');
+      if (!file) {
+        set_artwork(null);
+        throw new Error('Could not open the song');
+      }
       void readCoverArt(file).then((art) => {
         if (attempt === attempt_ref.current) set_artwork(art);
       });

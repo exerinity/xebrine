@@ -1,16 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLibrary } from '../context/library_context';
+import { usePlayer } from '../context/player';
 import { groupArtists, type ArtistGroup } from '../utils/groups';
+import { intelligentShuffle } from '../queue/shuffle';
+import { getRecentIds } from '../queue/history';
+import { PlaylistCover } from '../components/playlist_cover';
 import { useArtistMenu } from '../hooks/artist_menu';
 import { toSlugParam } from '../utils/slug';
 import { SortSelect, type SortDirection, type SortOption } from '../components/sort_select';
 import { ContextMenu } from '../components/context_menu';
 import { ScanStatusBanner } from '../components/scan_status_banner';
+import { useScrollRestoration } from '../hooks/scroll_restoration';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
 import { usePageTitle } from '../hooks/page_title';
 import { page_header_ref } from '../hooks/page_header';
-import { SearchIcon } from '../components/icons';
+import { GridIcon, ListIcon, PersonIcon, PlayIcon, PlusIcon, SearchIcon, ShuffleIcon } from '../components/icons';
 
 type ArtistSort = 'name' | 'albums' | 'tracks';
 
@@ -40,6 +45,85 @@ function loadSort(): { sort: ArtistSort; direction: SortDirection } {
   };
 }
 
+type ArtistsView = 'list' | 'grid';
+const VIEW_KEY = 'xebrine.artistsView';
+
+function load_view(): ArtistsView {
+  return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list';
+}
+
+function artist_meta(artist: ArtistGroup) {
+  return `${artist.albumCount} album${artist.albumCount === 1 ? '' : 's'} / ${artist.tracks.length} track${artist.tracks.length === 1 ? '' : 's'}`;
+}
+
+interface ArtistCardProps {
+  artist: ArtistGroup;
+  on_open(): void;
+  on_menu(x: number, y: number): void;
+}
+
+function ArtistCard({ artist, on_open, on_menu }: ArtistCardProps) {
+  const { playNow, enqueueEnd, remoteLocked } = usePlayer();
+
+  return (
+    <div
+      className="xe_album-card"
+      onClick={on_open}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        on_menu(event.clientX, event.clientY);
+      }}
+    >
+      <div className="xe_album-card__art">
+        <PlaylistCover playlist_id={artist.name} tracks={artist.tracks} icon={PersonIcon} />
+        <div className="xe_album-card__actions">
+          <button
+            type="button"
+            className="xe_album-card__action"
+            disabled={remoteLocked}
+            title="Shuffle artist"
+            onClick={(event) => {
+              event.stopPropagation();
+              playNow(
+                intelligentShuffle(artist.tracks, (track) => ({ id: track.id, artist: track.artist }), getRecentIds()),
+                0
+              );
+            }}
+          >
+            <ShuffleIcon size={14} />
+          </button>
+          <button
+            type="button"
+            className="xe_album-card__action"
+            disabled={remoteLocked}
+            title="Enqueue"
+            onClick={(event) => {
+              event.stopPropagation();
+              enqueueEnd(artist.tracks);
+            }}
+          >
+            <PlusIcon size={14} />
+          </button>
+          <button
+            type="button"
+            className="xe_album-card__play"
+            disabled={remoteLocked}
+            title="Play artist"
+            onClick={(event) => {
+              event.stopPropagation();
+              playNow(artist.tracks, 0);
+            }}
+          >
+            <PlayIcon size={18} />
+          </button>
+        </div>
+      </div>
+      <span className="xe_album-card__title">{artist.name}</span>
+      <span className="xe_album-card__artist">{artist_meta(artist)}</span>
+    </div>
+  );
+}
+
 export function ArtistsPage() {
   const { tracks } = useLibrary();
   const navigate = useNavigate();
@@ -47,7 +131,18 @@ export function ArtistsPage() {
   const [{ sort, direction }, setSortState] = useState(loadSort);
   const [menu, setMenu] = useState<{ x: number; y: number; artist: ArtistGroup } | null>(null);
   const { buildMenu } = useArtistMenu();
+  const [view, set_view] = useState<ArtistsView>(load_view);
+  const scroll_ref = useScrollRestoration();
   usePageTitle('Artists');
+
+  const change_view = (value: ArtistsView) => {
+    set_view(value);
+    try {
+      localStorage.setItem(VIEW_KEY, value);
+    } catch {
+      null;
+    }
+  };
 
   const changeSort = (value: ArtistSort) => {
     setSortState((current) => ({ ...current, sort: value }));
@@ -111,6 +206,24 @@ export function ArtistsPage() {
           direction={direction}
           onDirectionChange={changeDirection}
         />
+        <div className="xe_view-toggle">
+          <button
+            type="button"
+            className={`xe_icon-btn${view === 'list' ? ' xe_icon-btn--active' : ''}`}
+            title="List view"
+            onClick={() => change_view('list')}
+          >
+            <ListIcon size={16} />
+          </button>
+          <button
+            type="button"
+            className={`xe_icon-btn${view === 'grid' ? ' xe_icon-btn--active' : ''}`}
+            title="Grid view"
+            onClick={() => change_view('grid')}
+          >
+            <GridIcon size={16} />
+          </button>
+        </div>
         <span className="xe_page__meta">{artists.length} artists</span>
       </div>
       <ScanStatusBanner />
@@ -119,25 +232,35 @@ export function ArtistsPage() {
           {tracks.length === 0 ? 'Your library is empty!' : 'No artists match...'}
         </p>
       ) : (
-        <div className="xe_page__scroll">
-          {paged.map((a) => (
-            <button
-              key={a.name}
-              type="button"
-              className="xe_artist-row"
-              onClick={() => navigate(`/artists/${toSlugParam(a.name)}`)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setMenu({ x: e.clientX, y: e.clientY, artist: a });
-              }}
-            >
-              <span className="xe_artist-row__name">{a.name}</span>
-              <span className="xe_artist-row__meta">
-                {a.albumCount} album{a.albumCount === 1 ? '' : 's'} / {a.tracks.length} track
-                {a.tracks.length === 1 ? '' : 's'}
-              </span>
-            </button>
-          ))}
+        <div className="xe_page__scroll" ref={scroll_ref}>
+          {view === 'list' ? (
+            paged.map((a) => (
+              <button
+                key={a.name}
+                type="button"
+                className="xe_artist-row"
+                onClick={() => navigate(`/artists/${toSlugParam(a.name)}`)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setMenu({ x: e.clientX, y: e.clientY, artist: a });
+                }}
+              >
+                <span className="xe_artist-row__name">{a.name}</span>
+                <span className="xe_artist-row__meta">{artist_meta(a)}</span>
+              </button>
+            ))
+          ) : (
+            <div className="xe_album-grid xe_album-grid--artists">
+              {paged.map((a) => (
+                <ArtistCard
+                  key={a.name}
+                  artist={a}
+                  on_open={() => navigate(`/artists/${toSlugParam(a.name)}`)}
+                  on_menu={(x, y) => setMenu({ x, y, artist: a })}
+                />
+              ))}
+            </div>
+          )}
           {hasMore && <div ref={sentinelRef} className="xe_infinite-sentinel" aria-hidden="true" />}
         </div>
       )}

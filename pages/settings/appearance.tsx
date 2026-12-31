@@ -8,6 +8,7 @@ import { useLastfmSession } from '../../hooks/lastfm_session';
 import { useScrobbleStatus } from '../../hooks/scrobble_status';
 import { SCROBBLE_STATUS_LABEL } from '../../utils/scrobble_status';
 import { useSettings } from '../../context/settings_context';
+import { CoverPlaceholder } from '../../components/cover_placeholder';
 import { Slider } from '../../components/slider';
 import { AutoMixIcon, AutoPlayIcon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, ShuffleIcon, VolumeIcon } from '../../components/icons';
 import { THEMES } from '../../utils/themes';
@@ -53,7 +54,7 @@ export function PlayerBarSettings() {
   const scrobble_status = useScrobbleStatus();
   const { tracks, getFile } = useLibrary();
   const [sample, set_sample] = useState<TrackMeta | null>(null);
-  const [sample_art, set_sample_art] = useState<string | null>(null);
+  const [sample_art, set_sample_art] = useState<string | null>();
 
   useLayoutEffect(() => {
     const el = volume_ref.current;
@@ -70,7 +71,7 @@ export function PlayerBarSettings() {
 
   useEffect(() => {
     let active = true;
-    set_sample_art(null);
+    set_sample_art(sample ? undefined : null);
     if (sample) {
       getAlbumArt(`track:${sample.id}`, sample, getFile).then((url) => {
         if (active) set_sample_art(url);
@@ -147,7 +148,13 @@ export function PlayerBarSettings() {
             style={{ gridArea: 'bar' }}
           >
             <div className="xe_player-bar__now">
-              <div className="xe_player-bar__art">{sample_art && <img src={sample_art} alt="" />}</div>
+              <div className="xe_player-bar__art">
+                {sample_art ? (
+                  <img src={sample_art} alt="" />
+                ) : (
+                  <CoverPlaceholder loading={sample_art === undefined} size={compact ? 18 : 24} />
+                )}
+              </div>
               <div className="xe_player-bar__titles">
                 <span className="xe_player-bar__title">{sample ? sample.title : 'Song title'}</span>
                 {compact ? (

@@ -4,7 +4,7 @@ import { useLibrary } from '../context/library_context';
 import { getAlbumArt } from '../management/covers';
 import { albumKey } from '../utils/groups';
 
-export function use_playlist_covers(playlist_id: string, tracks: readonly TrackMeta[]): string[] {
+export function use_playlist_covers(playlist_id: string, tracks: readonly TrackMeta[]): string[] | undefined {
   const { getFile } = useLibrary();
   const samples = useMemo(() => {
     const seen = new Set<string>();
@@ -19,11 +19,11 @@ export function use_playlist_covers(playlist_id: string, tracks: readonly TrackM
     return result;
   }, [playlist_id, tracks]);
   const sample_key = samples.map((track) => track.id).join('|');
-  const [covers, set_covers] = useState<string[]>([]);
+  const [covers, set_covers] = useState<string[]>();
 
   useEffect(() => {
     let alive = true;
-    set_covers([]);
+    set_covers(undefined);
     Promise.all(samples.map((track) => getAlbumArt(albumKey(track), track, getFile, true))).then(
       (resolved) => {
         if (!alive) return;

@@ -8,7 +8,8 @@ import { use_online } from '../hooks/online_status';
 import { matchTrendingTracks, type TrendingTrack } from '../utils/lastfm_trending';
 import type { TrackMeta } from '../types';
 import { ContextMenu } from './context_menu';
-import { LogoIcon, PlayIcon, PlusIcon } from './icons';
+import { CoverPlaceholder, RemoteCover } from './cover_placeholder';
+import { PlayIcon, PlusIcon } from './icons';
 import { Spinner } from './spinner';
 
 export function LastfmTrackCard({
@@ -36,7 +37,13 @@ export function LastfmTrackCard({
       }}
     >
       <div className="xe_album-card__art">
-        {art || entry.image ? <img src={art || entry.image || ''} alt="" loading="lazy" /> : <LogoIcon size={36} />}
+        {art ? (
+          <img src={art} alt="" loading="lazy" />
+        ) : art === null && entry.image ? (
+          <RemoteCover key={entry.image} src={entry.image} size={36} />
+        ) : (
+          <CoverPlaceholder loading={art === undefined} size={36} />
+        )}
         <button
           type="button"
           className="xe_trending-card__art-play"

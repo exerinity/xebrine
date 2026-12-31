@@ -5,6 +5,10 @@
   padding: 4px 2px 8px;
 }
 
+.xe_album-grid--artists {
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 90px) / 6)), 1fr));
+}
+
 .xe_album-card {
   display: flex;
   flex-direction: column;
