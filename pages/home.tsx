@@ -26,6 +26,7 @@ import { toSlugParam } from '../utils/slug';
 import { AlbumCard } from './albums';
 import { ContextMenu } from '../components/context_menu';
 import { CoverPlaceholder } from '../components/cover_placeholder';
+import { LibraryNote } from '../components/library_note';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { TrendingTracks } from '../components/trending_tracks';
 import { GeoTrendingTracks } from '../components/geo_trending_tracks';
@@ -576,7 +577,7 @@ export function HomePage() {
         )}
 
         {tracks.length === 0 ? (
-          !showWelcome && <p className="xe_empty-note">Your library is empty!</p>
+          !showWelcome && <LibraryNote>Your library is empty!</LibraryNote>
         ) : (
           <div className="xe_home-sections" ref={homeSectionsRef}>
             {visibleSections.map(renderSection)}

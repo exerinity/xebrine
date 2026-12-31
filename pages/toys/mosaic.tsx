@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BackIcon, DownloadIcon, ShuffleIcon } from '../../components/icons';
+import { LibraryNote } from '../../components/library_note';
 import { Slider } from '../../components/slider';
 import { Spinner } from '../../components/spinner';
 import { useLibrary } from '../../context/library_context';
@@ -119,7 +120,7 @@ export function MosaicPage() {
       </div>
 
       {albums.length === 0 ? (
-        <p className="xe_empty-note">Your library is empty! Import some songs first</p>
+        <LibraryNote>Your library is empty! Import some songs first</LibraryNote>
       ) : (
         <div className="xe_page__scroll">
           <div className="xe_mosaic__controls">

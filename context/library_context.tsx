@@ -41,6 +41,7 @@ interface LibraryContextValue {
   folders: FolderRecord[];
   tracks: TrackMeta[];
   playlists: PlaylistRecord[];
+  initializing: boolean;
   scanning: ScanProgress | null;
   scanReport: ScanReport | null;
   permissionNeeded: boolean;
@@ -85,6 +86,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [folders, setFolders] = useState<FolderRecord[]>([]);
   const [tracks, setTracks] = useState<TrackMeta[]>([]);
   const [playlists, setPlaylists] = useState<PlaylistRecord[]>([]);
+  const [initializing, set_initializing] = useState(true);
   const [scanning, setScanning] = useState<ScanProgress | null>(null);
   const [scanReport, setScanReport] = useState<ScanReport | null>(null);
   const [permissionNeeded, setPermissionNeeded] = useState(false);
@@ -110,7 +112,10 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         dbGetAll<FolderRecord>('folders'),
         dbGetAll<TrackMeta>('tracks'),
         dbGetAll<PlaylistRecord>('playlists')
-      ]);
+      ]).catch((error) => {
+        if (!cancelled) set_initializing(false);
+        throw error;
+      });
       if (cancelled) return;
       foldersRef.current = storedFolders;
       tracksRef.current = storedTracks;
@@ -118,6 +123,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setFolders(storedFolders);
       setTracks(storedTracks);
       setPlaylists(storedPlaylists);
+      set_initializing(false);
       for (const folder of storedFolders) {
         if (!(await hasReadPermission(folder))) {
           if (!cancelled) setPermissionNeeded(true);
@@ -361,6 +367,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         folders,
         tracks: visibleTracks,
         playlists,
+        initializing,
         scanning,
         scanReport,
         permissionNeeded,

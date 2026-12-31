@@ -3,6 +3,7 @@ import { useLibrary } from '../context/library_context';
 import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { TrackList } from '../components/track_list';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { useInfiniteScroll } from '../hooks/infinite_scroll';
@@ -83,7 +84,7 @@ export function SearchPage() {
       </div>
 
       {query.trim() === '' ? null : results.length === 0 ? (
-        <p className="xe_empty-note">No matches for "{query}"...</p>
+        <LibraryNote>No matches for "{query}"...</LibraryNote>
       ) : (
         <div className="xe_page__scroll">
           <TrackList tracks={paged} playOnlySelected />

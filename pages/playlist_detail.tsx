@@ -5,6 +5,7 @@ import { usePlayer } from '../context/player';
 import { resolve_playlists } from '../utils/playlists';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { PlaylistCover } from '../components/playlist_cover';
 import { TrackList } from '../components/track_list';
 import { BackIcon, PlayIcon, ShuffleIcon } from '../components/icons';
@@ -34,7 +35,7 @@ export function PlaylistDetailPage() {
             Playlists
           </button>
         </div>
-        <p className="xe_empty-note">No results for that playlist</p>
+        <LibraryNote>No results for that playlist</LibraryNote>
       </div>
     );
   }

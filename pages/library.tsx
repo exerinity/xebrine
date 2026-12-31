@@ -3,6 +3,7 @@ import { useLibrary } from '../context/library_context';
 import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { TrackList } from '../components/track_list';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { SortSelect, type SortDirection, type SortOption } from '../components/sort_select';
@@ -29,7 +30,7 @@ const SORT_OPTIONS: SortOption<LibrarySort>[] = [
 ];
 
 export function LibraryPage() {
-  const { tracks, scanning, permissionNeeded, supported, addFolder, restoreAccess } = useLibrary();
+  const { tracks, initializing, scanning, permissionNeeded, supported, addFolder, restoreAccess } = useLibrary();
   const { playNow, remoteLocked } = usePlayer();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<LibrarySort>('artist');
@@ -167,11 +168,13 @@ export function LibraryPage() {
       {tracks.length === 0 ? (
         !scanning && (
           <div className="xe_empty-hero">
-            <p>Your library is empty!</p>
-            <button type="button" className="xe_btn xe_btn--accent" onClick={() => void addFolder()}>
-              <FolderIcon size={14} />
-              Add a folder
-            </button>
+            <LibraryNote>Your library is empty!</LibraryNote>
+            {!initializing && (
+              <button type="button" className="xe_btn xe_btn--accent" onClick={() => void addFolder()}>
+                <FolderIcon size={14} />
+                Add a folder
+              </button>
+            )}
           </div>
         )
       ) : (

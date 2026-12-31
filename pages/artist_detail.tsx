@@ -5,6 +5,7 @@ import { usePlayer } from '../context/player';
 import { groupArtists, groupAlbums, type AlbumGroup } from '../utils/groups';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { TrackList } from '../components/track_list';
 import { CoverPlaceholder } from '../components/cover_placeholder';
 import { BackIcon, GridIcon, ListIcon, PlayIcon, ShuffleIcon } from '../components/icons';
@@ -131,7 +132,7 @@ export function ArtistDetailPage() {
             Artists
           </button>
         </div>
-        <p className="xe_empty-note">No results for that artist</p>
+        <LibraryNote>No results for that artist</LibraryNote>
       </div>
     );
   }

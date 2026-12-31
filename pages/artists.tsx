@@ -5,6 +5,7 @@ import { usePlayer } from '../context/player';
 import { groupArtists, type ArtistGroup } from '../utils/groups';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { PlaylistCover } from '../components/playlist_cover';
 import { useArtistMenu } from '../hooks/artist_menu';
 import { toSlugParam } from '../utils/slug';
@@ -228,9 +229,7 @@ export function ArtistsPage() {
       </div>
       <ScanStatusBanner />
       {visible.length === 0 ? (
-        <p className="xe_empty-note">
-          {tracks.length === 0 ? 'Your library is empty!' : 'No artists match...'}
-        </p>
+        <LibraryNote>{tracks.length === 0 ? 'Your library is empty!' : 'No artists match...'}</LibraryNote>
       ) : (
         <div className="xe_page__scroll" ref={scroll_ref}>
           {view === 'list' ? (

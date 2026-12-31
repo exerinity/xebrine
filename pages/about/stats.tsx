@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CountUp } from '../../components/count_up';
+import { LibraryNote } from '../../components/library_note';
 import { Spinner } from '../../components/spinner';
 import { useLibrary } from '../../context/library_context';
 import { albumKey, displayArtist } from '../../utils/groups';
@@ -79,9 +80,9 @@ export function AboutStats() {
 
   if (tracks.length === 0) {
     return (
-      <p className="xe_empty-note">
+      <LibraryNote>
         Nothing to measure yet - <Link to="/settings/library">add a folder</Link>!
-      </p>
+      </LibraryNote>
     );
   }
 

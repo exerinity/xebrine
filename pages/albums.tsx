@@ -10,6 +10,7 @@ import { useAlbumMenu } from '../hooks/album_menu';
 import { CoverPlaceholder } from '../components/cover_placeholder';
 import { PlayIcon, PlusIcon, SearchIcon, ShuffleIcon } from '../components/icons';
 import { ContextMenu } from '../components/context_menu';
+import { LibraryNote } from '../components/library_note';
 import { ScanStatusBanner } from '../components/scan_status_banner';
 import { SortSelect, type SortDirection, type SortOption } from '../components/sort_select';
 import { toSlugParam } from '../utils/slug';
@@ -209,9 +210,7 @@ export function AlbumsPage() {
       </div>
       <ScanStatusBanner />
       {visible.length === 0 ? (
-        <p className="xe_empty-note">
-          {tracks.length === 0 ? 'Your library is empty!' : 'No albums match...'}
-        </p>
+        <LibraryNote>{tracks.length === 0 ? 'Your library is empty!' : 'No albums match...'}</LibraryNote>
       ) : (
         <div className="xe_page__scroll" ref={scrollRef}>
           <div className="xe_album-grid">

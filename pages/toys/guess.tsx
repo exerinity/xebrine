@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FloatingInput } from '../../components/floating_input';
 import { BackIcon, KeyIcon, PlayIcon, RefreshIcon } from '../../components/icons';
+import { LibraryNote } from '../../components/library_note';
 import { Modal } from '../../components/modal';
 import { Slider } from '../../components/slider';
 import { useLibrary } from '../../context/library_context';
@@ -197,7 +198,7 @@ export function GuessPage() {
       )}
 
       {tracks.length === 0 ? (
-        <p className="xe_empty-note">Your library is empty! Import some songs first</p>
+        <LibraryNote>Your library is empty! Import some songs first</LibraryNote>
       ) : (
         <div className="xe_page__scroll">
           {stage === 'setup' && !confirming && (

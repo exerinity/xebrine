@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { LibraryNote } from '../../components/library_note';
 import { Spinner } from '../../components/spinner';
 import { useLibrary } from '../../context/library_context';
 import type { TrackMeta } from '../../types';
@@ -156,9 +157,9 @@ export function AboutRichStats() {
 
   if (tracks.length === 0 || !stats) {
     return (
-      <p className="xe_empty-note">
+      <LibraryNote>
         Nothing to measure yet - <Link to="/settings/library">add a folder</Link>!
-      </p>
+      </LibraryNote>
     );
   }
 

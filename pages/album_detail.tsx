@@ -8,6 +8,7 @@ import { getRecentIds } from '../queue/history';
 import { useAlbumArt } from '../hooks/album_art';
 import { useAlbumMenu } from '../hooks/album_menu';
 import { ContextMenu } from '../components/context_menu';
+import { LibraryNote } from '../components/library_note';
 import { TrackList } from '../components/track_list';
 import { BackIcon, PlayIcon, ShuffleIcon } from '../components/icons';
 import { formatTime } from '../utils/format';
@@ -54,7 +55,7 @@ export function AlbumDetailPage() {
             {backLabel}
           </button>
         </div>
-        <p className="xe_empty-note">No results for that album</p>
+        <LibraryNote>No results for that album</LibraryNote>
       </div>
     );
   }

@@ -5,6 +5,7 @@ import { usePlayer } from '../context/player';
 import { resolve_playlists, type ResolvedPlaylist } from '../utils/playlists';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
+import { LibraryNote } from '../components/library_note';
 import { PlaylistCover } from '../components/playlist_cover';
 import { PlayIcon, PlusIcon, SearchIcon, ShuffleIcon } from '../components/icons';
 import { ContextMenu, type ContextMenuItem } from '../components/context_menu';
@@ -188,11 +189,11 @@ export function PlaylistsPage() {
       </div>
       <ScanStatusBanner />
       {visible.length === 0 ? (
-        <p className="xe_empty-note">
+        <LibraryNote>
           {playlists.length === 0
             ? 'No playlists found. If you have any M3U, M3U8, or PLS files, rescan the library and they will show up here'
             : 'No playlists match...'}
-        </p>
+        </LibraryNote>
       ) : (
         <div className="xe_page__scroll" ref={scroll_ref}>
           <div className="xe_album-grid">
