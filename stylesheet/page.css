@@ -157,7 +157,7 @@ html:not(.xe_player-hidden) .xe_xebrine--player-top .xe_page__scroll {
   z-index: 4;
 }
 
-html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) :is(.xe_search-input, .xe_sort-select, .xe_sort-direction) {
+html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) :is(.xe_search-input, .xe_select, .xe_sort-direction) {
   background-color: color-mix(in srgb, var(--panel) 45%, transparent);
 }
 
@@ -165,7 +165,7 @@ html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__to
   background: color-mix(in srgb, var(--panel-2) 50%, transparent);
 }
 
-html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) :is(.xe_sort-select, .xe_sort-direction):hover,
+html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) :is(.xe_select, .xe_sort-direction):hover,
 html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) .xe_btn:not(.xe_btn--accent, .xe_btn--quiet, .xe_btn--armed):hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--panel-2) 80%, transparent);
 }
@@ -176,10 +176,6 @@ html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__to
 
 html:not(.xe_disable-transparency) .xe_page > :is(.xe_page__header, .xe_page__toolbar) .xe_btn--accent:not(.xe_btn--armed):hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 80%, transparent);
-}
-
-.xe_sort-select option {
-  background-color: var(--panel);
 }
 
 .xe_infinite-sentinel {

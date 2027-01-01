@@ -136,27 +136,77 @@
   color: #ff7a7a;
 }
 
-.xe_sort-select {
-  background-color: var(--panel);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa2b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5 12 15.5 18 9.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  background-size: 14px;
+input[type='checkbox'],
+input[type='radio'] {
   appearance: none;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 7px 30px 7px 12px;
-  outline: none;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--text-dim) 60%, transparent);
+  border-radius: 5px;
+  background: var(--panel);
   cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
-.xe_sort-select:hover {
-  background-color: var(--panel-2);
+input[type='radio'] {
+  border-radius: 50%;
 }
 
-.xe_sort-select:focus {
+input[type='checkbox']::before,
+input[type='radio']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 120ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+input[type='checkbox']::before {
+  clip-path: polygon(14% 44%, 0 60%, 40% 94%, 100% 20%, 84% 6%, 38% 64%);
+}
+
+input[type='radio']::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):hover:not(:disabled) {
   border-color: var(--accent-bright);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input:is([type='checkbox'], [type='radio']):checked {
+  border-color: var(--accent-bright);
+  background: var(--accent);
+}
+
+input:is([type='checkbox'], [type='radio']):checked::before {
+  opacity: 1;
+  transform: none;
+}
+
+input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+input:is([type='checkbox'], [type='radio']):disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: auto;
+  }
 }
 
 .xe_sort-control {

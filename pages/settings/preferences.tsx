@@ -1,10 +1,22 @@
 import { useState } from 'react';
 import { useSettings } from '../../context/settings_context';
+import { Select, type SelectOption } from '../../components/select';
 import { Slider } from '../../components/slider';
 import { PAGE_KEY_HINTS, PAGE_KEY_LABELS, PAGE_KEY_MODES, pageKeyLevel, pageKeyModeFromLevel } from '../../utils/page_keys';
 import { buildSearchUrl, ENGINE_GROUPS, engineKind, QUERY_TOKEN, SEARCH_ENGINES, type SearchEngineId } from '../../utils/search_engine';
 
 const SEARCH_PREVIEW = '4x4=12 by deadmau5';
+
+const ENGINE_OPTIONS: SelectOption<SearchEngineId>[] = [
+  ...ENGINE_GROUPS.flatMap((group) =>
+    SEARCH_ENGINES.filter((engine) => engineKind(engine.id) === group.kind).map((engine) => ({
+      value: engine.id,
+      label: engine.label,
+      group: group.label
+    }))
+  ),
+  { value: 'custom', label: 'Custom' }
+];
 
 export function PreferencesSettings({ show_heading }: { show_heading: boolean }) {
   const { settings, update } = useSettings();
@@ -24,25 +36,12 @@ export function PreferencesSettings({ show_heading }: { show_heading: boolean })
       {show_heading && <h2 className="xe_settings__category-heading">Main preferences</h2>}
       <section className="xe_settings__section">
         <h2>Default context menu search engine/source</h2>
-        <select
-          className="xe_sort-select"
-          aria-label="Context menu search engine/source"
+        <Select
           value={settings.searchEngine}
-          onChange={(e) => update({ searchEngine: e.target.value as SearchEngineId })}
-        >
-          {ENGINE_GROUPS.map((group) => (
-            <optgroup key={group.kind} label={group.label}>
-              {SEARCH_ENGINES.filter((engine) => engineKind(engine.id) === group.kind).map(
-                (engine) => (
-                  <option key={engine.id} value={engine.id}>
-                    {engine.label}
-                  </option>
-                )
-              )}
-            </optgroup>
-          ))}
-          <option value="custom">Custom</option>
-        </select>
+          onChange={(value) => update({ searchEngine: value })}
+          options={ENGINE_OPTIONS}
+          ariaLabel="Context menu search engine/source"
+        />
         {settings.searchEngine === 'custom' && (
           <>
             <input

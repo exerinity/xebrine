@@ -23,6 +23,31 @@
   user-select: none;
 }
 
+@supports selector(::-webkit-scrollbar) {
+  .xe_context-menu {
+    scrollbar-color: auto;
+  }
+}
+
+.xe_context-menu::-webkit-scrollbar {
+  width: 8px;
+}
+
+.xe_context-menu::-webkit-scrollbar-track {
+  margin: 6px 0;
+  background: transparent;
+}
+
+.xe_context-menu::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: color-mix(in srgb, var(--text) 24%, transparent) padding-box;
+}
+
+.xe_context-menu::-webkit-scrollbar-thumb:hover,
+.xe_context-menu::-webkit-scrollbar-thumb:active {
+  background: color-mix(in srgb, var(--text) 42%, transparent) padding-box;
+}
+
 .xe_disable-transparency .xe_context-menu {
   --xe-context-surface-raised: #202020;
   background: #151515;

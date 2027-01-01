@@ -55,6 +55,7 @@ import { LogoIcon, type IconProps } from './components/icons';
 import { NAV_LINKS, RADIO_NAV_LINKS, Sidebar } from './components/sidebar';
 import { PlayerBar } from './components/player_bar';
 import { FullscreenPlayer } from './components/fs_player';
+import { HelpModal } from './components/help_modal';
 import { ToastContainer } from './components/toast_container';
 import { SetupLeaveModal } from './components/setup_leave_modal';
 import { SidePanel, sidePanelShowsFullPage } from './components/side_panel';
@@ -355,6 +356,7 @@ function Shell() {
       />
       <ToastContainer />
       <SleepTimerFinishedModal />
+      <HelpModal on_navigate={() => setFullscreenOpen(false)} />
     </div>
   );
 }

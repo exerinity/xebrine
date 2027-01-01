@@ -31,7 +31,7 @@ interface ContextMenuProps {
 }
 
 const MARGIN = 8;
-const DRAG_SLOP = 8;
+export const DRAG_SLOP = 8;
 const SUBMENU_GAP = 4;
 const SUBMENU_HOVER_DELAY = 180;
 const SUBMENU_MOVE_DURATION = 170;

@@ -1,3 +1,5 @@
+import { isElectron } from '../../utils/electron';
+
 const HOTKEYS: { chords: string[][]; action: string }[] = [
   { chords: [['Space'], ['K']], action: 'Play / pause' },
   { chords: [['F']], action: 'Toggle the fullscreen player' },
@@ -21,7 +23,8 @@ const HOTKEYS: { chords: string[][]; action: string }[] = [
     chords: [['0 - 9'], ['Num 0 - 9']],
     action: 'Jump to 0 - 90% of the track (Shift nudges 5%; numpad with Num Lock on)'
   },
-  { chords: [['?']], action: 'Open this list' }
+  { chords: [['?']], action: 'Open this list' },
+  ...(isElectron ? [{ chords: [['F1']], action: 'Open the help window' }] : [])
 ];
 
 export function AboutHotkeys() {

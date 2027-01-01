@@ -1,4 +1,5 @@
 import { useSettings } from '../context/settings_context';
+import { Select } from './select';
 import { Slider } from './slider';
 import {
   EQ_BANDS,
@@ -19,6 +20,8 @@ import {
   normalize_preamp,
   suggested_preamp
 } from '../audio/eq';
+
+const PRESET_OPTIONS = ['Flat', ...Object.keys(EQ_PRESETS)].map((name) => ({ value: name, label: name }));
 
 export function Equalizer() {
   const { settings, update } = useSettings();
@@ -60,26 +63,15 @@ export function Equalizer() {
       </label>
 
       <div className="xe_eq__controls">
-        <label className="xe_eq__preset">
+        <div className="xe_eq__preset">
           <span>Preset</span>
-          <select
-            className="xe_eq__select"
+          <Select
             value={preset ?? 'Custom'}
-            onChange={(e) => applyPreset(e.target.value)}
-          >
-            {preset === null && (
-              <option value="Custom" disabled>
-                Custom
-              </option>
-            )}
-            <option value="Flat">Flat</option>
-            {Object.keys(EQ_PRESETS).map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={applyPreset}
+            options={PRESET_OPTIONS}
+            ariaLabel="Equalizer preset"
+          />
+        </div>
         <button
           type="button"
           className="xe_btn xe_btn--small xe_btn--quiet"

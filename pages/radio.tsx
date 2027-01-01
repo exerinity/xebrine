@@ -18,6 +18,7 @@ import { PauseIcon, PlayIcon, RadioIcon, SearchIcon } from '../components/icons'
 import { ContextMenu, type ContextMenuItem } from '../components/context_menu';
 import { RemoteCover } from '../components/cover_placeholder';
 import { Modal } from '../components/modal';
+import { Select } from '../components/select';
 import { Spinner } from '../components/spinner';
 import { radio_station_menu_items } from '../utils/radio_menu';
 import { radio_homepage, radio_location } from '../utils/radio_station';
@@ -680,31 +681,46 @@ export function Radio_page() {
       <div className="xe_page__scroll" ref={scroll_ref}>
         {tab === 'search' && (
           <div className="xe_radio-filters">
-            <select className="xe_sort-select" aria-label="Genre" value={tag} onChange={event => { set_tag(event.target.value); write_params({ tag: event.target.value }); }}>
-              <option value="">Any genre</option>
-              {genre_chips.map(item => (
-                <option key={item.name} value={item.name}>{item.name}</option>
-              ))}
-            </select>
-            <select className="xe_sort-select" aria-label="Country" value={country} onChange={event => { set_country(event.target.value); write_params({ country: event.target.value }); }}>
-              <option value="">Any country</option>
-              {country_chips.map(item => (
-                <option key={item.iso_3166_1 || item.name} value={item.iso_3166_1 || item.name}>
-                  {country_name(item.iso_3166_1) || item.name}
-                </option>
-              ))}
-            </select>
-            <select className="xe_sort-select" aria-label="Codec" value={codec} onChange={event => { set_codec(event.target.value); write_params({ codec: event.target.value }); }}>
-              <option value="">Any codec</option>
-              {filters.codecs.slice().sort((a, b) => b.stationcount - a.stationcount).slice(0, 40).map(item => (
-                <option key={item.name} value={item.name}>{item.name}</option>
-              ))}
-            </select>
-            <select className="xe_sort-select" aria-label="Bitrate" value={bitrate} onChange={event => { set_bitrate(event.target.value); write_params({ bitrate: event.target.value }); }}>
-              {BITRATES.map(item => (
-                <option key={item.value || 'any'} value={item.value}>{item.label}</option>
-              ))}
-            </select>
+            <Select
+              ariaLabel="Genre"
+              value={tag}
+              onChange={value => { set_tag(value); write_params({ tag: value }); }}
+              options={[
+                { value: '', label: 'Any genre' },
+                ...genre_chips.map(item => ({ value: item.name, label: item.name }))
+              ]}
+            />
+            <Select
+              ariaLabel="Country"
+              value={country}
+              onChange={value => { set_country(value); write_params({ country: value }); }}
+              options={[
+                { value: '', label: 'Any country' },
+                ...country_chips.map(item => ({
+                  value: item.iso_3166_1 || item.name,
+                  label: country_name(item.iso_3166_1) || item.name
+                }))
+              ]}
+            />
+            <Select
+              ariaLabel="Codec"
+              value={codec}
+              onChange={value => { set_codec(value); write_params({ codec: value }); }}
+              options={[
+                { value: '', label: 'Any codec' },
+                ...filters.codecs
+                  .slice()
+                  .sort((a, b) => b.stationcount - a.stationcount)
+                  .slice(0, 40)
+                  .map(item => ({ value: item.name, label: item.name }))
+              ]}
+            />
+            <Select
+              ariaLabel="Bitrate"
+              value={bitrate}
+              onChange={value => { set_bitrate(value); write_params({ bitrate: value }); }}
+              options={BITRATES}
+            />
             <label className="xe_radio-check">
               <input type="checkbox" checked={https_only} onChange={event => { set_https_only(event.target.checked); write_params({ https: event.target.checked }); }} />
               <span>HTTPS only</span>

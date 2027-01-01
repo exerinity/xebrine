@@ -457,6 +457,12 @@
   margin: 0;
 }
 
+.xe_help-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .xe_deep-search {
   display: flex;
   flex-direction: column;

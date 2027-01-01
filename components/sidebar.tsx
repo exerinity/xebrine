@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePlayer } from '../context/player';
 import { useLibrary } from '../context/library_context';
@@ -78,6 +78,46 @@ function loadWidth(): number {
   return Number.isFinite(n) ? clamp(n, MIN_WIDTH, MAX_WIDTH) : DEFAULT_WIDTH;
 }
 
+interface NavHighlightProps {
+  hovered_path: string | null;
+  pathname: string;
+}
+
+function NavHighlight({ hovered_path, pathname }: NavHighlightProps) {
+  const highlight_ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const highlight = highlight_ref.current;
+    const links = highlight?.parentElement;
+    if (!links || !highlight) return;
+    const target = hovered_path === null ? '[aria-current="page"]' : `[data-nav-path="${hovered_path}"]`;
+    const item = Array.from(links.querySelectorAll<HTMLElement>('.xe_nav__item--visible')).find(
+      (element) => element.matches(target) || element.querySelector(target)
+    );
+    if (!item) {
+      highlight.classList.remove('xe_nav__highlight--visible', 'xe_nav__highlight--ready');
+      return;
+    }
+
+    const place = () => {
+      highlight.style.height = `${item.offsetHeight}px`;
+      highlight.style.transform = `translate3d(0, ${item.offsetTop}px, 0)`;
+    };
+    highlight.classList.toggle(
+      'xe_nav__highlight--ready',
+      highlight.classList.contains('xe_nav__highlight--visible')
+    );
+    place();
+    highlight.classList.add('xe_nav__highlight--visible');
+
+    const observer = new ResizeObserver(place);
+    links.querySelectorAll('.xe_nav__item').forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [hovered_path, pathname]);
+
+  return <div ref={highlight_ref} className="xe_nav__highlight" aria-hidden="true" />;
+}
+
 interface SidebarProps {
   onOpenFullscreen?: () => void;
   page_key_cursor_path?: string | null;
@@ -106,6 +146,7 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
   const has_fullscreen = Boolean(current || radio_station);
   const [fullscreen_mounted, set_fullscreen_mounted] = useState(has_fullscreen);
   const [nav_transition, set_nav_transition] = useState<'entering' | 'leaving' | null>(null);
+  const [hovered_path, set_hovered_path] = useState<string | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${SMALL_SCREEN}px)`);
@@ -117,6 +158,8 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
   useEffect(() => {
     if (has_fullscreen) set_fullscreen_mounted(true);
   }, [has_fullscreen]);
+
+  useEffect(() => set_hovered_path(null), [pathname]);
 
   const collapsed = smallScreen || navWidth <= COLLAPSE_AT;
   const width = smallScreen ? RAIL_WIDTH : navWidth;
@@ -579,82 +622,89 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
           {!collapsed && <span className="xe_nav__logo-wordmark">Xebrine</span>}
         </NavLink>
       </div>
-      {nav_links.map((link) => {
-        const radio_link = RADIO_NAV_LINKS.some(item => item.path === link.path);
-        const visible = radio_link ? radio_mode : !radio_mode || common_links.includes(link);
-        const swapping_link = radio_link || regular_radio_replacements.includes(link);
-        const animate_in =
-          swapping_link &&
-          ((nav_transition === 'entering' && radio_link) ||
-            (nav_transition === 'leaving' && !radio_link));
-        const animate_out =
-          swapping_link &&
-          ((nav_transition === 'leaving' && radio_link) ||
-            (nav_transition === 'entering' && !radio_link));
-        const to = link.path === '/search' && radio_mode ? '/radio/search' : link.path;
-        return (
-          <div
-            key={link.path}
-            className={`xe_nav__item${visible ? ' xe_nav__item--visible' : ''}${animate_in ? ' xe_nav__item--animate-in' : ''}${animate_out ? ' xe_nav__item--animate-out' : ''}`}
-            aria-hidden={!visible}
-          >
-            <NavLink
-              to={to}
-              end={radio_link || link.path === '/radio' || (link.path === '/search' && radio_mode)}
-              className={({ isActive }) =>
-                `xe_nav__link${isActive ? ' xe_nav__link--active' : ''}${page_key_cursor_path === to ? ' xe_nav__link--cursor' : ''}`
-              }
-              tabIndex={visible ? undefined : -1}
-              title={
-                link.path === '/remote' && hasRemoteStatus
-                  ? remoteWaiting > 0
-                    ? `${remoteWaiting} device${remoteWaiting === 1 ? '' : 's'} waiting for approval`
-                    : `Remote session running (${remote.controllers.length} connected)`
-                  : collapsed
-                    ? link.label
-                    : undefined
-              }
-              draggable={false}
-              onContextMenu={(event) => {
-                if (link.path === '/remote') {
-                  event.preventDefault();
-                  setRemoteMenu({ x: event.clientX, y: event.clientY });
-                  return;
-                }
-                if (link.path === '/queue') {
-                  event.preventDefault();
-                  setQueueMenu({ x: event.clientX, y: event.clientY });
-                  return;
-                }
-                if (link.path !== '/settings') return;
-                event.preventDefault();
-                setSettingsMenu({ x: event.clientX, y: event.clientY });
+      <div className="xe_nav__links" onPointerLeave={() => set_hovered_path(null)}>
+        <NavHighlight hovered_path={hovered_path} pathname={pathname} />
+        {nav_links.map((link) => {
+          const radio_link = RADIO_NAV_LINKS.some(item => item.path === link.path);
+          const visible = radio_link ? radio_mode : !radio_mode || common_links.includes(link);
+          const swapping_link = radio_link || regular_radio_replacements.includes(link);
+          const animate_in =
+            swapping_link &&
+            ((nav_transition === 'entering' && radio_link) ||
+              (nav_transition === 'leaving' && !radio_link));
+          const animate_out =
+            swapping_link &&
+            ((nav_transition === 'leaving' && radio_link) ||
+              (nav_transition === 'entering' && !radio_link));
+          const to = link.path === '/search' && radio_mode ? '/radio/search' : link.path;
+          return (
+            <div
+              key={link.path}
+              className={`xe_nav__item${visible ? ' xe_nav__item--visible' : ''}${animate_in ? ' xe_nav__item--animate-in' : ''}${animate_out ? ' xe_nav__item--animate-out' : ''}`}
+              data-nav-path={link.path}
+              aria-hidden={!visible}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') set_hovered_path(link.path);
               }}
             >
-              <span className="xe_nav__link-content">
-                <link.icon size={16} />
-                {!collapsed && link.label}
-              </span>
-              {link.path === '/queue' &&
-                queue.length > 0 &&
-                (collapsed ? (
-                  <span className="xe_nav__dot" />
-                ) : (
-                  <span className="xe_nav__badge">{queue.length}</span>
-                ))}
-              {link.path === '/remote' &&
-                hasRemoteStatus &&
-                (collapsed ? (
-                  <span className="xe_nav__dot" />
-                ) : (
-                  <span className="xe_nav__badge">
-                    {remoteWaiting > 0 ? remoteWaiting : remote.controllers.length || '!'}
-                  </span>
-                ))}
-            </NavLink>
-          </div>
-        );
-      })}
+              <NavLink
+                to={to}
+                end={radio_link || link.path === '/radio' || (link.path === '/search' && radio_mode)}
+                className={({ isActive }) =>
+                  `xe_nav__link${isActive ? ' xe_nav__link--active' : ''}${page_key_cursor_path === to ? ' xe_nav__link--cursor' : ''}`
+                }
+                tabIndex={visible ? undefined : -1}
+                title={
+                  link.path === '/remote' && hasRemoteStatus
+                    ? remoteWaiting > 0
+                      ? `${remoteWaiting} device${remoteWaiting === 1 ? '' : 's'} waiting for approval`
+                      : `Remote session running (${remote.controllers.length} connected)`
+                    : collapsed
+                      ? link.label
+                      : undefined
+                }
+                draggable={false}
+                onContextMenu={(event) => {
+                  if (link.path === '/remote') {
+                    event.preventDefault();
+                    setRemoteMenu({ x: event.clientX, y: event.clientY });
+                    return;
+                  }
+                  if (link.path === '/queue') {
+                    event.preventDefault();
+                    setQueueMenu({ x: event.clientX, y: event.clientY });
+                    return;
+                  }
+                  if (link.path !== '/settings') return;
+                  event.preventDefault();
+                  setSettingsMenu({ x: event.clientX, y: event.clientY });
+                }}
+              >
+                <span className="xe_nav__link-content">
+                  <link.icon size={16} />
+                  {!collapsed && link.label}
+                </span>
+                {link.path === '/queue' &&
+                  queue.length > 0 &&
+                  (collapsed ? (
+                    <span className="xe_nav__dot" />
+                  ) : (
+                    <span className="xe_nav__badge">{queue.length}</span>
+                  ))}
+                {link.path === '/remote' &&
+                  hasRemoteStatus &&
+                  (collapsed ? (
+                    <span className="xe_nav__dot" />
+                  ) : (
+                    <span className="xe_nav__badge">
+                      {remoteWaiting > 0 ? remoteWaiting : remote.controllers.length || '!'}
+                    </span>
+                  ))}
+              </NavLink>
+            </div>
+          );
+        })}
+      </div>
       {fullscreen_mounted && (
         <div className="xe_nav__fullscreen-slot">
           <button

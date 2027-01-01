@@ -1,4 +1,5 @@
 import { SortAscendingIcon, SortDescendingIcon } from './icons';
+import { Select } from './select';
 
 export interface SortOption<T extends string> {
   value: T;
@@ -24,18 +25,7 @@ export function SortSelect<T extends string>({
 }: SortSelectProps<T>) {
   return (
     <div className="xe_sort-control">
-      <select
-        className="xe_sort-select"
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        aria-label="Sort by"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <Select value={value} onChange={onChange} options={options} ariaLabel="Sort by" />
       {direction && onDirectionChange && (
         <button
           type="button"

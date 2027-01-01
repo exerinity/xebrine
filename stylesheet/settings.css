@@ -131,8 +131,7 @@
 }
 
 .xe_settings__radio input {
-  margin-top: 3px;
-  accent-color: var(--accent);
+  margin-top: 1px;
 }
 
 .xe_settings__radio strong {
@@ -148,7 +147,7 @@
   font-size: 13px;
 }
 
-.xe_settings__geo-country .xe_eq__select {
+.xe_settings__geo-country .xe_select {
   width: fit-content;
   min-width: 220px;
 }
@@ -343,27 +342,6 @@
   gap: 5px;
   color: var(--text-dim);
   font-size: 13px;
-}
-
-.xe_eq__select {
-  appearance: none;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 7px 28px 7px 10px;
-  font-size: 13px;
-  cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
-    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
-  background-position: calc(100% - 15px) center, calc(100% - 10px) center;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-}
-
-.xe_eq__select:focus-visible {
-  outline: none;
-  border-color: var(--accent);
 }
 
 .xe_eq__levels {

@@ -20,6 +20,7 @@ import type { ScrobbleIgnoreRules } from '../utils/scrobble_rules';
 import { toast } from '../utils/toast';
 import { LastfmIcon, LogoIcon, RefreshIcon } from './icons';
 import { Spinner } from './spinner';
+import { Select } from './select';
 import { Slider } from './slider';
 import { CoverModal } from './cover_modal';
 import { LASTFM_COUNTRIES } from '../utils/countries';
@@ -266,22 +267,19 @@ export function ScrobblingSettings() {
           />
           <span>Share my country to power the geo trending section</span>
         </label>
-        <label className="xe_settings__geo-country">
+        <div className="xe_settings__geo-country">
           <span>If you don't want to send your country, you can select any here:</span>
-          <select
-            className="xe_eq__select"
+          <Select
             value={settings.lastfmGeoCountry}
             disabled={!settings.lastfmAmenities}
-            onChange={(event) => update({ lastfmGeoCountry: event.target.value })}
-          >
-            <option value="">
-              Estimate from timezone{estimatedCountry ? ` (${estimatedCountry})` : ''}
-            </option>
-            {LASTFM_COUNTRIES.map((country) => (
-              <option value={country.code} key={country.code}>{country.name}</option>
-            ))}
-          </select>
-        </label>
+            onChange={(value) => update({ lastfmGeoCountry: value })}
+            options={[
+              { value: '', label: `Estimate from timezone${estimatedCountry ? ` (${estimatedCountry})` : ''}` },
+              ...LASTFM_COUNTRIES.map((country) => ({ value: country.code, label: country.name }))
+            ]}
+            ariaLabel="Trending country"
+          />
+        </div>
         <div className="xe_settings__geo-limit">
           <span>Trending chart search depth</span>
           <div className="xe_settings__slider-row">

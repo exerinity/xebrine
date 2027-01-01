@@ -15,8 +15,7 @@
   padding-bottom: 8px;
 }
 
-.xe_radio-filters .xe_sort-select {
-  width: auto;
+.xe_radio-filters .xe_select {
   min-width: 140px;
 }
 
@@ -27,10 +26,6 @@
   color: var(--text-dim);
   font-size: 13px;
   cursor: pointer;
-}
-
-.xe_radio-check input {
-  accent-color: var(--accent);
 }
 
 .xe_radio-chips {

@@ -252,10 +252,6 @@
   font-size: 12px;
 }
 
-.xe_lrclib-search__filter input {
-  accent-color: var(--accent);
-}
-
 .xe_lrclib-search__result-list {
   display: flex;
   flex-direction: column;
