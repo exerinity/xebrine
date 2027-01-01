@@ -14,7 +14,7 @@ document.addEventListener('dragstart', (event) => {
 const removeButtonRipples = installButtonRipples();
 if (import.meta.hot) import.meta.hot.dispose(removeButtonRipples);
 
-createRoot(document.getElementById('xebrine')!).render(
+createRoot(document.getElementById('react-root')!).render(
   <StrictMode>
     <BrowserRouter>
       <App />
