@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react';
 import { usePlayer } from '../context/player';
+import { useSettings } from '../context/settings_context';
+import { useWaveform } from '../hooks/waveform';
+import { waveform_decibels } from '../audio/waveform';
 import { formatTime, parseSeekInput } from '../utils/format';
 import { Slider } from './slider';
 import { Modal } from './modal';
@@ -18,11 +21,14 @@ function loadTimeMode(): TimeMode {
 
 export function Scrubber() {
   const { currentTime, duration, seek, current, radio_station, guess } = usePlayer();
+  const { settings } = useSettings();
+  const waveform_style = settings.playerBarSliderStyle === 'waveform';
+  const waveform = useWaveform(waveform_style && !radio_station && !guess ? current?.track ?? null : null);
   const [dragValue, setDragValue] = useState<number | null>(null);
   const [timeMode, setTimeMode] = useState<TimeMode>(loadTimeMode);
   const [seekModalOpen, setSeekModalOpen] = useState(false);
   const [seekInput, setSeekInput] = useState('');
-  const [hover, set_hover] = useState<{ x: number; time: number } | null>(null);
+  const [hover, set_hover] = useState<{ x: number; fraction: number } | null>(null);
   const slider_wrap_ref = useRef<HTMLDivElement | null>(null);
   const [context_menu, set_context_menu] = useState<{ x: number; y: number } | null>(null);
 
@@ -55,7 +61,7 @@ export function Scrubber() {
     const rect = slider_wrap_ref.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || !current || radio_station || duration <= 0) return;
     const x = Math.min(rect.width, Math.max(0, clientX - rect.left));
-    set_hover({ x, time: (x / rect.width) * duration });
+    set_hover({ x, fraction: x / rect.width });
   };
   const context_menu_items: ContextMenuItem[] = [
     {
@@ -94,9 +100,11 @@ export function Scrubber() {
             setDragValue(null);
           }}
           wheelStep={5}
+          hoverAt={hover ? hover.fraction * duration : undefined}
+          waveform={waveform}
           disabled={!current}
           ariaLabel="Seek"
-          className="xe_scrubber__slider"
+          className={`xe_scrubber__slider${waveform_style ? ' xe_scrubber__slider--waveform' : ''}`}
           onContextMenu={
             current && !radio_station
               ? (e) => {
@@ -107,8 +115,12 @@ export function Scrubber() {
           }
         />
         {hover && (
-          <span className="xe_scrubber__tooltip" style={{ left: hover.x }}>
-            {formatTime(hover.time)}
+          <span
+            className={`xe_scrubber__tooltip${settings.playerBarSliderPosition === 'above' ? ' xe_scrubber__tooltip--under' : ''}`}
+            style={{ left: hover.x }}
+          >
+            {formatTime(hover.fraction * duration)} ({Math.round(hover.fraction * 100)}%)
+            {waveform && waveform !== 'loading' && ` ${waveform_decibels(waveform, hover.fraction)}`}
           </span>
         )}
       </div>

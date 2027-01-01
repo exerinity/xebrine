@@ -185,6 +185,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         const kept = mode === 'new' || aborted || !complete ? unseen : [];
         await dbWriteBatch('tracks', changedTracks, removedTrackIds);
         await dbWriteBatch('analysis', [], removedTrackIds);
+        await dbWriteBatch('waveforms', [], removedTrackIds);
         const folderResult = mode === 'new' ? [...folderTracks, ...scanned] : [...scanned, ...kept];
         const nextTracks = [
           ...tracksRef.current.filter((track) => track.folderId !== folder.id),
@@ -304,6 +305,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     const removedTrackIds = all.filter((t) => t.folderId === folderId).map((t) => t.id);
     await dbWriteBatch('tracks', [], removedTrackIds);
     await dbWriteBatch('analysis', [], removedTrackIds);
+    await dbWriteBatch('waveforms', [], removedTrackIds);
     const folderPlaylists = playlistsRef.current.filter((playlist) => playlist.folderId === folderId);
     await dbWriteBatch('playlists', [], folderPlaylists.map((playlist) => playlist.id));
     setFolders((prev) => prev.filter((f) => f.id !== folderId));

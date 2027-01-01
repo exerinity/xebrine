@@ -22,6 +22,11 @@ export const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] 
   { label: 'Maximum', blur: 120, saturate: 3 }
 ];
 
+const PREVIEW_WAVEFORM = Float32Array.from(
+  { length: 200 },
+  (_, index) => Math.abs(Math.sin(index / 22)) * (0.6 + 0.4 * Math.abs(Math.sin(index * 1.7)))
+);
+
 function Segmented<T extends string>({ label, value, options, onChange }: {
   label: string;
   value: T;
@@ -85,11 +90,18 @@ export function PlayerBarSettings() {
   const sample_artist = sample ? displayArtist(sample) : 'Artist';
   const sample_album = sample ? sample.album : 'Album';
   const compact = settings.playerBarLayout === 'compact';
+  const waveform_style = settings.playerBarSliderStyle === 'waveform';
   const preview_scrubber = (
     <div className="xe_player-bar__scrubber-slot">
       <div className="xe_scrubber">
         <span className="xe_scrubber__time">1:24</span>
-        <Slider value={0.38} max={1} onChange={() => {}} className="xe_scrubber__slider" />
+        <Slider
+          value={0.38}
+          max={1}
+          onChange={() => {}}
+          waveform={waveform_style ? PREVIEW_WAVEFORM : null}
+          className={`xe_scrubber__slider${waveform_style ? ' xe_scrubber__slider--waveform' : ''}`}
+        />
         <span className="xe_scrubber__time xe_scrubber__time--total">3:42</span>
       </div>
     </div>
@@ -234,6 +246,15 @@ export function PlayerBarSettings() {
           value={settings.playerBarSliderPosition}
           options={[{ value: 'above', label: 'Above controls' }, { value: 'below', label: 'Below controls' }]}
           onChange={(v) => update({ playerBarSliderPosition: v })}
+        />
+      </div>
+      <div className="xe_settings__row">
+        <span className="xe_settings__row-label">Slider style</span>
+        <Segmented
+          label="Player bar slider style"
+          value={settings.playerBarSliderStyle}
+          options={[{ value: 'waveform', label: 'Waveform' }, { value: 'line', label: 'Line' }]}
+          onChange={(v) => update({ playerBarSliderStyle: v })}
         />
       </div>
       <div className="xe_settings__row">

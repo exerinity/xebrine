@@ -412,6 +412,21 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
           ]
         },
         {
+          label: 'Slider style',
+          submenu: [
+            {
+              label: 'Waveform',
+              checked: settings.playerBarSliderStyle === 'waveform',
+              onSelect: () => update({ playerBarSliderStyle: 'waveform' })
+            },
+            {
+              label: 'Line',
+              checked: settings.playerBarSliderStyle === 'line',
+              onSelect: () => update({ playerBarSliderStyle: 'line' })
+            }
+          ]
+        },
+        {
           label: 'Layout',
           submenu: [
             {

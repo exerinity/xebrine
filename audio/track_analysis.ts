@@ -3,7 +3,7 @@ import type { TrackAnalysis } from './bpm_types';
 
 const ANALYSIS_VERSION = 1;
 const ANALYSIS_SAMPLE_RATE = 22050;
-const MAX_ANALYZE_SECONDS = 900;
+export const MAX_ANALYZE_SECONDS = 900;
 
 interface StoredAnalysis extends TrackAnalysis {
   track_id: string;
@@ -48,7 +48,7 @@ function get_worker(): Worker {
   return worker;
 }
 
-async function decode_mono(file: File): Promise<Float32Array> {
+export async function decode_mono(file: File): Promise<Float32Array> {
   const array_buffer = await file.arrayBuffer();
   const context = new OfflineAudioContext(1, 1, ANALYSIS_SAMPLE_RATE);
   const audio_buffer = await context.decodeAudioData(array_buffer);

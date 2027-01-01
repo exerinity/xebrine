@@ -1,6 +1,8 @@
 import { useRef, type MouseEvent, type PointerEvent } from 'react';
 import { clamp } from '../utils/format';
 import { useWheel } from '../hooks/wheel';
+import type { WaveformLevels } from '../hooks/waveform';
+import { Waveform } from './waveform';
 
 interface SliderProps {
   value: number;
@@ -10,6 +12,8 @@ interface SliderProps {
   onCommit?(value: number): void;
   wheelStep?: number;
   markAt?: number;
+  hoverAt?: number;
+  waveform?: WaveformLevels | null;
   resetTo?: number;
   onContextMenu?: (e: MouseEvent<HTMLDivElement>) => void;
   disabled?: boolean;
@@ -25,6 +29,8 @@ export function Slider({
   onCommit,
   wheelStep,
   markAt,
+  hoverAt,
+  waveform,
   resetTo,
   onContextMenu,
   disabled,
@@ -37,6 +43,7 @@ export function Slider({
 
   const range = max - min || 1;
   const fraction = clamp((value - min) / range, 0, 1);
+  const hover_fraction = hoverAt === undefined ? 0 : clamp((hoverAt - min) / range, 0, 1);
   const commit = onCommit ?? onChange;
 
   const valueFromEvent = (clientX: number): number => {
@@ -95,8 +102,17 @@ export function Slider({
             })
       }
     >
-      <div className="xe_slider__track">
-        <div className="xe_slider__fill" style={{ width: `${fraction * 100}%` }} />
+      <div className={`xe_slider__track${waveform ? ' xe_slider__track--waveform' : ''}`}>
+        {waveform ? (
+          <Waveform levels={waveform} fraction={fraction} hover_fraction={hover_fraction} />
+        ) : (
+          <>
+            {hoverAt !== undefined && (
+              <div className="xe_slider__hover" style={{ width: `${hover_fraction * 100}%` }} />
+            )}
+            <div className="xe_slider__fill" style={{ width: `${fraction * 100}%` }} />
+          </>
+        )}
         {markAt !== undefined && (
           <div
             className="xe_slider__mark"

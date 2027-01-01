@@ -709,6 +709,22 @@ export function PlayerBar({
           onSelect: () => update({ playerBarSliderPosition: 'below' })
         }
       ]
+    },
+    {
+      label: 'Scrubber style',
+      icon: <VisualizerIcon size={CONTEXT_MENU_ICON} />,
+      submenu: [
+        {
+          label: 'Waveform',
+          checked: settings.playerBarSliderStyle === 'waveform',
+          onSelect: () => update({ playerBarSliderStyle: 'waveform' })
+        },
+        {
+          label: 'Line',
+          checked: settings.playerBarSliderStyle === 'line',
+          onSelect: () => update({ playerBarSliderStyle: 'line' })
+        }
+      ]
     }
   ];
   const scrubber = (

@@ -32,7 +32,8 @@ import {
 export type PlayerBarPosition = 'top' | 'bottom';
 export type PlayerBarSidebarPosition = 'below' | 'aside';
 export type PlayerBarSliderPosition = 'above' | 'below';
-export type PlayerBarLayout = 'compact' | 'comfortable';
+export type PlayerBarSliderStyle = 'waveform' | 'line';
+export type PlayerBarLayout ='compact' | 'comfortable';
 export type FullscreenPlayerStyle = 'maximal' | 'minimal';
 export type FullscreenMinimalPanel = 'lyrics' | 'queue' | 'off';
 export type FullscreenMovement ='none' | 'ken_burns' | 'rotation' | 'duration';
@@ -63,6 +64,7 @@ export interface Settings {
   playerBarSidebarPosition: PlayerBarSidebarPosition;
   playerBarAsideIncludesSidePanel: boolean;
   playerBarSliderPosition: PlayerBarSliderPosition;
+  playerBarSliderStyle: PlayerBarSliderStyle;
   playerBarLayout: PlayerBarLayout;
   showAutoMixPill: boolean;
   showSleepTimerPill: boolean;
@@ -129,6 +131,7 @@ export const DEFAULT_SETTINGS: Settings = {
   playerBarSidebarPosition: 'below',
   playerBarAsideIncludesSidePanel: false,
   playerBarSliderPosition: 'below',
+  playerBarSliderStyle: 'waveform',
   playerBarLayout: 'comfortable',
   showAutoMixPill: true,
   showSleepTimerPill: true,
@@ -223,6 +226,7 @@ function loadSettings(): Settings {
       playerBarSidebarPosition: merged.playerBarSidebarPosition === 'aside' ? 'aside' : 'below',
       playerBarAsideIncludesSidePanel: merged.playerBarAsideIncludesSidePanel === true,
       playerBarSliderPosition: merged.playerBarSliderPosition === 'above' ? 'above' : 'below',
+      playerBarSliderStyle: merged.playerBarSliderStyle === 'line' ? 'line' : 'waveform',
       playerBarLayout: merged.playerBarLayout === 'compact' ? 'compact' : 'comfortable',
       fsPlayerStyle: merged.fsPlayerStyle === 'minimal' ? 'minimal' : 'maximal',
       fsMinimalPanel:
