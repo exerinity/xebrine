@@ -35,7 +35,7 @@ export function AboutInfo() {
 
       <p className="xe_about__lead">
         <strong>Xebrine</strong> ("zeh-brine") is a highly customizable power-user desktop-focused
-        PWA music and radio player designed for larger music collections and long listening sessions. Made in React by <a href="https://exerinity.com" target="_blank">exerinity</a>.
+        PWA music and radio player designed for larger music collections and long listening sessions. Made with React by <a href="https://exerinity.com" target="_blank">exerinity</a>.
       </p>
 
       <p className="xe_about__lead">
