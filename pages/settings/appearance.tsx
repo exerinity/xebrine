@@ -10,7 +10,7 @@ import { SCROBBLE_STATUS_LABEL } from '../../utils/scrobble_status';
 import { useSettings } from '../../context/settings_context';
 import { CoverPlaceholder } from '../../components/cover_placeholder';
 import { Slider } from '../../components/slider';
-import { AutoMixIcon, AutoPlayIcon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, ShuffleIcon, VolumeIcon } from '../../components/icons';
+import { AutoMixIcon, AutoPlayIcon, Forward10Icon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, Rewind10Icon, ShuffleIcon, VolumeIcon } from '../../components/icons';
 import { FS_BG_PRESETS, THEMES } from '../../utils/themes';
 import { KEN_BURNS_DEFAULT_INTENSITY, KEN_BURNS_MAX_INTENSITY, KEN_BURNS_MIN_INTENSITY } from '../../hooks/ken_burns';
 
@@ -86,7 +86,10 @@ export function PlayerBarSettings() {
   const preview_scrubber = (
     <div className="xe_player-bar__scrubber-slot">
       <div className="xe_scrubber">
-        <span className="xe_scrubber__time">1:24</span>
+        <div className="xe_scrubber__times">
+          <span className="xe_scrubber__percent">38%</span>
+          <span className="xe_scrubber__time">1:24</span>
+        </div>
         <Slider
           value={0.38}
           max={1}
@@ -94,7 +97,10 @@ export function PlayerBarSettings() {
           waveform={waveform_style ? PREVIEW_WAVEFORM : null}
           className={`xe_scrubber__slider${waveform_style ? ' xe_scrubber__slider--waveform' : ''}`}
         />
-        <span className="xe_scrubber__time xe_scrubber__time--total">3:42</span>
+        <div className="xe_scrubber__times xe_scrubber__times--total">
+          <span className="xe_scrubber__time">3:42</span>
+          <span className="xe_scrubber__percent">62%</span>
+        </div>
       </div>
     </div>
   );
@@ -174,13 +180,13 @@ export function PlayerBarSettings() {
             <div className="xe_player-bar__center">
               {settings.playerBarSliderPosition === 'above' && preview_scrubber}
               <div className="xe_player-bar__controls">
-                <span className="xe_player-bar__percent">38%</span>
+                <span className="xe_icon-btn"><Rewind10Icon size={18} /></span>
                 <span className="xe_icon-btn"><ShuffleIcon size={18} /></span>
                 <span className="xe_icon-btn"><PrevIcon size={20} /></span>
                 <span className="xe_icon-btn xe_icon-btn--primary"><PauseIcon size={22} /></span>
                 <span className="xe_icon-btn"><NextIcon size={20} /></span>
                 <span className="xe_icon-btn"><RepeatIcon size={18} /></span>
-                <span className="xe_player-bar__percent">62%</span>
+                <span className="xe_icon-btn"><Forward10Icon size={18} /></span>
               </div>
               {settings.playerBarSliderPosition === 'below' && preview_scrubber}
             </div>

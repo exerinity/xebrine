@@ -183,7 +183,7 @@ html.xe_vt-player-bar::view-transition-new(xe_player-bar) {
 
 .xe_player-bar--fullscreen .xe_player-bar__subtitle,
 .xe_player-bar--fullscreen .xe_scrubber__time,
-.xe_player-bar--fullscreen .xe_player-bar__percent,
+.xe_player-bar--fullscreen .xe_scrubber__percent,
 .xe_player-bar--fullscreen .xe_player-bar__volume-label,
 .xe_player-bar--fullscreen .xe_automix-pill {
   color: rgba(255, 255, 255, 0.7);
@@ -909,16 +909,6 @@ html.xe_vt-player-bar::view-transition-new(xe_player-bar) {
   transition: width 220ms ease, height 220ms ease;
 }
 
-.xe_player-bar__percent {
-  color: var(--text-dim);
-  font-size: 13px;
-  font-family: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  min-width: 28px;
-  text-align: center;
-  display: inline-block;
-  font-weight: 550;
-}
-
 .xe_scrubber {
   display: flex;
   align-items: center;
@@ -935,26 +925,31 @@ html.xe_vt-player-bar::view-transition-new(xe_player-bar) {
   will-change: transform, opacity;
 }
 
-.xe_scrubber__time {
-  flex: 0 0 7ch;
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.xe_scrubber__times {
+  flex: 0 0 calc(7ch + 36px);
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
   color: var(--text-dim);
   font: 600 12px/14px 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   white-space: nowrap;
+}
+
+.xe_scrubber__times--total {
+  justify-content: flex-start;
+}
+
+.xe_scrubber__time {
+  color: var(--text-dim);
   transition: color 150ms ease;
 }
 
-.xe_scrubber__time:not(.xe_scrubber__time--total) {
-  text-align: right;
-}
-
-.xe_scrubber__time--total {
-  text-align: left;
+.xe_scrubber__percent {
+  font-size: 11px;
+  opacity: 0.75;
 }
 
 button.xe_scrubber__time {
@@ -2368,10 +2363,14 @@ button.xe_scrubber__time:not(:disabled):hover {
   }
 
   .xe_player-bar__controls {
-    gap: 16px;
+    gap: clamp(0px, calc((100vw - 316px) / 6), 16px);
   }
 
-  .xe_player-bar__percent {
+  .xe_scrubber__times {
+    flex-basis: 7ch;
+  }
+
+  .xe_scrubber__percent {
     display: none;
   }
 

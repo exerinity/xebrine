@@ -35,6 +35,7 @@ import {
   ChevronRightIcon,
   CopyIcon,
   ExternalLinkIcon,
+  Forward10Icon,
   GridIcon,
   HeartIcon,
   LastfmMarkIcon,
@@ -48,6 +49,7 @@ import {
   PrevIcon,
   RepeatIcon,
   RepeatOneIcon,
+  Rewind10Icon,
   LastfmIcon,
   MoreIcon,
   SidePanelIcon,
@@ -164,6 +166,8 @@ export function PlayerBar({
     playNow,
     next,
     prev,
+    seek,
+    get_playback_time,
     enqueueNext,
     enqueueEnd,
     setVolume,
@@ -246,15 +250,11 @@ export function PlayerBar({
   const boostTier = volumeBoostTier(volume);
   const boosted = boostTier > 0;
   const elapsedProgress = duration > 0 ? (currentTime / duration) * 100 : 0;
-  const elapsedPercent = Math.round(elapsedProgress);
   const playlist_detail_should_show_album =
     Boolean(playlist_source) &&
     !playlist_detail_hovered &&
     duration > 0 &&
     Math.floor(elapsedProgress / 8) % 2 === 1;
-  const remainingPercent = 100 - elapsedPercent;
-  const elapsedLabel = radio_station ? 'LIVE' : track ? `${elapsedPercent}%` : '--%';
-  const remainingLabel = radio_station ? '' : track ? `${remainingPercent}%` : '--%';
   const collapsedTools = collapsedSecondaryTools(
     volumeControlsWidth,
     Boolean(lastfm),
@@ -741,6 +741,10 @@ export function PlayerBar({
       ]
     }
   ];
+  const jump = (seconds: number) => {
+    const target = get_playback_time() + seconds;
+    seek(Math.max(0, Math.min(duration || target, target)));
+  };
   const scrubber = (
     <div key="scrubber" ref={scrubberSlotRef} className="xe_player-bar__scrubber-slot">
       <Scrubber />
@@ -1142,9 +1146,15 @@ export function PlayerBar({
         <div className="xe_player-bar__center">
           {settings.playerBarSliderPosition === 'above' && scrubber}
           <div className="xe_player-bar__controls">
-            <span className="xe_player-bar__percent" aria-hidden="true" title="Percent elapsed">
-              {elapsedLabel}
-            </span>
+            <button
+              type="button"
+              className="xe_icon-btn"
+              onClick={() => jump(-10)}
+              title="Back 10 seconds"
+              disabled={!track}
+            >
+              <Rewind10Icon size={18} />
+            </button>
             <button
               type="button"
               className={`xe_icon-btn${shuffled ? ' xe_icon-btn--active' : ''}`}
@@ -1185,9 +1195,15 @@ export function PlayerBar({
             >
               {repeatMode === 'one' ? <RepeatOneIcon size={18} /> : <RepeatIcon size={18} />}
             </button>
-            <span className="xe_player-bar__percent" aria-hidden="true" title="Percent remaining">
-              {remainingLabel}
-            </span>
+            <button
+              type="button"
+              className="xe_icon-btn"
+              onClick={() => jump(10)}
+              title="Forward 10 seconds"
+              disabled={!track}
+            >
+              <Forward10Icon size={18} />
+            </button>
           </div>
           {settings.playerBarSliderPosition === 'below' && scrubber}
         </div>

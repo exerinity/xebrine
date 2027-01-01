@@ -57,6 +57,8 @@ export function Scrubber() {
     : timeMode === 'elapsed'
       ? formatTime(duration)
       : `-${formatTime(Math.max(0, duration - shown))}`;
+  const elapsed_percent = duration > 0 ? Math.min(100, Math.round((shown / duration) * 100)) : 0;
+  const percent_label = (percent: number) => radio_station ? '' : current ? `${percent}%` : '--%';
   const track_hover = (clientX: number) => {
     const rect = slider_wrap_ref.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || !current || radio_station || duration <= 0) return;
@@ -84,7 +86,12 @@ export function Scrubber() {
 
   return (
     <div className="xe_scrubber">
-      <span className="xe_scrubber__time">{current ? formatTime(shown) : '-:--'}</span>
+      <div className="xe_scrubber__times">
+        <span className="xe_scrubber__percent" aria-hidden="true" title="Percent elapsed">
+          {percent_label(elapsed_percent)}
+        </span>
+        <span className="xe_scrubber__time">{current ? formatTime(shown) : '-:--'}</span>
+      </div>
       <div
         ref={slider_wrap_ref}
         className="xe_scrubber__slider-wrap"
@@ -124,15 +131,20 @@ export function Scrubber() {
           </span>
         )}
       </div>
-      <button
-        type="button"
-        className="xe_scrubber__time xe_scrubber__time--total"
-        onClick={toggleTimeMode}
-        disabled={!!radio_station || !!guess}
-        title={radio_station ? 'Live radio cannot be seeked' : 'Toggle duration / remaining'}
-      >
-        {durationLabel}
-      </button>
+      <div className="xe_scrubber__times xe_scrubber__times--total">
+        <button
+          type="button"
+          className="xe_scrubber__time"
+          onClick={toggleTimeMode}
+          disabled={!!radio_station || !!guess}
+          title={radio_station ? 'Live radio cannot be seeked' : 'Toggle duration / remaining'}
+        >
+          {durationLabel}
+        </button>
+        <span className="xe_scrubber__percent" aria-hidden="true" title="Percent remaining">
+          {percent_label(100 - elapsed_percent)}
+        </span>
+      </div>
       {seekModalOpen && (
         <Modal title="Set playback time" onClose={() => setSeekModalOpen(false)}>
           <form
