@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "dev:remote-thin": "npm run dev --prefix xebremote",
-    "build:remote-thin": "npm run build --prefix xebremote"
+    "build:remote-thin": "npm run build --prefix xebremote",
+    "deploy:remote-thin": "npm run deploy --prefix xebremote"
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.0",

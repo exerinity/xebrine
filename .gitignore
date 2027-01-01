@@ -5,4 +5,5 @@ tools/icon-gen/target
 .wrangler
 worker-configuration.d.ts
 xebremote
+/meta
 /electron
