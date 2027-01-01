@@ -25,6 +25,14 @@ export const THEMES: ThemeMeta[] = [
   { id: 'green', label: 'Green', swatch: ['#00140e', '#002d22', '#a2c4b0'] }
 ];
 
+export const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] = [
+  { label: 'None', blur: 0, saturate: 1 },
+  { label: 'Cinematic', blur: 56, saturate: 1.35 },
+  { label: 'Vague', blur: 32, saturate: 1.1 },
+  { label: 'Dramatic', blur: 80, saturate: 1.9 },
+  { label: 'Maximum', blur: 120, saturate: 3 }
+];
+
 const VALID_IDS = new Set<ThemeId>(THEMES.map((t) => t.id));
 
 export function isThemeId(value: unknown): value is ThemeId {

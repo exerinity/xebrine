@@ -1,4 +1,3 @@
-import { parseBlob, selectCover } from 'music-metadata';
 import { optimizeCoverImage } from '../utils/cover_image';
 
 const MAX_COVER_PARSE_SIZE = 100 * 1024 * 1024;
@@ -38,6 +37,7 @@ export function fallbackTags(fileName: string): TrackTags {
 
 export async function readCoverArt(file: File): Promise<Blob | null> {
   if (file.size > MAX_COVER_PARSE_SIZE) return null;
+  const { parseBlob, selectCover } = await import('music-metadata');
   try {
     const meta = await parseBlob(file);
     const cover = selectCover(meta.common.picture);

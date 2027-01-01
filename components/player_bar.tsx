@@ -1,4 +1,7 @@
 import {
+  lazy,
+  startTransition,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -17,7 +20,6 @@ import { radio_details } from '../utils/radio_station';
 import { ScrollingText } from './scrolling_text';
 import { Scrubber } from './scrubber';
 import { Slider } from './slider';
-import { Visualizer } from './visualizer';
 import { ContextMenu, type ContextMenuItem } from './context_menu';
 import { toast } from '../utils/toast';
 import { volumeBoostTier } from '../utils/format';
@@ -60,13 +62,16 @@ import { SCROBBLE_STATUS_LABEL } from '../utils/scrobble_status';
 import { AUTO_PLAY_LABELS, AUTO_PLAY_LEVELS } from '../queue/auto_play';
 import { ExplicitBadge } from './explicit_badge';
 import { fetchLovedStatus, setLovedTrack } from '../api/lastfm';
-import { ScanDrawer } from './scan_drawer';
-import { AutoMixDrawer } from './auto_mix_drawer';
+import { ChunkBoundary } from './chunk_boundary';
 import { SleepTimerControl } from './sleep_timer';
 import { UpdateDrawer } from './update_drawer';
 import { is_online, use_online } from '../hooks/online_status';
-import { CoverModal } from './cover_modal';
 import { CoverPlaceholder } from './cover_placeholder';
+
+const Visualizer = lazy(() => import('./visualizer').then((mod) => ({ default: mod.Visualizer })));
+const ScanDrawer = lazy(() => import('./scan_drawer').then((mod) => ({ default: mod.ScanDrawer })));
+const AutoMixDrawer = lazy(() => import('./auto_mix_drawer').then((mod) => ({ default: mod.AutoMixDrawer })));
+const CoverModal = lazy(() => import('./cover_modal').then((mod) => ({ default: mod.CoverModal })));
 
 const CONTEXT_MENU_ICON = 16;
 
@@ -172,7 +177,7 @@ export function PlayerBar({
     remoteLocked
   } = usePlayer();
   const { settings, update } = useSettings();
-  const { tracks } = useLibrary();
+  const { tracks, scanning, scanReport } = useLibrary();
   const { buildMenu, cover_modal: track_cover_modal } = useTrackMenu();
   const lastfm = useLastfmSession();
   const online = use_online();
@@ -205,6 +210,8 @@ export function PlayerBar({
   const [playlist_detail_fading, set_playlist_detail_fading] = useState(false);
   const [playlist_detail_hovered, set_playlist_detail_hovered] = useState(false);
   const [cover_open, set_cover_open] = useState(false);
+  const [scan_drawer_mounted, set_scan_drawer_mounted] = useState(false);
+  const [auto_mix_drawer_mounted, set_auto_mix_drawer_mounted] = useState(false);
   const playlist_detail_timeout_ref = useRef<number | null>(null);
   const playlist_detail_key_ref = useRef<string | null>(null);
 
@@ -257,6 +264,15 @@ export function PlayerBar({
   );
   const hasCollapsedTools = collapsedTools.size > 0;
   if (volume > 0) lastAudibleVolumeRef.current = volume;
+  const scan_drawer_needed = Boolean(scanning || scanReport);
+
+  useEffect(() => {
+    if (scan_drawer_needed) startTransition(() => set_scan_drawer_mounted(true));
+  }, [scan_drawer_needed]);
+
+  useEffect(() => {
+    if (autoMixEnabled) startTransition(() => set_auto_mix_drawer_mounted(true));
+  }, [autoMixEnabled]);
 
   useEffect(() => {
     return () => {
@@ -579,10 +595,8 @@ export function PlayerBar({
   };
 
   const toggleVisualizer = () => {
-    setVisualizerOn((on) => {
-      if (!on) setAnalyser(getAnalyser());
-      return !on;
-    });
+    if (!visualizerOn) setAnalyser(getAnalyser());
+    startTransition(() => setVisualizerOn(!visualizerOn));
   };
 
   const toggleTrackLoved = () => {
@@ -744,7 +758,11 @@ export function PlayerBar({
             label: 'Auto mix',
             control: (
               <div className="xe_automix-pill-wrap">
-                <AutoMixDrawer hidden={fullscreenOpen || lyricsSidePanelActive} />
+                <ChunkBoundary>
+                  <Suspense fallback={null}>
+                    {auto_mix_drawer_mounted && <AutoMixDrawer hidden={fullscreenOpen || lyricsSidePanelActive} />}
+                  </Suspense>
+                </ChunkBoundary>
                 <button
                   type="button"
                   className={`xe_automix-pill${autoMixEnabled ? ' xe_automix-pill--on' : ''}${
@@ -909,8 +927,12 @@ export function PlayerBar({
           set_player_bar_menu({ x: event.clientX, y: event.clientY });
         }}
       >
-        {visualizerOn && <Visualizer analyser={analyser} />}
-        <ScanDrawer />
+        <ChunkBoundary reset_key={visualizerOn} on_fail={() => setVisualizerOn(false)}>
+          <Suspense fallback={null}>{visualizerOn && <Visualizer analyser={analyser} />}</Suspense>
+        </ChunkBoundary>
+        <ChunkBoundary>
+          <Suspense fallback={null}>{scan_drawer_mounted && <ScanDrawer />}</Suspense>
+        </ChunkBoundary>
         <UpdateDrawer />
         <div
           className={`xe_player-bar__now${nowEntering ? ' xe_player-bar__now--entering' : ''}`}
@@ -933,7 +955,7 @@ export function PlayerBar({
               onContextMenu={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                if (artworkUrl) set_cover_open(true);
+                if (artworkUrl) startTransition(() => set_cover_open(true));
               }}
               title={`Open fullscreen player${artworkUrl ? ' (right-click to enlarge cover)' : ''}`}
               aria-label="Open fullscreen player"
@@ -1295,14 +1317,18 @@ export function PlayerBar({
           onClose={() => set_field_context_menu(null)}
         />
       )}
-      {cover_open && artworkUrl && (
-        <CoverModal
-          src={artworkUrl}
-          alt={track ? `${track.title} cover` : `${radio_station?.name ?? 'Station'} cover`}
-          onClose={() => set_cover_open(false)}
-        />
-      )}
-      {track_cover_modal}
+      <ChunkBoundary reset_key={cover_open} on_fail={() => set_cover_open(false)}>
+        <Suspense fallback={null}>
+          {cover_open && artworkUrl && (
+            <CoverModal
+              src={artworkUrl}
+              alt={track ? `${track.title} cover` : `${radio_station?.name ?? 'Station'} cover`}
+              onClose={() => set_cover_open(false)}
+            />
+          )}
+        </Suspense>
+      </ChunkBoundary>
+      <Suspense fallback={null}>{track_cover_modal}</Suspense>
     </>
   );
 }

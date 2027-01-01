@@ -8,13 +8,11 @@ import { usePageTitle } from '../hooks/page_title';
 import { useLibrary } from '../context/library_context';
 import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
-import { useSetupFlow } from '../context/setup_flow_context';
+import { SETUP_KEY, useSetupFlow } from '../context/setup_flow_context';
 import { setLastfmSession } from '../utils/lastfm_session';
 import { THEMES } from '../utils/themes';
 import { toast } from '../utils/toast';
 import { PlayerBarSettings } from './settings/appearance';
-
-export const SETUP_KEY = 'hai';
 
 const STEPS = [
   'Add music',

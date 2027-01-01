@@ -1,5 +1,7 @@
 import {
   Fragment,
+  lazy,
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -34,9 +36,9 @@ import { clearExplicit, markExplicit } from '../utils/explicit_tracks';
 import { search_menu_item } from '../utils/search_menu';
 import { toast } from '../utils/toast';
 import type { LyricLine, Lyrics, QueueItem, StoredLyrics, TrackMeta } from '../types';
+import { ChunkBoundary } from './chunk_boundary';
 import { Spinner } from './spinner';
 import { Modal } from './modal';
-import { LrclibSearchModal } from './lrclib_search_modal';
 import { ContextMenu, type ContextMenuItem } from './context_menu';
 import {
   DownloadIcon,
@@ -50,6 +52,8 @@ import {
 import { TrackPreviewCard } from './track_preview_card';
 import { use_next_item } from '../hooks/lyrics_prefetch';
 import { is_online, use_online } from '../hooks/online_status';
+
+const LrclibSearchModal = lazy(() => import('./lrclib_search_modal').then((mod) => ({ default: mod.LrclibSearchModal })));
 
 type Status = 'idle' | 'waiting' | 'loading' | 'notfound' | 'error' | 'offline' | 'ratelimited' | 'badfile';
 type RetryStatus = { seconds: number; attempt: number };
@@ -834,7 +838,7 @@ export function LyricsPanel({
             className="xe_btn"
             onClick={() => {
               preferUserLyrics();
-              setLrclibSearchOpen(true);
+              startTransition(() => setLrclibSearchOpen(true));
             }}
           >
             <SearchIcon size={14} />
@@ -892,13 +896,15 @@ export function LyricsPanel({
         }}
       />
 
-      {lrclibSearchOpen && (
-        <LrclibSearchModal
-          track={track}
-          onSelect={applyLrclibRecord}
-          onClose={() => setLrclibSearchOpen(false)}
-        />
-      )}
+      <ChunkBoundary reset_key={lrclibSearchOpen} on_fail={() => setLrclibSearchOpen(false)}>
+        {lrclibSearchOpen && (
+          <LrclibSearchModal
+            track={track}
+            onSelect={applyLrclibRecord}
+            onClose={() => setLrclibSearchOpen(false)}
+          />
+        )}
+      </ChunkBoundary>
 
       {pasteOpen && (
         <Modal

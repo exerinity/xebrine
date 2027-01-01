@@ -1,4 +1,5 @@
 import {
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -13,7 +14,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../context/library_context';
 import { useSettings } from '../context/settings_context';
-import { useSetupFlow } from '../context/setup_flow_context';
+import { SETUP_KEY, useSetupFlow } from '../context/setup_flow_context';
 import { usePlayer } from '../context/player';
 import { intelligentShuffle } from '../queue/shuffle';
 import { getRecentIds } from '../queue/history';
@@ -24,13 +25,11 @@ import { useDragReorder } from '../hooks/drag_reorder';
 import { page_header_ref } from '../hooks/page_header';
 import { toSlugParam } from '../utils/slug';
 import { AlbumCard } from './albums';
+import { ChunkBoundary } from '../components/chunk_boundary';
 import { ContextMenu } from '../components/context_menu';
 import { CoverPlaceholder } from '../components/cover_placeholder';
 import { LibraryNote } from '../components/library_note';
 import { ScanStatusBanner } from '../components/scan_status_banner';
-import { TrendingTracks } from '../components/trending_tracks';
-import { GeoTrendingTracks } from '../components/geo_trending_tracks';
-import { TopTracksSection } from '../components/top_tracks';
 import {
   moveHomeSection,
   type HomeSectionId
@@ -47,7 +46,10 @@ import {
   ShuffleIcon
 } from '../components/icons';
 import type { TrackMeta } from '../types';
-import { SETUP_KEY } from './setup_flow';
+
+const TrendingTracks = lazy(() => import('../components/trending_tracks').then((mod) => ({ default: mod.TrendingTracks })));
+const GeoTrendingTracks = lazy(() => import('../components/geo_trending_tracks').then((mod) => ({ default: mod.GeoTrendingTracks })));
+const TopTracksSection = lazy(() => import('../components/top_tracks').then((mod) => ({ default: mod.TopTracksSection })));
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -212,7 +214,9 @@ function HomeSectionSlot({
         onContextMenu(event);
       }}
     >
-      {children}
+      <ChunkBoundary fallback={<p className="xe_empty-note">Couldn't load this section - reload to try again</p>}>
+        {children}
+      </ChunkBoundary>
     </div>
   );
 }

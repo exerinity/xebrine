@@ -52,7 +52,7 @@ export function use_guess_playback({
         set_artwork(null);
         throw new Error('Could not open the song');
       }
-      void readCoverArt(file).then((art) => {
+      void readCoverArt(file).catch(() => null).then((art) => {
         if (attempt === attempt_ref.current) set_artwork(art);
       });
       clearRateGlide();

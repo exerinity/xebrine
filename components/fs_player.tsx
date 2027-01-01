@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useKenBurns } from '../hooks/ken_burns';
@@ -9,8 +9,9 @@ import { TrackPreviewSlot } from './track_preview_card';
 import { AutoMixDrawer } from './auto_mix_drawer';
 import { CoverPlaceholder } from './cover_placeholder';
 import { CloseIcon, PauseIcon, PlayIcon } from './icons';
-import { FullscreenMinimalPlayer } from './fs_minimal';
 import { useCoverDeformation } from '../hooks/cover_deformation';
+
+const FullscreenMinimalPlayer = lazy(() => import('./fs_minimal').then((mod) => ({ default: mod.FullscreenMinimalPlayer })));
 
 interface FullscreenPlayerProps {
   open: boolean;

@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+export const SETUP_KEY = 'hai';
+
 const SETUP_PATH = '/i/flow/setup';
 const STEP_KEY = 'xebrine.setupStep';
 

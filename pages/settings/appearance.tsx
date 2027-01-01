@@ -11,16 +11,8 @@ import { useSettings } from '../../context/settings_context';
 import { CoverPlaceholder } from '../../components/cover_placeholder';
 import { Slider } from '../../components/slider';
 import { AutoMixIcon, AutoPlayIcon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, ShuffleIcon, VolumeIcon } from '../../components/icons';
-import { THEMES } from '../../utils/themes';
+import { FS_BG_PRESETS, THEMES } from '../../utils/themes';
 import { KEN_BURNS_DEFAULT_INTENSITY, KEN_BURNS_MAX_INTENSITY, KEN_BURNS_MIN_INTENSITY } from '../../hooks/ken_burns';
-
-export const FS_BG_PRESETS: { label: string; blur: number; saturate: number }[] = [
-  { label: 'None', blur: 0, saturate: 1 },
-  { label: 'Cinematic', blur: 56, saturate: 1.35 },
-  { label: 'Vague', blur: 32, saturate: 1.1 },
-  { label: 'Dramatic', blur: 80, saturate: 1.9 },
-  { label: 'Maximum', blur: 120, saturate: 3 }
-];
 
 const PREVIEW_WAVEFORM = Float32Array.from(
   { length: 200 },

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
-import { prefetch_lyrics } from '../management/lyrics_lookup';
 import type { QueueItem } from '../types';
 import { use_online } from './online_status';
 
@@ -25,7 +24,9 @@ export function use_lyrics_prefetch(): void {
   useEffect(() => {
     if (!settings.lyricsPrefetchNext || !online || !near_end || !next_track) return;
     const controller = new AbortController();
-    prefetch_lyrics(next_track, settings, controller.signal).catch(() => {});
+    import('../management/lyrics_lookup')
+      .then(({ prefetch_lyrics }) => prefetch_lyrics(next_track, settings, controller.signal))
+      .catch(() => {});
     return () => controller.abort();
   }, [
     next_track?.id,

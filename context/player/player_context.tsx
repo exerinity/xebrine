@@ -391,7 +391,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (!waiting) load_media(file);
         if (artwork_key_ref.current === key) return;
         pushRecent(track.id);
-        const art = await readCoverArt(file);
+        const art = await readCoverArt(file).catch(() => null);
         if (cancelled) return;
         set_artwork(art, key);
       } catch {

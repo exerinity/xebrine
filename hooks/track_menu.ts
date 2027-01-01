@@ -1,10 +1,10 @@
-import { createElement, useEffect, useState } from 'react';
+import { createElement, lazy, startTransition, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../context/player';
 import { useSettings } from '../context/settings_context';
 import { useLibrary } from '../context/library_context';
 import { getAlbumArt } from '../management/covers';
-import { CoverModal } from '../components/cover_modal';
+import { ChunkBoundary } from '../components/chunk_boundary';
 import {
   CopyIcon,
   DiscIcon,
@@ -19,6 +19,8 @@ import { search_menu_item } from '../utils/search_menu';
 import { toSlugParam } from '../utils/slug';
 import { toast } from '../utils/toast';
 import type { PlaybackSource, TrackMeta } from '../types';
+
+const CoverModal = lazy(() => import('../components/cover_modal').then((mod) => ({ default: mod.CoverModal })));
 
 const MENU_ICON_SIZE = 16;
 
@@ -44,7 +46,7 @@ export function useTrackMenu() {
     set_cover_url(null);
     if (cover_track) {
       getAlbumArt(`track:${cover_track.id}`, cover_track, getFile).then((url) => {
-        if (active) set_cover_url(url);
+        if (active) startTransition(() => set_cover_url(url));
       });
     }
     return () => {
@@ -52,13 +54,17 @@ export function useTrackMenu() {
     };
   }, [cover_track, getFile]);
 
-  const cover_modal = cover_track && cover_url
-    ? createElement(CoverModal, {
-        src: cover_url,
-        alt: `${cover_track.title} cover`,
-        onClose: () => set_cover_track(null)
-      })
-    : null;
+  const cover_modal = createElement(
+    ChunkBoundary,
+    { reset_key: cover_track, on_fail: () => set_cover_track(null) },
+    cover_track && cover_url
+      ? createElement(CoverModal, {
+          src: cover_url,
+          alt: `${cover_track.title} cover`,
+          onClose: () => set_cover_track(null)
+        })
+      : null
+  );
 
   const goToArtist = (track: TrackMeta) => navigate(`/artists/${toSlugParam(displayArtist(track))}`);
 

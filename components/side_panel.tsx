@@ -1,4 +1,5 @@
 import {
+  lazy,
   useEffect,
   useRef,
   useState,
@@ -6,13 +7,13 @@ import {
   type MouseEvent,
   type PointerEvent
 } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { usePlayer } from '../context/player';
 import type { SidePanelView } from '../context/settings_context';
 import { formatTime } from '../utils/format';
 import { AutoMixDrawer } from './auto_mix_drawer';
+import { ChunkBoundary } from './chunk_boundary';
 import { CoverPlaceholder } from './cover_placeholder';
-import { LyricsPanel } from './lyrics';
 import { QueueList } from './queue_list';
 import { ScrollingText } from './scrolling_text';
 import { TrackPreviewCard } from './track_preview_card';
@@ -24,6 +25,8 @@ import {
   RunIcon,
   SearchIcon
 } from './icons';
+
+const LyricsPanel = lazy(() => import('./lyrics').then((mod) => ({ default: mod.LyricsPanel })));
 
 const WIDTH_KEY = 'xebrine.sidePanelWidth';
 const MIN_WIDTH = 300;
@@ -40,22 +43,17 @@ function loadWidth(): number {
   return Number.isFinite(width) ? clampWidth(width) : DEFAULT_WIDTH;
 }
 
-export function sidePanelShowsFullPage(view: SidePanelView, pathname: string): boolean {
-  return view === 'queue' ? pathname === '/queue' : pathname === '/lyrics';
-}
-
 interface SidePanelProps {
   open: boolean;
   view: SidePanelView;
+  pageOpen: boolean;
   onViewChange(view: SidePanelView): void;
   onClose(): void;
   onHidden(): void;
 }
 
-export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SidePanelProps) {
+export function SidePanel({ open, view, pageOpen, onViewChange, onClose, onHidden }: SidePanelProps) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const pageOpen = sidePanelShowsFullPage(view, pathname);
   const { queue, position, current, artworkUrl, artwork_loading, autoMixEnabled, jumpTo } = usePlayer();
   const [query, setQuery] = useState('');
   const [panelWidth, setPanelWidth] = useState(loadWidth);
@@ -275,7 +273,9 @@ export function SidePanel({ open, view, onViewChange, onClose, onHidden }: SideP
                   </div>
                 </div>
               )}
-              <LyricsPanel showToolbar={false} variant="sidebar" />
+              <ChunkBoundary fallback={<p className="xe_empty-note">Couldn't load lyrics - reload to try again</p>}>
+                <LyricsPanel showToolbar={false} variant="sidebar" />
+              </ChunkBoundary>
               <div className="xe_side-panel__footer">
                 <section
                   className={`xe_side-panel__up-next${upNextOpen ? ' xe_side-panel__up-next--open' : ''}`}

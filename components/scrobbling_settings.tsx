@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useSettings } from '../context/settings_context';
 import { useLastfmSession } from '../hooks/lastfm_session';
 import { setLastfmSession } from '../utils/lastfm_session';
@@ -19,13 +19,15 @@ import {
 import type { ScrobbleIgnoreRules } from '../utils/scrobble_rules';
 import { toast } from '../utils/toast';
 import { LastfmIcon, LogoIcon, RefreshIcon } from './icons';
+import { ChunkBoundary } from './chunk_boundary';
 import { Spinner } from './spinner';
 import { Select } from './select';
 import { Slider } from './slider';
-import { CoverModal } from './cover_modal';
 import { LASTFM_COUNTRIES } from '../utils/countries';
 import { estimateCountryFromTimezone } from '../utils/timezone_country';
 import { is_online, use_online } from '../hooks/online_status';
+
+const CoverModal = lazy(() => import('./cover_modal').then((mod) => ({ default: mod.CoverModal })));
 
 function stamp(unix: number | null): string {
   if (!unix) return '';
@@ -155,7 +157,7 @@ export function ScrobblingSettings() {
                 <button
                   type="button"
                   className="xe_scrobble-profile__art"
-                  onClick={() => set_avatar_open(true)}
+                  onClick={() => startTransition(() => set_avatar_open(true))}
                   title="Enlarge avatar"
                   aria-label="Enlarge avatar"
                 >
@@ -504,13 +506,15 @@ export function ScrobblingSettings() {
           )}
         </section>
       )}
-      {avatar_open && profile?.image && (
-        <CoverModal
-          src={profile.image}
-          alt={`${profile.realname || session?.username || 'Last.fm user'} avatar`}
-          onClose={() => set_avatar_open(false)}
-        />
-      )}
+      <ChunkBoundary reset_key={avatar_open} on_fail={() => set_avatar_open(false)}>
+        {avatar_open && profile?.image && (
+          <CoverModal
+            src={profile.image}
+            alt={`${profile.realname || session?.username || 'Last.fm user'} avatar`}
+            onClose={() => set_avatar_open(false)}
+          />
+        )}
+      </ChunkBoundary>
     </>
   );
 }
