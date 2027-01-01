@@ -33,5 +33,10 @@
   { "id": "unison", "label": "Unison", "kind": "lyrics", "template": "https://unison.betterlyrics.org/search?q=%s", "noBy": true },
   { "id": "genius", "label": "Genius", "kind": "lyrics", "template": "https://genius.com/search?q=%s", "noBy": true },
   { "id": "azlyrics", "label": "AZLyrics", "kind": "lyrics", "template": "https://www.azlyrics.com/search/?q=%s", "noBy": true },
-  { "id": "custom", "label": "Custom", "kind": "custom", "template": "" }
+  { "id": "wikipedia", "label": "English Wikipedia", "kind": "encyclopedia", "template": "https://en.wikipedia.org/w/index.php?search=%s", "noBy": true },
+  { "id": "britannica", "label": "Britannica", "kind": "encyclopedia", "template": "https://www.britannica.com/search?query=%s", "noBy": true },
+  { "id": "grokipedia", "label": "Grokipedia", "kind": "encyclopedia", "template": "https://grokipedia.com/search?q=%s", "noBy": true },
+  { "id": "scholarpedia", "label": "Scholarpedia", "kind": "encyclopedia", "template": "http://www.scholarpedia.org/w/index.php?search=%s", "noBy": true },
+  { "id": "citizendium", "label": "Citizendium", "kind": "encyclopedia", "template": "https://citizendium.org/wiki/index.php?search=%s", "noBy": true },
+  { "id": "custom","label": "Custom", "kind": "custom", "template": "" }
 ]

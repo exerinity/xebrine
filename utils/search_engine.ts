@@ -2,7 +2,7 @@ import search_engines_json from './search_engines.json';
 
 export const QUERY_TOKEN = '%s';
 
-export type SearchEngineKind = 'search' | 'music' | 'lyrics' | 'ai' | 'social' | 'custom';
+export type SearchEngineKind = 'search' | 'music' | 'lyrics' | 'ai' | 'social' | 'encyclopedia' | 'custom';
 
 type SearchEngine = {
   id: string;
@@ -20,7 +20,8 @@ export const ENGINE_GROUPS: { kind: SearchEngineKind; label: string }[] = [
   { kind: 'music', label: 'Music sites' },
   { kind: 'lyrics', label: 'Lyrics sites' },
   { kind: 'ai', label: 'AI search and chatbots' },
-  { kind: 'social', label: 'Social media' }
+  { kind: 'social', label: 'Social media' },
+  { kind: 'encyclopedia', label: 'Encyclopedias' }
 ];
 
 export function engineKind(engine: SearchEngineId): SearchEngineKind {
