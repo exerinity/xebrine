@@ -33,8 +33,10 @@ export function MiscellaneousSettings({ show_heading }: { show_heading: boolean 
   const [mmmeow, set_meow_menu] = useState<{ x: number; y: number } | null>(null);
   const [showFilteredWords, setShowFilteredWords] = useState(false);
 
+  const default_toast_message = `This is ${/^[aeiou]/.test(toastVariant) ? 'an' : 'a'} ${toastVariant} toast`;
+
   const createToast = () => {
-    toast[toastVariant](toastMessage.trim() || `This is a ${toastVariant} toast`);
+    toast[toastVariant](toastMessage.trim() || default_toast_message);
   };
 
   const announceCurrentSong = () => {
@@ -56,7 +58,7 @@ export function MiscellaneousSettings({ show_heading }: { show_heading: boolean 
         <input
           type="text"
           className="xe_search-input"
-          placeholder={`This is a ${toastVariant} toast`}
+          placeholder={default_toast_message}
           value={toastMessage}
           onChange={(e) => setToastMessage(e.target.value)}
         />

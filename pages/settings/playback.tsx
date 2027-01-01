@@ -89,7 +89,7 @@ export function PlaybackSettings({ show_heading }: { show_heading: boolean }) {
               half-time hip hop reading as 170, drum and bass reading as 87. No algorithm is perfect, and this certainly isn't an exception.
             </p>
             <p className="xe_settings__hint">
-              There is still a lot to do, at the forefront; key and harmonic mixing. Because, many songs can be 128 bpm but be wildly different and an auto mix betwen those would sound like a walkie-talkie explosion. Like, Yelawolf's "Till It's Gone" is 129 bpm but Martin Garrix's "Proxy" is 128, but they are probably the last songs you'd try mixing.
+              There is still a lot to do, at the forefront; key and harmonic mixing. Because, many songs can be 128 bpm but be wildly different and an auto mix between those would sound like a walkie-talkie explosion. Like, Yelawolf's "Till It's Gone" is 129 bpm but Martin Garrix's "Proxy" is 128, but they are probably the last songs you'd try mixing.
             </p>
           </div>
         </details>
