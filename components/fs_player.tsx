@@ -130,14 +130,13 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
     };
   }, [rendered, settings.fsMovement, settings.reducedMotion]);
 
-  useKenBurns(
-    washRef,
+  const panning =
     rendered &&
-      Boolean(snapshotRef.current?.artworkUrl) &&
-      settings.fsMovement === 'ken_burns' &&
-      !settings.reducedMotion,
-    settings.fsKenBurnsIntensity
-  );
+    Boolean(snapshotRef.current?.artworkUrl) &&
+    settings.fsMovement === 'ken_burns' &&
+    !settings.reducedMotion;
+
+  useKenBurns(washRef, panning, settings.fsKenBurnsIntensity, settings.fsBlur);
 
   if (!rendered || !snapshotRef.current) return null;
 
@@ -195,7 +194,7 @@ export function FullscreenPlayer({ open, playerBarCollapsed, onClose }: Fullscre
         <div ref={washRef} className="xe_fullscreen-player__wash-motion" aria-hidden="true">
           <div
             ref={wash_inner_ref}
-            className={`xe_fullscreen-player__wash${rotating ? ' xe_fullscreen-player__wash--rotating' : ''}${rotating_by_speed ? ' xe_fullscreen-player__wash--spinning' : ''}`}
+            className={`xe_fullscreen-player__wash${rotating ? ' xe_fullscreen-player__wash--rotating' : ''}${rotating_by_speed ? ' xe_fullscreen-player__wash--spinning' : ''}${panning ? ' xe_fullscreen-player__wash--panning' : ''}`}
             style={{
               backgroundImage: `url(${displayArtworkUrl})`,
               filter: `blur(${settings.fsBlur}px) saturate(${settings.fsSaturate})`,

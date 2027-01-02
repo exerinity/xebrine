@@ -1609,6 +1609,13 @@ button.xe_scrubber__time:not(:disabled):hover {
   will-change: transform;
 }
 
+.xe_fullscreen-player__wash--panning {
+  inset: 50% auto auto 50%;
+  width: 100vmax;
+  height: 100vmax;
+  transform: translate(-50%, -50%);
+}
+
 .xe_fullscreen-player__wash--spinning {
   animation: xe_fullscreen-player_wash-rotate 220s linear infinite;
 }
