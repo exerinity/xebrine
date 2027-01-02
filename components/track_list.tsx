@@ -8,7 +8,8 @@ import { albumKey, displayArtist, groupAlbums, groupArtists, type AlbumGroup, ty
 import { formatTime } from '../utils/format';
 import type { PlaybackSource, TrackMeta } from '../types';
 import { ContextMenu, type ContextMenuItem } from './context_menu';
-import { NowPlayingIcon, PauseIcon, PlayIcon, PlayNextIcon, PlusIcon } from './icons';
+import { PlayIcon, PlayNextIcon, PlusIcon } from './icons';
+import { PlayingNumber } from './playing_number';
 import { ExplicitBadge } from './explicit_badge';
 
 interface TrackListProps {
@@ -24,7 +25,7 @@ type MenuState =
 
 export function TrackList({ tracks, playOnlySelected = false, source }: TrackListProps) {
   const { tracks: library_tracks } = useLibrary();
-  const { current, isPlaying, playNow, enqueueNext, enqueueEnd, remoteLocked } = usePlayer();
+  const { current, playNow, enqueueNext, enqueueEnd, remoteLocked } = usePlayer();
   const { buildMenu: buildTrackMenu, goToArtist, goToAlbum, cover_modal } = useTrackMenu();
   const { buildMenu: buildArtistMenu } = useArtistMenu();
   const { buildMenu: buildAlbumMenu } = useAlbumMenu();
@@ -103,7 +104,7 @@ export function TrackList({ tracks, playOnlySelected = false, source }: TrackLis
             onContextMenu={(e) => openTrackMenu(e, track, i)}
           >
             <span className="xe_track-table__cell xe_track-table__cell--num">
-              {active ? (isPlaying ? <NowPlayingIcon /> : <PauseIcon size={13} />) : i + 1}
+              {active ? <PlayingNumber number={i + 1} /> : i + 1}
             </span>
             <span className="xe_track-table__cell xe_track-table__cell--title">
               {track.title}

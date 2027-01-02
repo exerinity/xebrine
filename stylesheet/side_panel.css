@@ -240,6 +240,14 @@ html:not(.xe_player-hidden)
   text-align: center;
 }
 
+.xe_queue-list--panel .xe_playing-number__state {
+  justify-content: center;
+}
+
+.xe_queue-list--panel .xe_playing-number__state svg {
+  margin-right: 0;
+}
+
 .xe_side-panel__now-playing {
   display: flex;
   align-items: center;

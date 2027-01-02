@@ -9,7 +9,8 @@ import { toSlugParam } from '../utils/slug';
 import { displayArtist } from '../utils/groups';
 import type { TrackMeta } from '../types';
 import { ContextMenu, type ContextMenuItem } from './context_menu';
-import { CloseIcon, DragIcon, PauseIcon, PlayIcon } from './icons';
+import { CloseIcon, DragIcon } from './icons';
+import { PlayingNumber } from './playing_number';
 import { ExplicitBadge } from './explicit_badge';
 
 interface MenuState {
@@ -31,7 +32,7 @@ export function QueueList({
   on_navigate?(): void;
 }) {
   const { settings } = useSettings();
-  const { queue, position, isPlaying, jumpTo, removeAt, removeAbove, removeBelow, move, enqueueEnd } = usePlayer();
+  const { queue, position, jumpTo, removeAt, removeAbove, removeBelow, move, enqueueEnd } = usePlayer();
   const { listRef, dragging, handleProps, itemStyle } = useDragReorder(move);
   const navigate = useNavigate();
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -153,7 +154,7 @@ export function QueueList({
                 </span>
               )}
               <span className="xe_queue-row__num">
-                {isCurrent ? (isPlaying ? <PlayIcon size={13} /> : <PauseIcon size={13} />) : index + 1}
+                {isCurrent ? <PlayingNumber number={index + 1} /> : index + 1}
               </span>
               <span className="xe_queue-row__titles">
                 <span className="xe_queue-row__title">
