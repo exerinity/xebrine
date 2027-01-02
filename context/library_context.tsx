@@ -17,6 +17,7 @@ import {
   scanFolder,
   type SkippedFile
 } from '../management/library';
+import { format_elapsed } from '../utils/format';
 import { shouldIgnoreTrack } from '../utils/ignore_rules';
 import { toast } from '../utils/toast';
 import { electron } from '../utils/electron';
@@ -58,27 +59,13 @@ interface LibraryContextValue {
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
-function formatLibraryRuntime(durationSeconds: number): string {
-  const totalSeconds = Math.max(0, Math.floor(durationSeconds));
-  const days = Math.floor(totalSeconds / 86_400);
-  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
-  const minutes = Math.floor((totalSeconds % 3_600) / 60);
-  const seconds = totalSeconds % 60;
-  return [days, hours, minutes, seconds]
-    .map((value, index) => (index === 0 ? String(value) : String(value).padStart(2, '0')))
-    .join(':');
+function count_label(count: number, word: string): string {
+  return `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`;
 }
 
-function formatScanDuration(elapsedMs: number): string {
-  const elapsedSeconds = Math.max(0, elapsedMs / 1000);
-  const [value, unit] =
-    elapsedSeconds < 60
-      ? [elapsedSeconds, 'second'] as const
-      : elapsedSeconds < 3_600
-        ? [elapsedSeconds / 60, 'minute'] as const
-        : [elapsedSeconds / 3_600, 'hour'] as const;
-  const rounded = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
-  return `${rounded} ${unit}${rounded === 1 ? '' : 's'}`;
+function has_changes<T extends { id: string }>(records: readonly T[], previous: readonly T[]): boolean {
+  const previous_by_id = new Map(previous.map((record) => [record.id, record]));
+  return records.some((record) => JSON.stringify(record) !== JSON.stringify(previous_by_id.get(record.id)));
 }
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
@@ -138,7 +125,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const runScan = useCallback(
     async (folder: FolderRecord, mode: 'full' | 'new' = 'full') => {
-      const startedAt = performance.now();
+      const started_at = performance.now();
       const controller = new AbortController();
       scanAbortRef.current = controller;
       setScanning({
@@ -194,10 +181,10 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         tracksRef.current = nextTracks;
         setTracks(nextTracks);
 
+        const previousPlaylists = playlistsRef.current.filter(
+          (playlist) => playlist.folderId === folder.id
+        );
         if (complete && !aborted) {
-          const previousPlaylists = playlistsRef.current.filter(
-            (playlist) => playlist.folderId === folder.id
-          );
           const nextPlaylistIds = new Set(scannedPlaylists.map((playlist) => playlist.id));
           await dbWriteBatch(
             'playlists',
@@ -219,37 +206,37 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         );
         const found = includedTracks.length;
         const added = scanned.filter((t) => !shouldIgnoreTrack(t, settings.ignoreRules)).length;
-        const libraryRuntime = includedTracks.reduce(
-          (total, track) => total + (Number.isFinite(track.duration) ? track.duration : 0),
-          0
-        );
+        const tracks_changed =
+          mode === 'new'
+            ? added > 0
+            : !isRescan || removedTrackIds.length > 0 || has_changes(changedTracks, folderTracks);
+        const playlists_changed =
+          complete &&
+          (scannedPlaylists.length !== previousPlaylists.length || has_changes(scannedPlaylists, previousPlaylists));
+        const elapsed = format_elapsed(performance.now() - started_at);
         if (aborted) {
           toast.info(
             mode === 'new'
-              ? `Stopped searching after adding ${added} new track${added === 1 ? '' : 's'}`
-              : `Bailed scanning with ${found} track${found === 1 ? '' : 's'}`
+              ? `Stopped after adding ${count_label(added, 'new track')}`
+              : `Stopped scanning with ${count_label(found, 'track')}`
+          );
+        } else if (!tracks_changed && !playlists_changed) {
+          toast.info('Nothing new found');
+        } else if (mode === 'new') {
+          toast.success(
+            added === 0
+              ? `Updated playlists from ${folder.name} in ${elapsed}`
+              : `Added ${count_label(added, 'new track')} from ${folder.name} in ${elapsed}`
           );
         } else {
-          let message =
-            mode === 'new' && added === 0
-              ? 'No new files found.'
-              : mode === 'new'
-                ? `Done searching "${folder.name}" - found ${added} new track${added === 1 ? '' : 's'}.`
-                : `Done scanning "${folder.name}" - found ${found} track${found === 1 ? '' : 's'}.`;
           const delta = found - prevCount;
-          if (mode !== 'new' && mode === 'full' && isRescan && delta !== 0) {
-            message += ` ${Math.abs(delta)} ${delta > 0 ? 'more' : 'less'} found than last scan.`;
-          }
-          if (mode !== 'new' && excluded > 0) {
-            message += ` Excluded ${excluded} file${excluded === 1 ? '' : 's'} as per your ignore rules.`;
-          }
-          if (mode !== 'new' || added > 0) {
-            message += ` ${formatLibraryRuntime(libraryRuntime)} runtime, took ${formatScanDuration(performance.now() - startedAt)}`;
-          }
-          if (scannedPlaylists.length > 0) {
-            message += ` Imported ${scannedPlaylists.length} playlist${scannedPlaylists.length === 1 ? '' : 's'}.`;
-          }
-          toast.success(message);
+          const change = isRescan && delta !== 0 ? ` (${delta > 0 ? '+' : ''}${delta.toLocaleString()})` : '';
+          const details = [
+            `${count_label(found, 'track')}${change}`,
+            ...(scannedPlaylists.length > 0 ? [count_label(scannedPlaylists.length, 'playlist')] : []),
+            ...(excluded > 0 ? [`${excluded.toLocaleString()} ignored`] : [])
+          ];
+          toast.success(`Scanned ${folder.name} in ${elapsed}: ${details.join(', ')}`);
         }
         if (skipped.length > 0) setScanReport({ folderName: folder.name, skipped });
       } catch (err) {
