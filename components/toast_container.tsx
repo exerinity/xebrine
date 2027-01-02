@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import { useSettings } from '../context/settings_context';
 import { dismissToast, subscribeToasts, type ToastItem, type ToastVariant } from '../utils/toast';
 import { CheckIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from './icons';
 
@@ -46,34 +47,39 @@ function Toast({ item }: { item: ToastItem }) {
         if (leaving) dismissToast(item.id);
       }}
     >
-      <div className="xe_toast__body">
-        <span className="xe_toast__icon">
-          <Icon size={16} />
-        </span>
-        <span className="xe_toast__message">{item.message}</span>
-        <button
-          type="button"
-          className="xe_toast__close"
-          onClick={() => setLeaving(true)}
-          title="Dismiss"
-          aria-label="Dismiss"
-        >
-          <CloseIcon size={14} />
-        </button>
-      </div>
-      {timed && !leaving && (
-        <span key={countdownKey} className="xe_toast__timeout" aria-hidden="true">
-          <span
-            className="xe_toast__timeout-fill"
-            style={{ '--toast-duration': `${item.duration}ms` } as CSSProperties}
-          />
-        </span>
-      )}
+      <span className="xe_toast__icon" aria-hidden="true">
+        <svg className="xe_toast__ring" viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="13" />
+          {timed && !leaving && (
+            <circle
+              key={countdownKey}
+              className="xe_toast__ring-fill"
+              cx="14"
+              cy="14"
+              r="13"
+              pathLength="100"
+              style={{ '--toast-duration': `${item.duration}ms` } as CSSProperties}
+            />
+          )}
+        </svg>
+        <Icon size={item.variant === 'warning' ? 15 : 24} />
+      </span>
+      <span className="xe_toast__message">{item.message}</span>
+      <button
+        type="button"
+        className="xe_toast__close"
+        onClick={() => setLeaving(true)}
+        title="Dismiss"
+        aria-label="Dismiss"
+      >
+        <CloseIcon size={14} />
+      </button>
     </div>
   );
 }
 
 export function ToastContainer() {
+  const { settings } = useSettings();
   const [items, setItems] = useState<ToastItem[]>([]);
 
   useEffect(() => {
@@ -86,7 +92,9 @@ export function ToastContainer() {
   if (items.length === 0) return null;
 
   return (
-    <div className="xe_toast-stack">
+    <div
+      className={`xe_toast-stack xe_toast-stack--${settings.toastSide} xe_toast-stack--${settings.toastAlignment}`}
+    >
       {items.map((item) => (
         <Toast key={item.id} item={item} />
       ))}

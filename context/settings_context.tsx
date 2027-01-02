@@ -34,7 +34,9 @@ export type PlayerBarSidebarPosition = 'below' | 'aside';
 export type PlayerBarSliderPosition = 'above' | 'below';
 export type PlayerBarSliderStyle = 'waveform' | 'line';
 export type PlayerBarLayout ='compact' | 'comfortable';
-export type FullscreenPlayerStyle = 'maximal' | 'minimal';
+export type ToastSide = 'top' | 'bottom';
+export type ToastAlignment = 'left' | 'middle' | 'right';
+export type FullscreenPlayerStyle ='maximal' | 'minimal';
 export type FullscreenMinimalPanel = 'lyrics' | 'queue' | 'off';
 export type FullscreenMovement ='none' | 'ken_burns' | 'rotation' | 'duration';
 export type BackgroundIcon = 'page' | 'cover' | 'xebrine' | 'off';
@@ -68,6 +70,8 @@ export interface Settings {
   playerBarLayout: PlayerBarLayout;
   showAutoMixPill: boolean;
   showSleepTimerPill: boolean;
+  toastSide: ToastSide;
+  toastAlignment: ToastAlignment;
   fsPlayerStyle: FullscreenPlayerStyle;
   fsMinimalPanel: FullscreenMinimalPanel;
   lyricsColor: LyricsColor;
@@ -135,6 +139,8 @@ export const DEFAULT_SETTINGS: Settings = {
   playerBarLayout: 'comfortable',
   showAutoMixPill: true,
   showSleepTimerPill: true,
+  toastSide: 'bottom',
+  toastAlignment: 'right',
   fsPlayerStyle: 'maximal',
   fsMinimalPanel: 'lyrics',
   lyricsColor: 'accent',
@@ -228,6 +234,9 @@ function loadSettings(): Settings {
       playerBarSliderPosition: merged.playerBarSliderPosition === 'above' ? 'above' : 'below',
       playerBarSliderStyle: merged.playerBarSliderStyle === 'line' ? 'line' : 'waveform',
       playerBarLayout: merged.playerBarLayout === 'compact' ? 'compact' : 'comfortable',
+      toastSide: merged.toastSide === 'top' ? 'top' : 'bottom',
+      toastAlignment:
+        merged.toastAlignment === 'left' || merged.toastAlignment === 'middle' ? merged.toastAlignment : 'right',
       fsPlayerStyle: merged.fsPlayerStyle === 'minimal' ? 'minimal' : 'maximal',
       fsMinimalPanel:
         merged.fsMinimalPanel === 'queue' || merged.fsMinimalPanel === 'off' ? merged.fsMinimalPanel : 'lyrics',

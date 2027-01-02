@@ -7,7 +7,8 @@ import type { TrackMeta } from '../../types';
 import { useLastfmSession } from '../../hooks/lastfm_session';
 import { useScrobbleStatus } from '../../hooks/scrobble_status';
 import { SCROBBLE_STATUS_LABEL } from '../../utils/scrobble_status';
-import { useSettings } from '../../context/settings_context';
+import { useSettings, type Settings } from '../../context/settings_context';
+import { dismissToast, toast } from '../../utils/toast';
 import { CoverPlaceholder } from '../../components/cover_placeholder';
 import { Slider } from '../../components/slider';
 import { AutoMixIcon, AutoPlayIcon, Forward10Icon, LastfmIcon, MoonIcon, MoreIcon, SidePanelIcon, NextIcon, PauseIcon, PrevIcon, RepeatIcon, Rewind10Icon, ShuffleIcon, VolumeIcon } from '../../components/icons';
@@ -291,6 +292,13 @@ export function PlayerBarSettings() {
 
 export function AppearanceSettings({ show_heading }: { show_heading: boolean }) {
   const { settings, update } = useSettings();
+  const sample_toast_ref = useRef<number | null>(null);
+
+  const move_toasts = (patch: Partial<Pick<Settings, 'toastSide' | 'toastAlignment'>>) => {
+    update(patch);
+    if (sample_toast_ref.current !== null) dismissToast(sample_toast_ref.current);
+    sample_toast_ref.current = toast.info('Toasts will appear here', 2000, false);
+  };
 
   return (
     <>
@@ -366,6 +374,28 @@ export function AppearanceSettings({ show_heading }: { show_heading: boolean }) 
       <section className="xe_settings__section">
         <h2>Player bar</h2>
         <PlayerBarSettings />
+      </section>
+
+      <section className="xe_settings__section">
+        <h2>Toasts</h2>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Position</span>
+          <Segmented
+            label="Toast position"
+            value={settings.toastSide}
+            options={[{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }]}
+            onChange={(v) => move_toasts({ toastSide: v })}
+          />
+        </div>
+        <div className="xe_settings__row">
+          <span className="xe_settings__row-label">Alignment</span>
+          <Segmented
+            label="Toast alignment"
+            value={settings.toastAlignment}
+            options={[{ value: 'left', label: 'Left' }, { value: 'middle', label: 'Middle' }, { value: 'right', label: 'Right' }]}
+            onChange={(v) => move_toasts({ toastAlignment: v })}
+          />
+        </div>
       </section>
 
       <section className="xe_settings__section">

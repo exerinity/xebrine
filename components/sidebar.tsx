@@ -464,6 +464,46 @@ export function Sidebar({ onOpenFullscreen, page_key_cursor_path }: SidebarProps
       ]
     },
     {
+      label: 'Toasts',
+      submenu: [
+        {
+          label: 'Position',
+          submenu: [
+            {
+              label: 'Top',
+              checked: settings.toastSide === 'top',
+              onSelect: () => update({ toastSide: 'top' })
+            },
+            {
+              label: 'Bottom',
+              checked: settings.toastSide === 'bottom',
+              onSelect: () => update({ toastSide: 'bottom' })
+            }
+          ]
+        },
+        {
+          label: 'Alignment',
+          submenu: [
+            {
+              label: 'Left',
+              checked: settings.toastAlignment === 'left',
+              onSelect: () => update({ toastAlignment: 'left' })
+            },
+            {
+              label: 'Middle',
+              checked: settings.toastAlignment === 'middle',
+              onSelect: () => update({ toastAlignment: 'middle' })
+            },
+            {
+              label: 'Right',
+              checked: settings.toastAlignment === 'right',
+              onSelect: () => update({ toastAlignment: 'right' })
+            }
+          ]
+        }
+      ]
+    },
+    {
       label: 'Fullscreen player',
       submenu: [
         {

@@ -137,6 +137,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return true;
   }
 
+  function toast_enqueued(tracks: TrackMeta[]) {
+    if (tracks.length === 0) return;
+    toast.success(`Enqueued ${tracks.length === 1 ? tracks[0].title : `${tracks.length} tracks`}`, 2000);
+  }
+
   function catch_autoplay_blocked(error: unknown) {
     if (error instanceof DOMException && error.name === 'NotAllowedError') {
       toast.warning(AUTOPLAY_BLOCKED_MESSAGE);
@@ -444,11 +449,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const enqueueNext = useCallback((tracks: TrackMeta[], source?: PlaybackSource) => {
     if (refuseWhenLocked()) return;
     dispatch({ type: 'ENQUEUE_NEXT', items: makeItems(tracks, source) });
+    toast_enqueued(tracks);
   }, []);
 
   const enqueueEnd = useCallback((tracks: TrackMeta[], source?: PlaybackSource) => {
     if (refuseWhenLocked()) return;
     dispatch({ type: 'ENQUEUE_END', items: makeItems(tracks, source) });
+    toast_enqueued(tracks);
   }, []);
 
   const removeAt = useCallback(
